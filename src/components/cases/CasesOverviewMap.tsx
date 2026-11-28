@@ -6,6 +6,7 @@ import type { GeoJSONSource, Map as MapLibreMapInstance, MapLayerMouseEvent } fr
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { computePolygonBbox } from '@/lib/geo/aoiGeometry';
+import { loadMapLibreGl } from '@/lib/geo/loadMapLibre';
 import {
 	BASEMAP_LABELS,
 	type BasemapVariant,
@@ -161,9 +162,7 @@ export function CasesOverviewMap({
 
 		void (async () => {
 			try {
-				const { Map: MapLibreMap, NavigationControl, ScaleControl } = await import(
-					'maplibre-gl'
-				);
+				const { Map: MapLibreMap, NavigationControl, ScaleControl } = await loadMapLibreGl();
 				if (disposed || !containerRef.current) return;
 
 				instance = new MapLibreMap({

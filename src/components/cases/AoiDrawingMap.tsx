@@ -26,6 +26,7 @@ import {
 	computePolygonBbox,
 	roundCoord,
 } from '@/lib/geo/aoiGeometry';
+import { loadMapLibreGl } from '@/lib/geo/loadMapLibre';
 import {
 	BASEMAP_LABELS,
 	type BasemapVariant,
@@ -333,9 +334,7 @@ export function AoiDrawingMap({
 
 		void (async () => {
 			try {
-				const { Map: MapLibreMap, NavigationControl, ScaleControl } = await import(
-					'maplibre-gl'
-				);
+				const { Map: MapLibreMap, NavigationControl, ScaleControl } = await loadMapLibreGl();
 				if (disposed || !containerRef.current) {
 					return;
 				}

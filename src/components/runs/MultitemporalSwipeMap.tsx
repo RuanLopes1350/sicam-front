@@ -22,6 +22,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Spinner } from '@/components/ui/Spinner';
 import type { LoadedRasterAsset, LoadedRasterMap } from '@/hooks/useRunRasters';
 import { computePolygonBbox } from '@/lib/geo/aoiGeometry';
+import { loadMapLibreGl } from '@/lib/geo/loadMapLibre';
 import {
 	BASEMAP_LABELS,
 	type BasemapVariant,
@@ -552,9 +553,7 @@ export function MultitemporalSwipeMap({
 
 		void (async () => {
 			try {
-				const { Map: MapLibreMap, NavigationControl, ScaleControl } = await import(
-					'maplibre-gl'
-				);
+				const { Map: MapLibreMap, NavigationControl, ScaleControl } = await loadMapLibreGl();
 				if (disposed || !containerT0Ref.current || !containerT1Ref.current) {
 					return;
 				}
