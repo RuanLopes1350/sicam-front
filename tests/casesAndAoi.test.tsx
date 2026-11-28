@@ -516,5 +516,18 @@ describe('WEB-04 — Geodésia AOI SIRGAS 2000, Territórios IBGE, Casos e MapLi
 		});
 		expect(rectPreview.features.some((f) => f.properties?.kind === 'aoi_polygon')).toBe(true);
 		expect(rectPreview.features.some((f) => f.properties?.kind === 'first_vertex')).toBe(true);
+		expect(rectPreview.features.filter((f) => f.properties?.kind === 'vertex')).toHaveLength(4);
+
+		// Primeiro clique no polígono (sem mover o mouse) já exibe o ponto clicado imediatamente
+		const click1Poly = buildAoiOverlayFeatureCollection({
+			toolMode: 'polygon',
+			aoi: null,
+			isValidAoi: true,
+			municipalityBbox: null,
+			rectStart: null,
+			draftVertices: [[-60.12, -12.71]],
+			cursorCoord: [-60.12, -12.71],
+		});
+		expect(click1Poly.features.some((f) => f.properties?.kind === 'vertex')).toBe(true);
 	});
 });

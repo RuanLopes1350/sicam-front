@@ -311,15 +311,13 @@ export function AoiDrawingMap({
 			if (!map) return;
 			try {
 				if (!map.getSource(SOURCE_ID)) {
-					if (!styleReadyRef.current) {
-						return;
-					}
 					installVectorOverlayLayers(map, collection);
+					styleReadyRef.current = true;
 				}
 				const src = map.getSource(SOURCE_ID) as GeoJSONSource | undefined;
 				src?.setData(collection);
 			} catch {
-				// Estilo em transição: os eventos style.load/styledata reaplicam latestOverlayRef.current
+				// Estilo ainda em transição: os eventos style.load/styledata reaplicam latestOverlayRef.current
 			}
 		},
 		[],
@@ -358,21 +356,21 @@ export function AoiDrawingMap({
 
 				const ensureLayersAndSync = () => {
 					if (!instance) return;
-					styleReadyRef.current = true;
 					try {
 						installVectorOverlayLayers(instance, latestOverlayRef.current);
 						const src = instance.getSource(SOURCE_ID) as GeoJSONSource | undefined;
 						src?.setData(latestOverlayRef.current);
+						styleReadyRef.current = true;
 					} catch {
-						// Aguarda conclusão da árvore de estilo caso chamada durante styledata inicial
+						// Aguarda conclusão da árvore de estilo antes de marcar styleReadyRef
 					}
 				};
 
 				instance.on('style.load', ensureLayersAndSync);
 				instance.on('load', ensureLayersAndSync);
 				instance.on('styledata', () => {
-					if (!instance || styleReadyRef.current) return;
-					if (instance.getStyle()) {
+					if (!instance) return;
+					if (!instance.getSource(SOURCE_ID) && instance.getStyle()) {
 						ensureLayersAndSync();
 					}
 				});
@@ -537,6 +535,16 @@ export function AoiDrawingMap({
 				});
 
 				mapRef.current = instance;
+				instance.getCanvas().style.cursor =
+					stateRef.current.toolMode === 'pan' ? '' : 'crosshair';
+				if (stateRef.current.toolMode === 'pan') {
+					instance.doubleClickZoom.enable();
+				} else {
+					instance.doubleClickZoom.disable();
+				}
+				if (instance.getStyle()) {
+					ensureLayersAndSync();
+				}
 			} catch {
 				if (!disposed) {
 					setWebglError(
