@@ -490,5 +490,19 @@ describe('WEB-05 — Descoberta STAC, Seleção T0/T1, Sazonalidade e Presets Es
 		expect(summaryHtml).toContain('Seleção pronta para disparo');
 		expect(summaryHtml).toContain('presetName');
 		expect(summaryHtml).toContain('WEB-06');
+		expect(summaryHtml).not.toContain('Provedores STAC diferentes');
+
+		const crossProviderSummaryHtml = renderToStaticMarkup(
+			<SelectionSummaryCard
+				t0={CANDIDATE_T0_CLOUDY_MULTITILE}
+				t1={CANDIDATE_T1_SEASONAL_OK}
+				presetName="TECHNICAL_STANDARD"
+				customParams={MOCK_PRESETS.TECHNICAL_STANDARD}
+				hardBounds={MOCK_HARD_BOUNDS}
+			/>,
+		);
+		expect(crossProviderSummaryHtml).toContain('Provedores STAC diferentes selecionados (T0 × T1)');
+		expect(crossProviderSummaryHtml).toContain('INPE Brazil Data Cube');
+		expect(crossProviderSummaryHtml).toContain('AWS Earth Search (Element84)');
 	});
 });

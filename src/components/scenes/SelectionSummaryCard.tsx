@@ -144,6 +144,14 @@ export function SelectionSummaryCard({
 					</div>
 				</div>
 
+				{t0 && t1 && t0.provider !== t1.provider ? (
+					<AlertBanner
+						variant="warning"
+						title="Provedores STAC diferentes selecionados (T0 × T1)"
+						message={`T0 usa ${STAC_PROVIDER_LABELS[t0.provider]} e T1 usa ${STAC_PROVIDER_LABELS[t1.provider]}. Embora a normalização radiométrica BOA seja aplicada automaticamente, recomenda-se usar o mesmo provedor entre T0 e T1 quando disponível.`}
+					/>
+				) : null}
+
 				{payload ? (
 					<div className="space-y-3">
 						<div>

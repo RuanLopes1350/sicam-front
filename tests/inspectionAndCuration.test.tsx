@@ -10,6 +10,7 @@ import {
 	bounds4674ToImageCoordinates,
 	buildSwipeAoiFeatureCollection,
 	computeFeaturePolygonBbox,
+	computeWaybackSentinelGapDays,
 	filterAndSortFeatures,
 	validateDismissalReason,
 } from '@/lib/runs/curationLogic';
@@ -408,6 +409,58 @@ describe('WEB-07 — Mesa Swipe T0×T1, Rasters S3 Autenticados e Curadoria Audi
 		expect(swipeHtml).toContain('Máscara ΔNDVI + SCL');
 		expect(swipeHtml).toContain('Posição da cortina comparativa T0 versus T1');
 		expect(swipeHtml).toContain('Alta Resolução Esri World Imagery (Detecção Sentinel-2 10m)');
+		expect(swipeHtml).not.toContain('Defasagem temporal entre Wayback e Sentinel-2');
+
+		expect(computeWaybackSentinelGapDays('2025-05-16', '2026-11-22T14:18:01.000Z')).toBe(555);
+		expect(computeWaybackSentinelGapDays('2020-11-01', '2020-11-03T14:26:16.231Z')).toBe(2);
+		expect(computeWaybackSentinelGapDays(null, '2020-11-03T14:26:16.231Z')).toBeNull();
+
+		const gappedSwipeHtml = renderToStaticMarkup(
+			<MultitemporalSwipeMap
+				aoiGeoJson={null}
+				t0AcquiredAt="2020-11-03T14:26:16.231Z"
+				t1AcquiredAt="2026-11-22T14:18:01.000Z"
+				rasters={{}}
+				isLoadingRasters={false}
+				waybackVintages={[
+					{
+						releaseNum: 26334,
+						itemId: 'id-t1',
+						itemTitle: 'Wayback T1',
+						releaseDate: '2026-08-05',
+						captureDate: '2025-05-16',
+						effectiveDate: '2025-05-16',
+						resolutionM: 0.34,
+						providerLabel: 'Vantor',
+						maxZoom: 17,
+						tileUrlTemplate: 'https://wayback.maptiles.arcgis.com/tile/26334/{z}/{y}/{x}',
+					},
+					{
+						releaseNum: 12000,
+						itemId: 'id-t0',
+						itemTitle: 'Wayback T0',
+						releaseDate: '2019-07-20',
+						captureDate: '2019-07-12',
+						effectiveDate: '2019-07-12',
+						resolutionM: 0.5,
+						providerLabel: 'Maxar',
+						maxZoom: 17,
+						tileUrlTemplate: 'https://wayback.maptiles.arcgis.com/tile/12000/{z}/{y}/{x}',
+					},
+				]}
+				selectedT0ReleaseNum={12000}
+				selectedT1ReleaseNum={26334}
+				features={SAMPLE_FEATURES}
+				selectedFeatureId={FEATURE_P1_ID}
+				focusTargetBounds={null}
+				focusSequence={0}
+				onSelectFeature={() => undefined}
+			/>,
+		);
+		expect(gappedSwipeHtml).toContain('Defasagem temporal entre Wayback e Sentinel-2');
+		expect(gappedSwipeHtml).toContain('2020-11-03');
+		expect(gappedSwipeHtml).toContain('2026-11-22');
+		expect(gappedSwipeHtml).toContain('2025-05-16');
 
 		// Valida geração da demarcação da AOI (polígono colorido + 4 pontos sem duplicar vértice final)
 		const emptyAoiFc = buildSwipeAoiFeatureCollection(null);

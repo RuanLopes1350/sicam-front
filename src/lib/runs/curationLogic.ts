@@ -9,6 +9,31 @@ import type {
 
 export const MIN_DISMISSAL_REASON_LENGTH = 15;
 export const MAX_DISMISSAL_REASON_LENGTH = 600;
+export const WAYBACK_TEMPORAL_GAP_WARN_DAYS = 90;
+const DAY_MS = 86_400_000;
+
+/**
+ * Calcula a diferença absoluta em dias inteiros entre uma safra Wayback (YYYY-MM-DD)
+ * e a data de aquisição da cena Sentinel-2 (ISO UTC) usada no cálculo espectral ΔNDVI.
+ */
+export function computeWaybackSentinelGapDays(
+	waybackEffectiveDate: string | null | undefined,
+	sentinelAcquiredAt: string | null | undefined,
+): number | null {
+	if (!waybackEffectiveDate || !sentinelAcquiredAt) {
+		return null;
+	}
+	const waybackMs = Date.parse(
+		/^\d{4}-\d{2}-\d{2}$/.test(waybackEffectiveDate)
+			? `${waybackEffectiveDate}T12:00:00Z`
+			: waybackEffectiveDate,
+	);
+	const sentinelMs = Date.parse(sentinelAcquiredAt);
+	if (!Number.isFinite(waybackMs) || !Number.isFinite(sentinelMs)) {
+		return null;
+	}
+	return Math.round(Math.abs(waybackMs - sentinelMs) / DAY_MS);
+}
 
 export const FEATURE_CLASS_META: Record<
 	FeatureClass,

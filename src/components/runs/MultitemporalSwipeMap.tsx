@@ -32,9 +32,11 @@ import {
 import {
 	bounds4674ToImageCoordinates,
 	buildSwipeAoiFeatureCollection,
+	computeWaybackSentinelGapDays,
 	SPECTRAL_MODE_ASSETS,
 	type SpectralCompositionMode,
 	type SwipeVisualMode,
+	WAYBACK_TEMPORAL_GAP_WARN_DAYS,
 	WAYBACK_VISUAL_MODE_LABEL,
 } from '@/lib/runs/curationLogic';
 import { cn } from '@/lib/utils/cn';
@@ -472,6 +474,19 @@ export function MultitemporalSwipeMap({
 		[waybackVintages, selectedT1ReleaseNum],
 	);
 
+	const waybackT0GapDays = useMemo(
+		() => computeWaybackSentinelGapDays(waybackT0?.effectiveDate, t0AcquiredAt),
+		[waybackT0?.effectiveDate, t0AcquiredAt],
+	);
+	const waybackT1GapDays = useMemo(
+		() => computeWaybackSentinelGapDays(waybackT1?.effectiveDate, t1AcquiredAt),
+		[waybackT1?.effectiveDate, t1AcquiredAt],
+	);
+	const hasWaybackTemporalGap =
+		isHiResMode &&
+		((waybackT0GapDays !== null && waybackT0GapDays > WAYBACK_TEMPORAL_GAP_WARN_DAYS) ||
+			(waybackT1GapDays !== null && waybackT1GapDays > WAYBACK_TEMPORAL_GAP_WARN_DAYS));
+
 	const defaultBounds = useMemo<[number, number, number, number] | null>(() => {
 		const aoiBbox = computePolygonBbox(aoiGeoJson);
 		if (aoiBbox) return aoiBbox;
@@ -897,6 +912,20 @@ export function MultitemporalSwipeMap({
 					<div className="flex items-center gap-2 text-[11px] text-slate-500">
 						<Spinner size="sm" />
 						<span>Consultando safras históricas locais de alta resolução...</span>
+					</div>
+				) : null}
+
+				{hasWaybackTemporalGap ? (
+					<div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] text-amber-950">
+						<strong>Defasagem temporal entre Wayback e Sentinel-2:</strong> o cálculo ΔNDVI utilizou{' '}
+						<span className="font-mono font-semibold">
+							T0 {t0AcquiredAt.slice(0, 10)} → T1 {t1AcquiredAt.slice(0, 10)}
+						</span>
+						, enquanto a visualização de alta resolução exibe{' '}
+						<span className="font-mono font-semibold">
+							T0 {waybackT0?.effectiveDate ?? '—'} → T1 {waybackT1?.effectiveDate ?? '—'}
+						</span>
+						. Alterações ocorridas entre a safra Wayback e a cena Sentinel-2 podem aparecer nos polígonos sem constar na foto de alta resolução; alterne para <em>RGB Cor Natural</em> para conferir a data exata analisada.
 					</div>
 				) : null}
 			</CardHeader>
