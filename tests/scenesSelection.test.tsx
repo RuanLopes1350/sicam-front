@@ -117,7 +117,7 @@ const CANDIDATE_T1_SEASONAL_WARN: SceneCandidate = {
 	acquiredAt: '2026-11-20T14:20:00.000Z',
 };
 
-describe('WEB-05 — Descoberta STAC, Seleção T0/T1, Sazonalidade e Presets Espectrais', () => {
+describe('WEB-05 - Descoberta STAC, Seleção T0/T1, Sazonalidade e Presets Espectrais', () => {
 	beforeEach(() => {
 		resetTokenStoreForTesting();
 		setAuthSession({

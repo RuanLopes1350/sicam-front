@@ -1,4 +1,4 @@
-# Multi-stage Dockerfile — sicam-front (Next.js App Router Standalone)
+# Multi-stage Dockerfile - sicam-front (Next.js App Router Standalone)
 FROM node:22-alpine AS base
 ENV COREPACK_ENABLE_STRICT=0
 RUN corepack enable && corepack prepare pnpm@9.7.0 --activate

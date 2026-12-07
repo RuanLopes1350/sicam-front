@@ -152,7 +152,7 @@ export function RequestExportModal({
 
 				<AlertBanner
 					variant="warning"
-					title={`Congelamento Imutável (SELO FROZEN) — RN-02`}
+					title={`Congelamento Imutável (SELO FROZEN) - RN-02`}
 					message={`Após concluir a emissão, a versão v${runVersion} ficará permanentemente congelada para fins de auditoria. Novas revisões exigirão criar a versão v${runVersion + 1}.`}
 				/>
 

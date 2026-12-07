@@ -78,7 +78,7 @@ const SAMPLE_AUDIT_ITEMS: AuditLogItem[] = [
 	},
 ];
 
-describe('WEB-03 — Operadores (/admin/users), Auditoria (/audit-logs) e Integridade SHA-256 (/integrity)', () => {
+describe('WEB-03 - Operadores (/admin/users), Auditoria (/audit-logs) e Integridade SHA-256 (/integrity)', () => {
 	beforeEach(() => {
 		resetTokenStoreForTesting();
 		setAuthSession({
@@ -205,7 +205,7 @@ describe('WEB-03 — Operadores (/admin/users), Auditoria (/audit-logs) e Integr
 		expect(deactivated.active).toBe(false);
 	});
 
-	it('deve cobrir todas as 17 ações de auditoria e consultar GET /audit-logs com paginação keyset', async () => {
+	it('deve cobrir todas as 22 ações de auditoria e consultar GET /audit-logs com paginação keyset', async () => {
 		const expectedActions: AuditAction[] = [
 			'auth_login_success',
 			'auth_login_failed',
@@ -224,8 +224,13 @@ describe('WEB-03 — Operadores (/admin/users), Auditoria (/audit-logs) e Integr
 			'export_generated',
 			'export_downloaded',
 			'integrity_verified',
+			'series_created',
+			'series_planned',
+			'series_export_generated',
+			'series_export_downloaded',
+			'branding_updated',
 		];
-		expect(Object.keys(AUDIT_ACTION_META)).toHaveLength(17);
+		expect(Object.keys(AUDIT_ACTION_META)).toHaveLength(22);
 		for (const action of expectedActions) {
 			expect(AUDIT_ACTION_META[action].label.length).toBeGreaterThan(3);
 		}
@@ -277,7 +282,7 @@ describe('WEB-03 — Operadores (/admin/users), Auditoria (/audit-logs) e Integr
 		expect(isValidSha256Hex('abc')).toBe(false);
 		expect(isValidSha256Hex('g'.repeat(64))).toBe(false);
 
-		expect(formatBytesPtBr(null)).toBe('—');
+		expect(formatBytesPtBr(null)).toBe('-');
 		expect(formatBytesPtBr(0)).toBe('0 B');
 		expect(formatBytesPtBr(512)).toBe('512 B');
 		expect(formatBytesPtBr(2048)).toBe('2 KB');

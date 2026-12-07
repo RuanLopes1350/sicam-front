@@ -52,8 +52,8 @@ export function IntegrityResultCard({ result }: IntegrityResultCardProps) {
 					<div className="space-y-1">
 						<CardTitle className={isAuthentic ? 'text-emerald-950' : 'text-red-950'}>
 							{isAuthentic
-								? 'DOCUMENTO AUTÊNTICO — INTEGRIDADE CRIPTOGRÁFICA CONFIRMADA'
-								: 'NÃO RECONHECIDO OU ADULTERADO — SEM LASTRO NO SICAM'}
+								? 'DOCUMENTO AUTÊNTICO - INTEGRIDADE CRIPTOGRÁFICA CONFIRMADA'
+								: 'NÃO RECONHECIDO OU ADULTERADO - SEM LASTRO NO SICAM'}
 						</CardTitle>
 						<CardDescription className={isAuthentic ? 'text-emerald-800' : 'text-red-800'}>
 							{isAuthentic
@@ -65,7 +65,7 @@ export function IntegrityResultCard({ result }: IntegrityResultCardProps) {
 
 				<div className="flex flex-wrap items-center gap-2">
 					{isAuthentic ? (
-						<Badge variant="success">VERIFICADO — ÍNTEGRO</Badge>
+						<Badge variant="success">VERIFICADO - ÍNTEGRO</Badge>
 					) : (
 						<Badge variant="danger">NÃO RECONHECIDO</Badge>
 					)}

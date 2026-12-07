@@ -1,8 +1,9 @@
 'use client';
 
-import type { FeatureCollection } from 'geojson';
+import type { Feature, FeatureCollection } from 'geojson';
 import {
 	Check,
+	Crosshair,
 	FileCode2,
 	Hand,
 	Layers,
@@ -26,6 +27,7 @@ import {
 	computePolygonBbox,
 	roundCoord,
 } from '@/lib/geo/aoiGeometry';
+import { parseCoordinateInput } from '@/lib/geo/coordinateParser';
 import { loadMapLibreGl } from '@/lib/geo/loadMapLibre';
 import {
 	BASEMAP_LABELS,
@@ -42,6 +44,10 @@ export interface AoiDrawingMapProps {
 	aoi: AoiPolygonGeoJson | null;
 	isValidAoi: boolean;
 	municipalityBbox: [number, number, number, number] | null;
+	/** Divisão territorial real do município em foco (Feature GeoJSON) */
+	municipalityShape?: Feature | null;
+	stateShape?: Feature | null;
+	countryShape?: Feature | null;
 	focusBounds: [number, number, number, number] | null;
 	focusSequence: number;
 	onChangeAoi: (nextAoi: AoiPolygonGeoJson | null) => void;
@@ -49,6 +55,89 @@ export interface AoiDrawingMapProps {
 }
 
 const SOURCE_ID = 'sicam-aoi-draw-source';
+const EMPTY_COLLECTION: FeatureCollection = { type: 'FeatureCollection', features: [] };
+
+export interface ReferenceShapes {
+	municipality: Feature | null;
+	state: Feature | null;
+	country: Feature | null;
+	gotoPoint: [number, number] | null;
+}
+
+function ensureShapeSource(map: MapLibreMapInstance, id: string, data: FeatureCollection): void {
+	if (!map.getSource(id)) {
+		map.addSource(id, { type: 'geojson', data });
+	} else {
+		(map.getSource(id) as GeoJSONSource).setData(data);
+	}
+}
+
+/**
+ * Camadas de referência territorial, abaixo do desenho da AOI:
+ * fronteira nacional (magenta tracejada), UF (âmbar) e município (azul).
+ */
+function syncReferenceShapes(map: MapLibreMapInstance, shapes: ReferenceShapes): void {
+	const before = map.getLayer('sicam-mun-bbox-outline') ? 'sicam-mun-bbox-outline' : undefined;
+	const wrap = (f: Feature | null): FeatureCollection =>
+		f ? { type: 'FeatureCollection', features: [f] } : EMPTY_COLLECTION;
+
+	const fresh = !map.getSource('sicam-country-source');
+	ensureShapeSource(map, 'sicam-country-source', wrap(shapes.country));
+	ensureShapeSource(map, 'sicam-state-source', wrap(shapes.state));
+	ensureShapeSource(map, 'sicam-mun-shape-source', wrap(shapes.municipality));
+	ensureShapeSource(
+		map,
+		'sicam-goto-source',
+		shapes.gotoPoint
+			? {
+					type: 'FeatureCollection',
+					features: [{ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: shapes.gotoPoint } }],
+				}
+			: EMPTY_COLLECTION,
+	);
+	if (!fresh) return;
+
+	map.addLayer(
+		{ id: 'sicam-country-casing', type: 'line', source: 'sicam-country-source', paint: { 'line-color': '#0f172a', 'line-width': 4.5, 'line-opacity': 0.55 } },
+		before,
+	);
+	map.addLayer(
+		{ id: 'sicam-country-line', type: 'line', source: 'sicam-country-source', paint: { 'line-color': '#e879f9', 'line-width': 2.5, 'line-dasharray': [4, 2] } },
+		before,
+	);
+	map.addLayer(
+		{ id: 'sicam-state-casing', type: 'line', source: 'sicam-state-source', paint: { 'line-color': '#0f172a', 'line-width': 4.5, 'line-opacity': 0.55 } },
+		before,
+	);
+	map.addLayer(
+		{ id: 'sicam-state-line', type: 'line', source: 'sicam-state-source', paint: { 'line-color': '#fbbf24', 'line-width': 2.5 } },
+		before,
+	);
+	map.addLayer(
+		{ id: 'sicam-mun-shape-fill', type: 'fill', source: 'sicam-mun-shape-source', paint: { 'fill-color': '#38bdf8', 'fill-opacity': 0.08 } },
+		before,
+	);
+	map.addLayer(
+		{ id: 'sicam-mun-shape-casing', type: 'line', source: 'sicam-mun-shape-source', paint: { 'line-color': '#0f172a', 'line-width': 4, 'line-opacity': 0.6 } },
+		before,
+	);
+	map.addLayer(
+		{ id: 'sicam-mun-shape-line', type: 'line', source: 'sicam-mun-shape-source', paint: { 'line-color': '#7dd3fc', 'line-width': 2.25 } },
+		before,
+	);
+	map.addLayer({
+		id: 'sicam-goto-halo',
+		type: 'circle',
+		source: 'sicam-goto-source',
+		paint: { 'circle-radius': 14, 'circle-color': '#ef4444', 'circle-opacity': 0.25 },
+	});
+	map.addLayer({
+		id: 'sicam-goto-point',
+		type: 'circle',
+		source: 'sicam-goto-source',
+		paint: { 'circle-radius': 6, 'circle-color': '#ef4444', 'circle-stroke-width': 2.5, 'circle-stroke-color': '#ffffff' },
+	});
+}
 const CLOSE_SNAP_THRESHOLD_PX = 14;
 
 function installVectorOverlayLayers(
@@ -237,18 +326,26 @@ export function AoiDrawingMap({
 	aoi,
 	isValidAoi,
 	municipalityBbox,
+	municipalityShape = null,
+	stateShape = null,
+	countryShape = null,
 	focusBounds,
 	focusSequence,
 	onChangeAoi,
 	onOpenGeoJsonModal,
 }: AoiDrawingMapProps) {
+	const [gotoPoint, setGotoPoint] = useState<[number, number] | null>(null);
+	const [gotoText, setGotoText] = useState('');
+	const [gotoError, setGotoError] = useState<string | null>(null);
+	const shapesRef = useRef<ReferenceShapes>({ municipality: null, state: null, country: null, gotoPoint: null });
+	shapesRef.current = { municipality: municipalityShape, state: stateShape, country: countryShape, gotoPoint };
 	const containerRef = useRef<HTMLDivElement | null>(null);
 	const mapRef = useRef<MapLibreMapInstance | null>(null);
 	const styleReadyRef = useRef(false);
 	const prevBasemapRef = useRef<BasemapVariant>('satellite');
 
 	const [basemap, setBasemap] = useState<BasemapVariant>('satellite');
-	const [toolMode, setToolMode] = useState<DrawingToolMode>('polygon');
+	const [toolMode, setToolMode] = useState<DrawingToolMode>('pan');
 	const [rectStart, setRectStart] = useState<[number, number] | null>(null);
 	const [draftVertices, setDraftVertices] = useState<[number, number][]>([]);
 	const [cursorCoord, setCursorCoord] = useState<[number, number] | null>(null);
@@ -331,6 +428,8 @@ export function AoiDrawingMap({
 
 		let disposed = false;
 		let instance: MapLibreMapInstance | null = null;
+		let resizeObserver: ResizeObserver | null = null;
+		const listenersAbort = new AbortController();
 
 		void (async () => {
 			try {
@@ -347,6 +446,29 @@ export function AoiDrawingMap({
 					attributionControl: false,
 				});
 
+				// Botão do meio (scroll) arrasta o mapa mesmo durante o desenho; botão direito continua girando a visão
+				const canvasEl = instance.getCanvas();
+				let middlePan: { x: number; y: number } | null = null;
+				canvasEl.addEventListener('mousedown', (ev: MouseEvent) => {
+					if (ev.button !== 1) return;
+					ev.preventDefault();
+					middlePan = { x: ev.clientX, y: ev.clientY };
+					canvasEl.style.cursor = 'grabbing';
+				});
+				window.addEventListener('mousemove', (ev: MouseEvent) => {
+					if (!middlePan || !instance) return;
+					instance.panBy([middlePan.x - ev.clientX, middlePan.y - ev.clientY], { animate: false });
+					middlePan = { x: ev.clientX, y: ev.clientY };
+				}, { signal: listenersAbort.signal });
+				window.addEventListener('mouseup', (ev: MouseEvent) => {
+					if (ev.button !== 1 || !middlePan) return;
+					middlePan = null;
+					if (instance) {
+						instance.getCanvas().style.cursor = stateRef.current.toolMode === 'pan' ? '' : 'crosshair';
+					}
+				}, { signal: listenersAbort.signal });
+				canvasEl.addEventListener('auxclick', (ev: MouseEvent) => ev.preventDefault());
+
 				instance.addControl(new NavigationControl({ showCompass: true }), 'top-right');
 				instance.addControl(
 					new ScaleControl({ maxWidth: 120, unit: 'metric' }),
@@ -357,6 +479,7 @@ export function AoiDrawingMap({
 					if (!instance) return;
 					try {
 						installVectorOverlayLayers(instance, latestOverlayRef.current);
+						syncReferenceShapes(instance, shapesRef.current);
 						const src = instance.getSource(SOURCE_ID) as GeoJSONSource | undefined;
 						src?.setData(latestOverlayRef.current);
 						styleReadyRef.current = true;
@@ -534,6 +657,10 @@ export function AoiDrawingMap({
 				});
 
 				mapRef.current = instance;
+				if (containerRef.current) {
+					resizeObserver = new ResizeObserver(() => instance?.resize());
+					resizeObserver.observe(containerRef.current);
+				}
 				instance.getCanvas().style.cursor =
 					stateRef.current.toolMode === 'pan' ? '' : 'crosshair';
 				if (stateRef.current.toolMode === 'pan') {
@@ -555,7 +682,9 @@ export function AoiDrawingMap({
 
 		return () => {
 			disposed = true;
+			listenersAbort.abort();
 			styleReadyRef.current = false;
+			resizeObserver?.disconnect();
 			if (instance) {
 				instance.remove();
 				mapRef.current = null;
@@ -593,6 +722,29 @@ export function AoiDrawingMap({
 		const nextCollection = buildOverlayGeoJson();
 		syncMapOverlayNow(mapRef.current, nextCollection);
 	}, [buildOverlayGeoJson, syncMapOverlayNow]);
+
+	// Desenha as referências territoriais (município, UF, fronteira nacional) e o ponto buscado
+	useEffect(() => {
+		const map = mapRef.current;
+		if (!map) return;
+		try {
+			syncReferenceShapes(map, { municipality: municipalityShape, state: stateShape, country: countryShape, gotoPoint });
+		} catch {
+			// Estilo em transição: ensureLayersAndSync reaplica as formas ao concluir
+		}
+	}, [municipalityShape, stateShape, countryShape, gotoPoint]);
+
+	function handleGoto() {
+		const parsed = parseCoordinateInput(gotoText);
+		if (!parsed) {
+			setGotoError('Coordenada inválida. Use graus decimais (-12,7405 -60,1452) ou graus, minutos e segundos (12° 44\' 25" S 60° 08\' 42" W).');
+			return;
+		}
+		setGotoError(null);
+		const pt: [number, number] = [parsed.lon, parsed.lat];
+		setGotoPoint(pt);
+		mapRef.current?.flyTo({ center: pt, zoom: 15, duration: 900 });
+	}
 
 	// Enquadra município IBGE ou GeoJSON recém-importado
 	useEffect(() => {
@@ -744,6 +896,49 @@ export function AoiDrawingMap({
 							</Button>
 						) : null}
 					</div>
+				</div>
+
+				<div className="space-y-1">
+					<form
+						className="flex flex-wrap items-center gap-1.5"
+						onSubmit={(e) => {
+							e.preventDefault();
+							handleGoto();
+						}}
+					>
+						<label className="sr-only" htmlFor="goto-coord">Ir para coordenada</label>
+						<input
+							id="goto-coord"
+							value={gotoText}
+							onChange={(e) => setGotoText(e.target.value)}
+							placeholder={`Ir para coordenada: -12,7405 -60,1452  ou  12° 44' 25" S 60° 08' 42" W`}
+							className="min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100"
+						/>
+						<Button type="submit" size="sm" variant="outline">
+							<Crosshair className="h-3.5 w-3.5" aria-hidden="true" />
+							Ir
+						</Button>
+						{gotoPoint ? (
+							<Button
+								type="button"
+								size="sm"
+								variant="ghost"
+								onClick={() => {
+									setGotoPoint(null);
+									setGotoText('');
+									setGotoError(null);
+								}}
+							>
+								Remover marca
+							</Button>
+						) : null}
+					</form>
+					{gotoError ? <p role="alert" className="text-[11px] text-red-700">{gotoError}</p> : null}
+					<p className="flex flex-wrap items-center gap-x-3 text-[11px] text-slate-500">
+						<span className="inline-flex items-center gap-1"><i className="inline-block h-0.5 w-4 bg-sky-300" />município</span>
+						<span className="inline-flex items-center gap-1"><i className="inline-block h-0.5 w-4 bg-amber-400" />estado</span>
+						<span className="inline-flex items-center gap-1"><i className="inline-block h-0.5 w-4 border-t-2 border-dashed border-fuchsia-400" />fronteira nacional</span>
+					</p>
 				</div>
 			</CardHeader>
 

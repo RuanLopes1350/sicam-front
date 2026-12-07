@@ -51,9 +51,10 @@ export function CasesListTable({
 						Nenhum caso de análise encontrado para os critérios selecionados.
 					</div>
 				) : (
-					<div className="overflow-x-auto">
+					<>
+					<div className="scroll-x hidden lg:block">
 						<table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-							<thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-600">
+							<thead className="bg-surface-subtle text-[11px] font-bold uppercase tracking-wider text-slate-600">
 								<tr>
 									<th scope="col" className="px-4 py-3">
 										Protocolo / Ref.
@@ -83,6 +84,10 @@ export function CasesListTable({
 									const statusKey = item.latestRunStatus ?? 'no_runs';
 									const statusMeta = CASE_STATUS_META[statusKey];
 									const extraMunCount = Math.max(0, item.intersectedMunicipalities.length - 1);
+									const distinctUfs = Array.from(
+										new Set(item.intersectedMunicipalities.map((m) => m.ufCode)),
+									);
+									const isCrossState = distinctUfs.length > 1;
 									const isHighlighted = selectedCaseId === item.id;
 
 									return (
@@ -119,16 +124,21 @@ export function CasesListTable({
 
 											<td className="whitespace-nowrap px-4 py-3 text-xs">
 												{item.primaryMunicipality ? (
-													<div className="flex items-center gap-1.5">
+													<div className="flex flex-wrap items-center gap-1.5">
 														<span className="font-medium text-slate-800">
 															{item.primaryMunicipality.name} - {item.primaryMunicipality.ufCode}
 														</span>
 														{extraMunCount > 0 ? (
 															<Badge variant="neutral">+{extraMunCount}</Badge>
 														) : null}
+														{isCrossState ? (
+															<Badge variant="info">{distinctUfs.join(' · ')}</Badge>
+														) : null}
 													</div>
 												) : (
-													<span className="text-slate-500">{item.stateUf ?? '—'}</span>
+													<span className="text-slate-500">
+														{item.stateUf ?? 'Território livre (SIRGAS 2000)'}
+													</span>
 												)}
 												<p className="font-mono text-[11px] text-slate-400">
 													EPSG:{item.utmSrid}
@@ -173,7 +183,7 @@ export function CasesListTable({
 
 													<Link
 														href={`/cases/${item.id}`}
-														className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 text-xs font-medium text-slate-800 transition-colors hover:bg-slate-50"
+														className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border border-brand-600 bg-white px-3 text-xs font-semibold text-brand-700 transition-colors hover:bg-brand-50"
 													>
 														Abrir
 														<ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -186,9 +196,70 @@ export function CasesListTable({
 							</tbody>
 						</table>
 					</div>
+					<ul className="divide-y divide-surface-border lg:hidden">
+						{items.map((item) => {
+							const statusMeta = CASE_STATUS_META[item.latestRunStatus ?? 'no_runs'];
+							const distinctUfs = Array.from(new Set(item.intersectedMunicipalities.map((m) => m.ufCode)));
+							return (
+								<li key={item.id} className={selectedCaseId === item.id ? 'bg-brand-50/70 p-4' : 'p-4'}>
+									<div className="flex flex-wrap items-start justify-between gap-2">
+										<div className="min-w-0">
+											<p className="font-mono text-xs font-bold text-brand-900">{item.protocolCode}</p>
+											<p className="font-mono text-[11px] text-slate-500">
+												{item.externalRef ? `Ref.: ${item.externalRef}` : 'Sem ref. externa'}
+											</p>
+										</div>
+										<Badge variant={statusMeta.badgeVariant}>{statusMeta.label}</Badge>
+									</div>
+									<p className="mt-2 break-words text-sm font-semibold text-slate-900">{item.title}</p>
+									<dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
+										<div>
+											<dt className="text-slate-500">Município</dt>
+											<dd className="font-medium text-slate-800">
+												{item.primaryMunicipality
+													? `${item.primaryMunicipality.name} - ${item.primaryMunicipality.ufCode}`
+													: (item.stateUf ?? '-')}
+												{distinctUfs.length > 1 ? ` (${distinctUfs.join(' · ')})` : ''}
+											</dd>
+										</div>
+										<div>
+											<dt className="text-slate-500">Área da AOI</dt>
+											<dd className="font-mono font-semibold text-slate-800">{formatAreaHa(item.aoiAreaHa)}</dd>
+										</div>
+										<div>
+											<dt className="text-slate-500">Execuções</dt>
+											<dd className="font-mono text-slate-800">
+												{item.runsCount} {item.runsCount === 1 ? 'versão' : 'versões'}
+											</dd>
+										</div>
+										<div>
+											<dt className="text-slate-500">Criado em</dt>
+											<dd className="font-mono text-slate-800">{formatDateTimePtBr(item.createdAt)}</dd>
+										</div>
+									</dl>
+									<div className="mt-3 flex gap-2">
+										{onFocusCase ? (
+											<Button size="sm" variant="outline" className="flex-1" onClick={() => onFocusCase(item)}>
+												<Crosshair className="h-3.5 w-3.5" aria-hidden="true" />
+												Ver no mapa
+											</Button>
+										) : null}
+										<Link
+											href={`/cases/${item.id}`}
+											className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-brand-600 px-3 text-xs font-semibold text-white hover:bg-brand-700"
+										>
+											Abrir caso
+											<ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+										</Link>
+									</div>
+								</li>
+							);
+						})}
+					</ul>
+					</>
 				)}
 
-				<div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/70 px-5 py-3 text-xs text-slate-600">
+				<div className="flex flex-wrap items-center justify-between gap-3 border-t border-surface-border bg-surface-subtle/70 px-4 py-3 sm:px-5 text-xs text-slate-600">
 					<span>
 						Página <strong>{pagination.page}</strong> de{' '}
 						<strong>{Math.max(1, pagination.totalPages)}</strong>

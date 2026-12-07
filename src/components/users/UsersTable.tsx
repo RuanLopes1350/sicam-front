@@ -1,6 +1,7 @@
 'use client';
 
-import { Edit3, ShieldAlert, UserCheck, UserX } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Edit3, ShieldAlert, UserCheck, UserX } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
@@ -8,6 +9,8 @@ import { Spinner } from '@/components/ui/Spinner';
 import { ROLE_BADGE_VARIANTS, ROLE_LABELS } from '@/lib/auth/rbac';
 import { formatDateTimePtBr } from '@/lib/utils/formatters';
 import type { UserAccountItem } from '@/types/api';
+
+const USERS_PAGE_SIZE = 20;
 
 export interface UsersTableProps {
 	users: readonly UserAccountItem[];
@@ -26,6 +29,14 @@ export function UsersTable({
 	onEdit,
 	onToggleStatus,
 }: UsersTableProps) {
+	const [page, setPage] = useState(1);
+	const totalPages = Math.max(1, Math.ceil(users.length / USERS_PAGE_SIZE));
+	// Volta à 1ª página quando filtros/busca alteram o conjunto exibido
+	useEffect(() => {
+		setPage(1);
+	}, [users.length]);
+	const safePage = Math.min(page, totalPages);
+	const pageUsers = users.slice((safePage - 1) * USERS_PAGE_SIZE, safePage * USERS_PAGE_SIZE);
 	const activeCount = users.filter((user) => user.active).length;
 	const inactiveCount = users.length - activeCount;
 
@@ -61,9 +72,10 @@ export function UsersTable({
 						Nenhum operador encontrado para os filtros informados.
 					</div>
 				) : (
-					<div className="overflow-x-auto">
+					<>
+					<div className="scroll-x hidden md:block">
 						<table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-							<thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-600">
+							<thead className="bg-surface-subtle text-[11px] font-bold uppercase tracking-wider text-slate-600">
 								<tr>
 									<th scope="col" className="px-4 py-3">
 										Operador
@@ -86,7 +98,7 @@ export function UsersTable({
 								</tr>
 							</thead>
 							<tbody className="divide-y divide-slate-100 bg-white">
-								{users.map((user) => {
+								{pageUsers.map((user) => {
 									const isSelf = currentUserId !== null && user.id === currentUserId;
 									const disableDeactivateSelf = isSelf && user.active;
 
@@ -166,6 +178,63 @@ export function UsersTable({
 							</tbody>
 						</table>
 					</div>
+					<ul className="divide-y divide-surface-border md:hidden">
+						{pageUsers.map((user) => {
+							const isSelf = currentUserId !== null && user.id === currentUserId;
+							const disableDeactivateSelf = isSelf && user.active;
+							return (
+								<li key={user.id} className={user.active ? 'p-4' : 'bg-surface-subtle p-4 text-slate-500'}>
+									<div className="flex flex-wrap items-start justify-between gap-2">
+										<div className="min-w-0">
+											<p className="break-words text-sm font-semibold text-slate-900">{user.fullName}</p>
+											<p className="break-all text-xs text-slate-500">{user.email}</p>
+										</div>
+										<div className="flex flex-wrap gap-1.5">
+											<Badge variant={ROLE_BADGE_VARIANTS[user.role]}>{ROLE_LABELS[user.role]}</Badge>
+											<Badge variant={user.active ? 'success' : 'danger'}>{user.active ? 'Ativo' : 'Desativado'}</Badge>
+											{isSelf ? <Badge variant="info">Sua conta</Badge> : null}
+										</div>
+									</div>
+									<p className="mt-2 font-mono text-[11px] text-slate-600">
+										{user.registrationCode} · {user.lastLoginAt ? formatDateTimePtBr(user.lastLoginAt) : 'Nunca acessou'}
+									</p>
+									<div className="mt-3 grid grid-cols-2 gap-2">
+										<Button size="sm" variant="outline" onClick={() => onEdit(user)}>
+											<Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
+											Editar
+										</Button>
+										<Button
+											size="sm"
+											variant={user.active ? 'danger' : 'outline'}
+											disabled={disableDeactivateSelf}
+											onClick={() => onToggleStatus(user)}
+										>
+											{user.active ? <UserX className="h-3.5 w-3.5" aria-hidden="true" /> : <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />}
+											{user.active ? 'Desativar' : 'Reativar'}
+										</Button>
+									</div>
+								</li>
+							);
+						})}
+					</ul>
+					{totalPages > 1 ? (
+						<div className="flex flex-wrap items-center justify-between gap-3 border-t border-surface-border bg-surface-subtle/70 px-4 py-3 text-xs text-slate-600 sm:px-5">
+							<span>
+								Página <strong>{safePage}</strong> de <strong>{totalPages}</strong>
+							</span>
+							<div className="flex items-center gap-2">
+								<Button size="sm" variant="outline" disabled={safePage <= 1} onClick={() => setPage(safePage - 1)}>
+									<ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+									Anterior
+								</Button>
+								<Button size="sm" variant="outline" disabled={safePage >= totalPages} onClick={() => setPage(safePage + 1)}>
+									Próxima
+									<ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+								</Button>
+							</div>
+						</div>
+					) : null}
+					</>
 				)}
 			</CardContent>
 		</Card>

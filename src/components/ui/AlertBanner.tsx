@@ -4,19 +4,19 @@ import { cn } from '@/lib/utils/cn';
 
 const ALERT_VARIANTS = {
 	info: {
-		box: 'border-blue-200 bg-blue-50 text-blue-900',
+		box: 'border-brand-100 border-l-4 border-l-brand-600 bg-brand-50 text-brand-900',
 		icon: Info,
 	},
 	warning: {
-		box: 'border-amber-200 bg-amber-50 text-amber-900',
+		box: 'border-amber-200 border-l-4 border-l-amber-500 bg-amber-50 text-amber-900',
 		icon: AlertTriangle,
 	},
 	error: {
-		box: 'border-red-200 bg-red-50 text-red-900',
+		box: 'border-red-200 border-l-4 border-l-red-600 bg-red-50 text-red-900',
 		icon: AlertCircle,
 	},
 	success: {
-		box: 'border-emerald-200 bg-emerald-50 text-emerald-900',
+		box: 'border-emerald-200 border-l-4 border-l-emerald-600 bg-emerald-50 text-emerald-900',
 		icon: CheckCircle2,
 	},
 } as const;

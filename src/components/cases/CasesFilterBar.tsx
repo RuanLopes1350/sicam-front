@@ -138,7 +138,7 @@ export function CasesFilterBar({
 							<option value="">Todas</option>
 							{states.map((st) => (
 								<option key={st.ufCode} value={st.ufCode}>
-									{st.ufCode} — {st.name}
+									{st.ufCode} - {st.name}
 								</option>
 							))}
 						</Select>
@@ -181,7 +181,7 @@ export function CasesFilterBar({
 						</Select>
 					</div>
 
-					<div className="flex flex-wrap items-center gap-2 md:col-span-2 md:justify-end">
+					<div className="grid grid-cols-2 gap-2 md:col-span-2 md:flex md:flex-wrap md:justify-end">
 						<Button type="button" variant="outline" onClick={handleReset} disabled={isLoading}>
 							<RotateCcw className="h-4 w-4" aria-hidden="true" />
 							Limpar

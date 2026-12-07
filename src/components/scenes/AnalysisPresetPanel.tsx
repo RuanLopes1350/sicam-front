@@ -186,8 +186,8 @@ export function AnalysisPresetPanel({
 									})
 								}
 							>
-								<option value="3">3 — Abertura em cruz 3×3</option>
-								<option value="0">0 — Desativado</option>
+								<option value="3">3 - Abertura em cruz 3×3</option>
+								<option value="0">0 - Desativado</option>
 							</Select>
 						</div>
 					</div>

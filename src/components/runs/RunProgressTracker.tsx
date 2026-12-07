@@ -85,8 +85,8 @@ export function RunProgressTracker({
 					<CardTitle className="flex items-center gap-2">
 						<Activity className="h-4 w-4 text-brand-600" aria-hidden="true" />
 						{isExporting
-							? `Emissão Cartográfica 300 DPI em Tempo Real — Versão v${runVersion}`
-							: `Pipeline Analítico em Tempo Real — Versão v${runVersion}`}
+							? `Emissão Cartográfica 300 DPI em Tempo Real - Versão v${runVersion}`
+							: `Pipeline Analítico em Tempo Real - Versão v${runVersion}`}
 					</CardTitle>
 					<CardDescription>
 						{isExporting

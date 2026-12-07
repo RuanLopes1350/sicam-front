@@ -14,7 +14,7 @@ export const MAX_INTEGRITY_UPLOAD_BYTES = 100 * 1024 * 1024;
 export const SHA256_HEX_REGEX = /^[a-fA-F0-9]{64}$/;
 
 export const MATCHED_ARTIFACT_LABELS: Record<IntegrityMatchedArtifact, string> = {
-	PDF_CARTA_IMAGEM: 'Carta-Imagem Comparativa Oficial (.PDF — 300 DPI)',
+	PDF_CARTA_IMAGEM: 'Carta-Imagem Comparativa Oficial (.PDF - 300 DPI)',
 	ZIP_PACOTE_TECNICO: 'Pacote Técnico Pericial Completo (.ZIP)',
 };
 

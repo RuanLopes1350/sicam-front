@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowLeft, Layers, RefreshCw } from 'lucide-react';
+import { ArrowLeft, RefreshCw } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
@@ -9,6 +9,8 @@ import { RunInspectionWorkbench } from '@/components/runs/RunInspectionWorkbench
 import { RunProgressTracker } from '@/components/runs/RunProgressTracker';
 import { RunVersionSelectorBar } from '@/components/runs/RunVersionSelectorBar';
 import { AlertBanner } from '@/components/ui/AlertBanner';
+import { AnchorNav } from '@/components/layout/AnchorNav';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent } from '@/components/ui/Card';
@@ -163,43 +165,52 @@ function RunWorkspaceContent() {
 		runData.status === 'ready_for_review' || runData.status === 'frozen';
 
 	return (
-		<div className="space-y-6">
-			<div className="flex flex-wrap items-start justify-between gap-4">
-				<div className="space-y-1">
-					<Link
-						href={`/cases/${caseId}`}
-						className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-700 hover:underline"
-					>
-						<ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-						Voltar ao dossiê do caso
-					</Link>
-
-					<div className="flex flex-wrap items-center gap-2 pt-1">
+		<div className="space-y-5">
+			<PageHeader
+				eyebrow={
+					<>
 						{caseData ? (
-							<span className="rounded bg-brand-900 px-2.5 py-0.5 font-mono text-xs font-bold text-white">
+							<span className="rounded-md bg-brand-900 px-2.5 py-0.5 font-mono text-xs font-bold text-white">
 								{caseData.protocolCode}
 							</span>
 						) : null}
 						<Badge variant="neutral">Execução v{runData.version}</Badge>
 						<Badge variant={statusMeta.badgeVariant}>{statusMeta.label}</Badge>
-					</div>
+					</>
+				}
+				title={caseData ? caseData.title : 'Acompanhamento de execução multitemporal'}
+				actions={
+					<>
+						<Link
+							href={`/cases/${caseId}`}
+							className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-brand-600 bg-white px-3 text-xs font-semibold text-brand-700 hover:bg-brand-50 sm:min-h-8"
+						>
+							<ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+							Dossiê do caso
+						</Link>
+						<Button
+							size="sm"
+							variant="outline"
+							isLoading={isRefreshing}
+							onClick={() => void refreshRunAndCase()}
+						>
+							<RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+							Atualizar estado
+						</Button>
+					</>
+				}
+			/>
 
-					<h1 className="flex items-center gap-2 pt-1 text-lg font-bold text-slate-900">
-						<Layers className="h-5 w-5 text-brand-700" aria-hidden="true" />
-						{caseData ? caseData.title : 'Acompanhamento de Execução Multitemporal'}
-					</h1>
-				</div>
-
-				<Button
-					size="sm"
-					variant="outline"
-					isLoading={isRefreshing}
-					onClick={() => void refreshRunAndCase()}
-				>
-					<RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-					Atualizar Estado
-				</Button>
-			</div>
+			{showSummary ? (
+				<AnchorNav
+					items={[
+						{ id: 'resumo', label: 'Resumo e proveniência' },
+						{ id: 'comparador', label: 'Comparador T0 × T1' },
+						{ id: 'curadoria', label: 'Curadoria' },
+						{ id: 'emissao', label: 'Emissão oficial' },
+					]}
+				/>
+			) : null}
 
 			{caseData ? (
 				<Card className="bg-slate-50/70">
@@ -215,10 +226,10 @@ function RunWorkspaceContent() {
 							<strong className="text-slate-900">
 								{caseData.primaryMunicipality
 									? `${caseData.primaryMunicipality.name} - ${caseData.primaryMunicipality.ufCode}`
-									: caseData.stateUf ?? '—'}
+									: caseData.stateUf ?? '-'}
 							</strong>
 						</span>
-						<span className="font-mono text-slate-500">Run ID: {runData.id}</span>
+						<span className="max-w-full break-all font-mono text-slate-500">Run ID: {runData.id}</span>
 					</CardContent>
 				</Card>
 			) : null}
@@ -245,6 +256,12 @@ function RunWorkspaceContent() {
 					variant="error"
 					title={`Falha na emissão (${exportFailureBanner.errorCode})`}
 					message={exportFailureBanner.message}
+				/>
+			) : runData.exportFailure ? (
+				<AlertBanner
+					variant="error"
+					title={`Falha na última emissão (${runData.exportFailure.errorCode})`}
+					message={`${runData.exportFailure.errorDetail ?? 'A emissão do pacote técnico falhou.'} A execução permanece em revisão: é possível solicitar a emissão novamente.`}
 				/>
 			) : null}
 

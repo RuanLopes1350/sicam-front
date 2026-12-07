@@ -92,7 +92,7 @@ const SAMPLE_VERSIONS: CaseRunSummaryItem[] = [
 	},
 ];
 
-describe('WEB-08 — Emissão Cartográfica A4/A3, Download Autenticado, Selo FROZEN e Versões v1..vN', () => {
+describe('WEB-08 - Emissão Cartográfica A4/A3, Download Autenticado, Selo FROZEN e Versões v1..vN', () => {
 	beforeEach(() => {
 		resetTokenStoreForTesting();
 		setAuthSession({

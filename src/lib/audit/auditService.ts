@@ -24,6 +24,11 @@ export const AUDIT_ACTION_META: Record<AuditAction, AuditActionMeta> = {
 	export_generated: { label: 'Pacote gerado (FROZEN)', badgeVariant: 'frozen' },
 	export_downloaded: { label: 'Download de artefato', badgeVariant: 'neutral' },
 	integrity_verified: { label: 'Integridade verificada', badgeVariant: 'success' },
+	series_created: { label: 'Série multitemporal criada', badgeVariant: 'info' },
+	series_planned: { label: 'Série planejada (cenas e comparações)', badgeVariant: 'info' },
+	series_export_generated: { label: 'Pacote da série gerado (PDF + PNGs)', badgeVariant: 'info' },
+	series_export_downloaded: { label: 'Pacote da série baixado', badgeVariant: 'neutral' },
+	branding_updated: { label: 'Identidade visual alterada', badgeVariant: 'warning' },
 };
 
 export const AUDIT_ACTION_OPTIONS: ReadonlyArray<{ value: AuditAction; label: string }> = (

@@ -65,9 +65,11 @@ export function AuditLogsTable({
 						Nenhum evento encontrado para os filtros aplicados.
 					</div>
 				) : (
-					<div className="overflow-x-auto">
+					<>
+					<p className="border-b border-surface-border bg-surface-subtle px-4 py-1.5 text-[11px] text-slate-500 md:hidden">Deslize a tabela lateralmente para ver todas as colunas.</p>
+					<div className="scroll-x">
 						<table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-							<thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-600">
+							<thead className="bg-surface-subtle text-[11px] font-bold uppercase tracking-wider text-slate-600">
 								<tr>
 									<th scope="col" className="px-4 py-3">
 										SeqID
@@ -135,12 +137,12 @@ export function AuditLogsTable({
 														{item.entityType}
 													</p>
 													<p className="font-mono text-slate-500" title={item.entityId ?? undefined}>
-														{item.entityId ? truncateSha256(item.entityId, 8, 6) : '—'}
+														{item.entityId ? truncateSha256(item.entityId, 8, 6) : '-'}
 													</p>
 												</td>
 
 												<td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-slate-600">
-													<p>{item.ipAddress ?? '—'}</p>
+													<p>{item.ipAddress ?? '-'}</p>
 													<p className="text-slate-400" title={item.correlationId}>
 														{truncateSha256(item.correlationId, 8, 4)}
 													</p>
@@ -175,13 +177,13 @@ export function AuditLogsTable({
 																<div>
 																	<p className="font-semibold text-slate-500">Entity ID completo</p>
 																	<p className="break-all font-mono text-slate-900">
-																		{item.entityId ?? '—'}
+																		{item.entityId ?? '-'}
 																	</p>
 																</div>
 																<div>
 																	<p className="font-semibold text-slate-500">Actor User ID</p>
 																	<p className="break-all font-mono text-slate-900">
-																		{item.actorUserId ?? '—'}
+																		{item.actorUserId ?? '-'}
 																	</p>
 																</div>
 																<div>
@@ -195,7 +197,7 @@ export function AuditLogsTable({
 															<div>
 																<p className="font-semibold text-slate-500">User-Agent</p>
 																<p className="break-all font-mono text-slate-700">
-																	{item.userAgent ?? '—'}
+																	{item.userAgent ?? '-'}
 																</p>
 															</div>
 
@@ -217,6 +219,7 @@ export function AuditLogsTable({
 							</tbody>
 						</table>
 					</div>
+					</>
 				)}
 
 				<div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/70 px-5 py-3 text-xs text-slate-600">

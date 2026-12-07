@@ -1,7 +1,7 @@
 import type { OperatorRole } from '@/types/api';
 
 export interface NavigationItem {
-	id: 'cases' | 'integrity' | 'audit-logs' | 'admin-users';
+	id: 'cases' | 'integrity' | 'audit-logs' | 'admin-users' | 'admin-branding';
 	href: string;
 	label: string;
 	description: string;
@@ -47,6 +47,13 @@ export const NAVIGATION_ITEMS: readonly NavigationItem[] = [
 		href: '/admin/users',
 		label: 'Operadores & Perfis',
 		description: 'Cadastro, perfis RBAC e revogação de acessos',
+		allowedRoles: ['admin'],
+	},
+	{
+		id: 'admin-branding',
+		href: '/admin/branding',
+		label: 'Identidade Visual',
+		description: 'Logo e nome da organização nos cabeçalhos dos PDFs',
 		allowedRoles: ['admin'],
 	},
 ] as const;

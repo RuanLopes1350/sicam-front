@@ -30,7 +30,7 @@ export const ANALYSIS_PIPELINE_STEPS: readonly AnalysisPipelineStep[] = [
 		key: 'vectorizing',
 		title: 'Morfologia, CCL & Evidências PNG',
 		defaultPct: 85,
-		description: 'Abertura 3×3, filtro MMU, vetorização SIRGAS 2000 e 5 rasters P2–P98',
+		description: 'Abertura 3×3, filtro MMU, vetorização SIRGAS 2000 e 5 rasters P2-P98',
 	},
 	{
 		key: 'ready_for_review',

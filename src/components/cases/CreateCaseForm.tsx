@@ -69,7 +69,7 @@ export function CreateCaseForm({
 
 					<Input
 						label="Título do caso / alvo pericial"
-						placeholder="Ex.: Fiscalização Gleba Rio Jamari — Setor Norte"
+						placeholder="Ex.: Fiscalização Gleba Rio Jamari - Setor Norte"
 						value={title}
 						onChange={(event) => setTitle(event.target.value)}
 						maxLength={200}
@@ -79,7 +79,7 @@ export function CreateCaseForm({
 
 					<Input
 						label="Referência externa (SEI / Auto de Infração / Ofício)"
-						placeholder="Opcional — Ex.: 00029.104521/2026-18"
+						placeholder="Opcional - Ex.: 00029.104521/2026-18"
 						value={externalRef}
 						onChange={(event) => setExternalRef(event.target.value)}
 						maxLength={100}

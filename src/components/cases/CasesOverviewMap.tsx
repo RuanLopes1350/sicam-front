@@ -124,6 +124,8 @@ export function CasesOverviewMap({
 	const mapRef = useRef<MapLibreMapInstance | null>(null);
 	const [basemap, setBasemap] = useState<BasemapVariant>('satellite');
 	const [webglUnavailable, setWebglUnavailable] = useState(false);
+	// O mapa é criado de forma assíncrona: os efeitos de enquadramento só podem rodar depois dele existir
+	const [mapReady, setMapReady] = useState(false);
 
 	const onSelectRef = useRef(onSelectCase);
 	onSelectRef.current = onSelectCase;
@@ -159,6 +161,7 @@ export function CasesOverviewMap({
 
 		let disposed = false;
 		let instance: MapLibreMapInstance | null = null;
+		let resizeObserver: ResizeObserver | null = null;
 
 		void (async () => {
 			try {
@@ -200,6 +203,10 @@ export function CasesOverviewMap({
 				});
 
 				mapRef.current = instance;
+				setMapReady(true);
+
+				resizeObserver = new ResizeObserver(() => instance?.resize());
+				resizeObserver.observe(containerRef.current);
 			} catch {
 				if (!disposed) {
 					setWebglUnavailable(true);
@@ -209,9 +216,11 @@ export function CasesOverviewMap({
 
 		return () => {
 			disposed = true;
+			resizeObserver?.disconnect();
 			if (instance) {
 				instance.remove();
 				mapRef.current = null;
+				setMapReady(false);
 			}
 		};
 	}, []);
@@ -243,7 +252,7 @@ export function CasesOverviewMap({
 			],
 			{ padding: 48, maxZoom: 14, duration: 500 },
 		);
-	}, [cases]);
+	}, [cases, mapReady]);
 
 	// Enquadra caso específico solicitado pelo botão "Mapa" na tabela
 	useEffect(() => {
@@ -259,24 +268,24 @@ export function CasesOverviewMap({
 			],
 			{ padding: 56, maxZoom: 15, duration: 650 },
 		);
-	}, [cases, focusCaseId, focusTrigger]);
+	}, [cases, focusCaseId, focusTrigger, mapReady]);
 
 	return (
 		<Card className="overflow-hidden">
-			<CardHeader className="flex-row flex-wrap items-center justify-between gap-2 space-y-0 bg-slate-50/80 py-3">
+			<CardHeader className="flex-row flex-wrap items-center justify-between gap-2 space-y-0 py-3">
 				<CardTitle className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-700">
 					<MapPinned className="h-4 w-4 text-brand-600" aria-hidden="true" />
 					{title}
 				</CardTitle>
 
-				<div className="flex items-center gap-1">
+				<div className="flex flex-wrap items-center gap-1">
 					{(Object.keys(BASEMAP_LABELS) as BasemapVariant[]).map((variant) => (
 						<button
 							key={variant}
 							type="button"
 							onClick={() => setBasemap(variant)}
 							className={cn(
-								'rounded border px-2 py-0.5 text-[11px] font-medium transition-colors',
+								'min-h-8 rounded border px-2.5 py-1 text-[11px] font-semibold transition-colors',
 								basemap === variant
 									? 'border-brand-600 bg-brand-600 text-white'
 									: 'border-slate-300 bg-white text-slate-600 hover:bg-slate-100',

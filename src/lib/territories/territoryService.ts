@@ -42,3 +42,28 @@ export async function searchMunicipalities(
 
 	return unwrapApiResult(result);
 }
+
+/**
+ * Divisão territorial real (malha IBGE simplificada) de um município, como Feature GeoJSON.
+ */
+export async function getMunicipalityGeometry(
+	ibgeCode: string,
+	client: SicamApiClient = apiClient,
+) {
+	const result = await client.GET('/api/v1/territories/municipalities/{ibgeCode}/geometry', {
+		params: { path: { ibgeCode } },
+	});
+	return unwrapApiResult(result);
+}
+
+/** Contorno da UF (Feature GeoJSON). */
+export async function getStateOutline(uf: string, client: SicamApiClient = apiClient) {
+	const result = await client.GET('/api/v1/territories/states/{uf}/geometry', { params: { path: { uf } } });
+	return unwrapApiResult(result);
+}
+
+/** Fronteira nacional (Feature GeoJSON). */
+export async function getCountryOutline(client: SicamApiClient = apiClient) {
+	const result = await client.GET('/api/v1/territories/country/geometry');
+	return unwrapApiResult(result);
+}

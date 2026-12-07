@@ -102,7 +102,7 @@ const SAMPLE_FEATURES: DetectedFeatureGeoJson[] = [
 	},
 ];
 
-describe('WEB-07 — Mesa Swipe T0×T1, Rasters S3 Autenticados e Curadoria Auditável', () => {
+describe('WEB-07 - Mesa Swipe T0×T1, Rasters S3 Autenticados e Curadoria Auditável', () => {
 	beforeEach(() => {
 		resetTokenStoreForTesting();
 		setAuthSession({
@@ -406,7 +406,7 @@ describe('WEB-07 — Mesa Swipe T0×T1, Rasters S3 Autenticados e Curadoria Audi
 		expect(swipeHtml).toContain('RGB Cor Natural');
 		expect(swipeHtml).toContain('Falsa-Cor Infravermelho (NIR)');
 		expect(swipeHtml).toContain('Território Marcado (AOI)');
-		expect(swipeHtml).toContain('Máscara ΔNDVI + SCL');
+		expect(swipeHtml).toContain('Marcar mudanças detectadas (ΔNDVI + SCL)');
 		expect(swipeHtml).toContain('Posição da cortina comparativa T0 versus T1');
 		expect(swipeHtml).toContain('Alta Resolução Esri World Imagery (Detecção Sentinel-2 10m)');
 		expect(swipeHtml).not.toContain('Defasagem temporal entre Wayback e Sentinel-2');

@@ -1,4 +1,4 @@
-# Passo a Passo de Uso do SICAM — Manual do Usuário
+# Passo a Passo de Uso do SICAM - Manual do Usuário
 
 Bem-vindo ao **SICAM** (*Sistema de Carta-Imagem e Análise Multitemporal*).  
 Este guia explica, em linguagem simples e passo a passo, como a plataforma funciona na prática e como realizar cada tarefa do início ao fim.
@@ -12,7 +12,7 @@ O SICAM ajuda equipes técnicas a **comparar imagens de satélite de duas datas 
 O ciclo completo segue 5 grandes passos:
 
 1. **Delimitar o Caso:** escolher o nome do trabalho e desenhar no mapa a área que será analisada.
-2. **Escolher as Imagens:** pesquisar fotos de satélite de uma data antiga (**T0 — Antes**) e de uma data recente (**T1 — Depois**) com o mínimo possível de nuvens sobre a área.
+2. **Escolher as Imagens:** pesquisar fotos de satélite de uma data antiga (**T0 - Antes**) e de uma data recente (**T1 - Depois**) com o mínimo possível de nuvens sobre a área.
 3. **Analisar e Revisar no Mapa:** deixar o sistema calcular as mudanças automaticamente e depois conferir tudo com uma "cortina" deslizante no mapa (podendo descartar alarmes falsos, como sombra de nuvem).
 4. **Emitir e Congelar o Resultado:** gerar a Carta-Imagem oficial (folha A4 ou A3) e os arquivos de mapa (`.geojson`, `.kml`, planilha `.csv`). Depois de emitido, o documento ganha um **Selo FROZEN (Congelado)** e não pode mais ser modificado.
 5. **Conferir Autenticidade:** qualquer pessoa autorizada pode enviar um PDF ou `.zip` recebido na tela de verificação para ter certeza absoluta de que o arquivo é original e não foi alterado.
@@ -31,7 +31,7 @@ Cada pessoa entra no sistema com um perfil definido pelo Administrador:
 
 ---
 
-## 3. Passo 1 — Entrar no sistema
+## 3. Passo 1 - Entrar no sistema
 
 1. Abra o endereço do SICAM no seu navegador.
 2. Na tela inicial de acesso, informe seu **E-mail** institucional e sua **Senha**.
@@ -42,7 +42,7 @@ Cada pessoa entra no sistema com um perfil definido pelo Administrador:
 
 ---
 
-## 4. Passo 2 (Administrador) — Cadastrar e gerenciar operadores
+## 4. Passo 2 (Administrador) - Cadastrar e gerenciar operadores
 
 Se você entrou com o perfil **Administrador**:
 
@@ -56,7 +56,7 @@ Se você entrou com o perfil **Administrador**:
 
 ---
 
-## 5. Passo 3 (Analista) — Criar um novo Caso e desenhar a Área de Interesse
+## 5. Passo 3 (Analista) - Criar um novo Caso e desenhar a Área de Interesse
 
 1. No menu superior, clique em **Casos & Cartas-Imagem**.
 2. Clique no botão **Novo Caso & Desenhar AOI**.
@@ -67,8 +67,8 @@ Se você entrou com o perfil **Administrador**:
 4. **Encontre o local no mapa:**
    - Use a caixa de busca de município (escolha o Estado/UF e digite o nome da cidade) para centralizar o mapa rapidamente sobre a região desejada.
 5. **Defina o contorno da Área de Interesse (AOI):**
-   - **Opção A — Desenhar no mapa:** clique nos cantos da área diretamente sobre o mapa para formar o polígono e clique no primeiro ponto (ou finalize o desenho) para fechá-lo. Você pode ajustar vértices ou limpar e redesenhar se errar.
-   - **Opção B — Enviar arquivo pronto:** clique para importar um arquivo `.geojson` caso você já possua o polígono salvo de outro programa de mapas.
+   - **Opção A - Desenhar no mapa:** clique nos cantos da área diretamente sobre o mapa para formar o polígono e clique no primeiro ponto (ou finalize o desenho) para fechá-lo. Você pode ajustar vértices ou limpar e redesenhar se errar.
+   - **Opção B - Enviar arquivo pronto:** clique para importar um arquivo `.geojson` caso você já possua o polígono salvo de outro programa de mapas.
 6. Confira no painel lateral os valores calculados em tempo real (área em hectares, perímetro e se o polígono está dentro do tamanho permitido e sem linhas cruzadas).
 7. Clique para salvar o Caso.
    - O sistema cria automaticamente um **Código de Protocolo** oficial e calcula quais municípios ficam dentro da área desenhada.
@@ -76,7 +76,7 @@ Se você entrou com o perfil **Administrador**:
 
 ---
 
-## 6. Passo 4 (Analista) — Buscar imagens de satélite (Antes e Depois)
+## 6. Passo 4 (Analista) - Buscar imagens de satélite (Antes e Depois)
 
 Dentro da página do Caso criado, clique para iniciar uma nova análise:
 
@@ -90,6 +90,9 @@ Dentro da página do Caso criado, clique para iniciar uma nova análise:
    - Clique para visualizar a **miniatura** de cada candidata antes de escolher e veja o percentual de nuvem real na AOI.
 3. Selecione **uma cena para T0 (Antes)** e **uma cena para T1 (Depois)**:
    - Se as duas datas escolhidas estiverem em épocas do ano muito diferentes (mais de 60 dias de diferença no calendário anual, como comparar período seco com período chuvoso), aparecerá um **aviso de sazonalidade** lembrando que folhas mais secas ou verdes pela estação podem influenciar o cálculo.
+   - **Tamanho da área:** o sistema aceita áreas de até **40.000 ha**. Áreas muito compridas e estreitas também podem ser recusadas no momento do desenho, mesmo abaixo desse valor, porque a imagem de trabalho (10 m por pixel) tem um tamanho máximo; nesse caso, divida a área em mais de um caso.
+   - **Aviso de dados incompletos:** se parte da sua área não tiver imagem legível (por exemplo, um quadrado do satélite que não pôde ser lido), a análise é concluída com um aviso amarelo informando o percentual de cobertura. Essa parte **não é contada como nuvem** e não é analisada: revise com cuidado antes de emitir a carta.
+   - **Falha na emissão:** se a geração da Carta-Imagem falhar, um aviso vermelho com o motivo permanece na tela (mesmo depois de recarregar) e a análise continua em revisão, para você tentar emitir de novo.
 4. **Escolha o modo de cálculo (Preset Espectral):**
    - **Padrão Técnico (`TECHNICAL_STANDARD`):** configuração recomendada para a maioria dos monitoramentos.
    - **Conservador (`CONSERVATIVE`):** exige sinais mais fortes e áreas maiores antes de marcar um alerta, reduzindo falsos positivos.
@@ -97,7 +100,7 @@ Dentro da página do Caso criado, clique para iniciar uma nova análise:
 
 ---
 
-## 7. Passo 5 — Iniciar a análise e acompanhar ao vivo
+## 7. Passo 5 - Iniciar a análise e acompanhar ao vivo
 
 1. Confira o resumo com a cena T0, a cena T1 e o modo escolhido, e clique para **Disparar Análise**.
 2. Você será levado automaticamente para a tela de acompanhamento da execução.
@@ -110,13 +113,13 @@ Dentro da página do Caso criado, clique para iniciar uma nova análise:
 
 ---
 
-## 8. Passo 6 (Analista) — Revisar o mapa com a Cortina Comparativa e limpar falsos alertas
+## 8. Passo 6 (Analista) - Revisar o mapa com a Cortina Comparativa e limpar falsos alertas
 
 Quando o status mudar para **Pronto para Revisão**, a tela libera o mapa comparativo e a tabela de resultados:
 
 1. **Explore a Cortina Comparativa ($T_0 \times T_1$):**
    - No centro do mapa existe uma **linha vertical com alça de arraste** (ou você pode usar a barra deslizante abaixo do mapa).
-   - Arrastando para a direita você vê mais da imagem antiga (**T0 — Antes**); arrastando para a esquerda você revela a imagem recente (**T1 — Depois**), facilitando comparar exatamente o mesmo pedaço de terra nas duas datas.
+   - Arrastando para a direita você vê mais da imagem antiga (**T0 - Antes**); arrastando para a esquerda você revela a imagem recente (**T1 - Depois**), facilitando comparar exatamente o mesmo pedaço de terra nas duas datas.
 2. **Alterne as visualizações acima do mapa:**
    - **Cor Natural (RGB):** mostra a paisagem como os nossos olhos veem (verde da floresta, solo exposto, rios).
    - **Falsa-Cor (NIR):** destaca a vegetação viva em tons fortes, ajudando a enxergar áreas onde a mata perdeu vigor ou foi raleada.
@@ -131,7 +134,7 @@ Quando o status mudar para **Pronto para Revisão**, a tela libera o mapa compar
 
 ---
 
-## 9. Passo 7 (Analista) — Emitir a Carta-Imagem, baixar arquivos e criar novas versões
+## 9. Passo 7 (Analista) - Emitir a Carta-Imagem, baixar arquivos e criar novas versões
 
 Quando a revisão estiver concluída:
 
@@ -151,7 +154,7 @@ Quando a revisão estiver concluída:
 
 ---
 
-## 10. Passo 8 (Todos os perfis) — Verificar a autenticidade de um documento recebido
+## 10. Passo 8 (Todos os perfis) - Verificar a autenticidade de um documento recebido
 
 Se alguém encaminhar a você uma **Carta-Imagem em `.pdf`** ou um **Pacote Técnico `.zip`** e você quiser confirmar se ele é verdadeiro e não foi editado por terceiros:
 
@@ -165,10 +168,10 @@ Se alguém encaminhar a você uma **Carta-Imagem em `.pdf`** ou um **Pacote Téc
 
 ---
 
-## 11. Passo 9 (Auditor e Administrador) — Consultar a Trilha de Auditoria
+## 11. Passo 9 (Auditor e Administrador) - Consultar a Trilha de Auditoria
 
 Para fiscalizar quem fez o quê e quando no sistema:
 
 1. No menu superior, clique em **Trilha de Auditoria**.
 2. Use os filtros disponíveis (tipo de ação, entidade, identificador de correlação ou intervalo de datas) para localizar eventos específicos, como logins, criação de casos, descartes de polígonos, emissões congeladas ou downloads de pacotes.
-3. Navegue pelos registros em ordem cronológica reversa. Cada linha mostra data/hora, operador responsável, matrícula, endereço IP e os detalhes técnicos da operação — nenhum registro de auditoria pode ser editado ou apagado.
+3. Navegue pelos registros em ordem cronológica reversa. Cada linha mostra data/hora, operador responsável, matrícula, endereço IP e os detalhes técnicos da operação - nenhum registro de auditoria pode ser editado ou apagado.

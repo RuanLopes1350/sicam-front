@@ -74,7 +74,7 @@ export function buildBasemapStyle(variant: BasemapVariant): StyleSpecification {
 				],
 				tileSize: 256,
 				maxzoom: 17,
-				attribution: 'Tiles © Esri — World Imagery',
+				attribution: 'Tiles © Esri - World Imagery',
 			},
 		},
 		layers: [

@@ -22,7 +22,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
 			{label ? (
 				<label
 					htmlFor={selectId}
-					className="block text-xs font-semibold tracking-wide text-slate-700"
+					className="block text-xs font-bold text-slate-800"
 				>
 					{label}
 				</label>
@@ -34,10 +34,10 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
 				aria-invalid={error ? true : undefined}
 				aria-describedby={describedById}
 				className={cn(
-					'block w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-0 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500',
+					'block min-h-11 w-full rounded-lg border bg-white px-3 py-2 text-sm sm:min-h-10 text-slate-900 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-0 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500',
 					error
 						? 'border-red-400 focus:border-red-500 focus:ring-red-200'
-						: 'border-slate-300 focus:border-brand-600 focus:ring-brand-100',
+						: 'border-slate-400 focus:border-brand-600 focus:ring-brand-100',
 					className,
 				)}
 				{...props}

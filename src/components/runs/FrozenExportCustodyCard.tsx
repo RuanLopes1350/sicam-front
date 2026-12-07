@@ -153,7 +153,7 @@ export function FrozenExportCustodyCard({
 					<Lock className="mt-0.5 h-5 w-5 shrink-0 text-indigo-700" aria-hidden="true" />
 					<div className="space-y-1">
 						<CardTitle className="text-indigo-950">
-							SELO FROZEN — Custódia Criptográfica &amp; Artefatos Oficiais
+							SELO FROZEN - Custódia Criptográfica &amp; Artefatos Oficiais
 						</CardTitle>
 						<CardDescription className="text-indigo-900/80">
 							Protocolo {metadata.protocolCode} (v{metadata.runVersion}) · Emitido em{' '}

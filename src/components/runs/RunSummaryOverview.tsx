@@ -20,10 +20,10 @@ export interface RunSummaryOverviewProps {
 }
 
 const RASTER_ASSET_LABELS: Record<RunRasterAssetItem['assetType'], string> = {
-	t0_rgb: 'Composição RGB Natural — T0 (Base)',
-	t1_rgb: 'Composição RGB Natural — T1 (Alvo)',
-	t0_false_color: 'Falsa-Cor Infravermelho — T0 (Base)',
-	t1_false_color: 'Falsa-Cor Infravermelho — T1 (Alvo)',
+	t0_rgb: 'Composição RGB Natural - T0 (Base)',
+	t1_rgb: 'Composição RGB Natural - T1 (Alvo)',
+	t0_false_color: 'Falsa-Cor Infravermelho - T0 (Base)',
+	t1_false_color: 'Falsa-Cor Infravermelho - T1 (Alvo)',
 	delta_ndvi_mask: 'Máscara Temática ΔNDVI + Nuvens SCL',
 };
 
@@ -41,7 +41,15 @@ export function RunSummaryOverview({
 				<AlertBanner
 					variant="warning"
 					title="Visibilidade parcialmente comprometida por cobertura de nuvens/sombras"
-					message={`Obstrução estimada em ${run.summary.cloudObstructionPct?.toFixed(1) ?? '—'}% da AOI pela máscara SCL. Avalie cuidadosamente as áreas mascaradas antes da emissão.`}
+					message={`Obstrução estimada em ${run.summary.cloudObstructionPct?.toFixed(1) ?? '-'}% da AOI pela máscara SCL. Avalie cuidadosamente as áreas mascaradas antes da emissão.`}
+				/>
+			) : null}
+
+			{run.dataQuality?.degraded ? (
+				<AlertBanner
+					variant="warning"
+					title="Dados raster incompletos dentro da AOI"
+					message={`Cobertura de dados na AOI: T0 ${run.dataQuality.t0.coveragePct.toFixed(1)}% · T1 ${run.dataQuality.t1.coveragePct.toFixed(1)}%. ${run.dataQuality.warnings.join(' ')} Áreas sem dado são contadas como obstruídas; revise antes da emissão.`}
 				/>
 			) : null}
 
@@ -58,7 +66,7 @@ export function RunSummaryOverview({
 					<div className="space-y-1">
 						<CardTitle className="flex items-center gap-2">
 							<CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
-							Sumário Quantitativo SIRGAS 2000 — Versão v{run.version}
+							Sumário Quantitativo SIRGAS 2000 - Versão v{run.version}
 						</CardTitle>
 						<CardDescription>
 							Áreas calculadas em projeção UTM oficial no PostGIS ({run.summary.activeFeatureCount} feições ativas · {run.summary.dismissedFeatureCount} descartadas como ruído).
@@ -112,7 +120,7 @@ export function RunSummaryOverview({
 								{formatAreaHa(run.summary.cloudMaskedHa, 2)} (
 								{run.summary.cloudObstructionPct !== null
 									? `${run.summary.cloudObstructionPct.toFixed(1)}%`
-									: '—'}
+									: '-'}
 								)
 							</p>
 						</div>
@@ -199,7 +207,7 @@ export function RunSummaryOverview({
 							Catálogo de Rasters Gerados ({run.rasterAssets.length})
 						</CardTitle>
 						<CardDescription>
-							Evidências lossless P2–P98 persistidas no S3 privado para sobreposição no MapLibre GL.
+							Evidências lossless P2-P98 persistidas no S3 privado para sobreposição no MapLibre GL.
 						</CardDescription>
 					</CardHeader>
 

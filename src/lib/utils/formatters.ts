@@ -1,6 +1,6 @@
 export function formatAreaHa(areaHa: number | null | undefined, decimals = 2): string {
 	if (areaHa === null || areaHa === undefined || !Number.isFinite(areaHa)) {
-		return '—';
+		return '-';
 	}
 	return `${areaHa.toLocaleString('pt-BR', {
 		minimumFractionDigits: decimals,
@@ -15,14 +15,14 @@ export function formatScale(scaleDenominator: number | null | undefined): string
 		!Number.isFinite(scaleDenominator) ||
 		scaleDenominator <= 0
 	) {
-		return '—';
+		return '-';
 	}
 	return `1:${Math.round(scaleDenominator).toLocaleString('pt-BR')}`;
 }
 
 export function truncateSha256(hash: string | null | undefined, head = 12, tail = 8): string {
 	if (!hash) {
-		return '—';
+		return '-';
 	}
 	const clean = hash.trim();
 	if (clean.length <= head + tail + 3) {
@@ -33,11 +33,11 @@ export function truncateSha256(hash: string | null | undefined, head = 12, tail 
 
 export function formatDateTimePtBr(isoString: string | null | undefined): string {
 	if (!isoString) {
-		return '—';
+		return '-';
 	}
 	const date = new Date(isoString);
 	if (Number.isNaN(date.getTime())) {
-		return '—';
+		return '-';
 	}
 	return date.toLocaleString('pt-BR', {
 		timeZone: 'UTC',
@@ -52,7 +52,7 @@ export function formatDateTimePtBr(isoString: string | null | undefined): string
 
 export function formatBytesPtBr(bytes: number | null | undefined): string {
 	if (bytes === null || bytes === undefined || !Number.isFinite(bytes) || bytes < 0) {
-		return '—';
+		return '-';
 	}
 	if (bytes === 0) {
 		return '0 B';

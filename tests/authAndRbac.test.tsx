@@ -34,7 +34,7 @@ const ANALYST_USER: AuthenticatedOperator = {
 	role: 'analyst',
 };
 
-describe('WEB-02 — Autenticação em Memória, RBAC, Anti-Open-Redirect e Renderização SSR', () => {
+describe('WEB-02 - Autenticação em Memória, RBAC, Anti-Open-Redirect e Renderização SSR', () => {
 	beforeEach(() => {
 		resetTokenStoreForTesting();
 	});
@@ -68,6 +68,7 @@ describe('WEB-02 — Autenticação em Memória, RBAC, Anti-Open-Redirect e Rend
 			'integrity',
 			'audit-logs',
 			'admin-users',
+			'admin-branding',
 		]);
 	});
 

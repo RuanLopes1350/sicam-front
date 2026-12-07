@@ -72,7 +72,7 @@ const SAMPLE_CASE_ITEM: CaseListItem = {
 	latestRunStatus: 'ready_for_review',
 };
 
-describe('WEB-04 — Geodésia AOI SIRGAS 2000, Territórios IBGE, Casos e MapLibre SSR', () => {
+describe('WEB-04 - Geodésia AOI SIRGAS 2000, Territórios IBGE, Casos e MapLibre SSR', () => {
 	beforeEach(() => {
 		resetTokenStoreForTesting();
 		setAuthSession({
@@ -419,10 +419,57 @@ describe('WEB-04 — Geodésia AOI SIRGAS 2000, Territórios IBGE, Casos e MapLi
 		expect(metricsHtml).toContain('EPSG:31980');
 		expect(metricsHtml).toContain('RO');
 
+		const freeTerritoryMetricsHtml = renderToStaticMarkup(
+			<AoiMetricsPanel
+				evaluation={evaluation}
+				aoiCapabilities={{
+					minAreaHa: 0.5,
+					maxAreaHa: 50_000,
+					maxVertices: 500,
+					enforceLoadedUfs: false,
+					loadedUfs: [{ ufCode: 'RO', name: 'Rondônia', datasetVersion: 'IBGE-2024' }],
+				}}
+				hasGeometry={true}
+			/>,
+		);
+		expect(freeTerritoryMetricsHtml).toContain('Análise territorial livre (SIRGAS 2000)');
+
+		const crossStateCase: CaseListItem = {
+			...SAMPLE_CASE_ITEM,
+			id: '88888888-8888-4888-8888-888888888888',
+			protocolCode: 'SICAM-2026-00043',
+			intersectedMunicipalities: [
+				{
+					ibgeCode: '1100304',
+					name: 'Vilhena',
+					ufCode: 'RO',
+					overlapHa: 60.0,
+					overlapPct: 60.0,
+				},
+				{
+					ibgeCode: '5103304',
+					name: 'Comodoro',
+					ufCode: 'MT',
+					overlapHa: 40.0,
+					overlapPct: 40.0,
+				},
+			],
+		};
+
+		const outsideIbgeCase: CaseListItem = {
+			...SAMPLE_CASE_ITEM,
+			id: '99999999-9999-4999-8999-999999999999',
+			protocolCode: 'SICAM-2026-00044',
+			stateUf: null,
+			primaryMunicipality: null,
+			intersectedMunicipalities: [],
+			utmSrid: 31983,
+		};
+
 		const tableHtml = renderToStaticMarkup(
 			<CasesListTable
-				items={[SAMPLE_CASE_ITEM]}
-				pagination={{ page: 1, limit: 15, total: 1, totalPages: 1 }}
+				items={[SAMPLE_CASE_ITEM, crossStateCase, outsideIbgeCase]}
+				pagination={{ page: 1, limit: 15, total: 3, totalPages: 1 }}
 				selectedCaseId={CASE_ID}
 				isLoading={false}
 				onPageChange={() => undefined}
@@ -430,6 +477,8 @@ describe('WEB-04 — Geodésia AOI SIRGAS 2000, Territórios IBGE, Casos e MapLi
 		);
 		expect(tableHtml).toContain('SICAM-2026-00042');
 		expect(tableHtml).toContain('Porto Velho - RO');
+		expect(tableHtml).toContain('RO · MT');
+		expect(tableHtml).toContain('Território livre (SIRGAS 2000)');
 		expect(tableHtml).toContain('Pronto p/ curadoria');
 		expect(tableHtml).toContain(`href="/cases/${CASE_ID}"`);
 

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { AuditFiltersBar } from '@/components/audit/AuditFiltersBar';
 import { AuditLogsTable } from '@/components/audit/AuditLogsTable';
 import { RequireAuth } from '@/components/auth/RequireAuth';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { AlertBanner } from '@/components/ui/AlertBanner';
 import { type ApiProblemError, isApiProblemError } from '@/lib/api/problemDetails';
 import { listAuditLogs } from '@/lib/audit/auditService';
@@ -88,15 +89,10 @@ function AuditLogsContent() {
 
 	return (
 		<div className="space-y-6">
-			<div>
-				<h1 className="flex items-center gap-2 text-lg font-bold text-slate-900">
-					<ScrollText className="h-5 w-5 text-amber-600" aria-hidden="true" />
-					Trilha de Auditoria Append-Only
-				</h1>
-				<p className="text-sm text-slate-600">
-					Consulta cronológica imutável de autenticação, gestão de operadores, execuções e custódia criptográfica (RF-31).
-				</p>
-			</div>
+			<PageHeader
+				title="Trilha de auditoria"
+				description="Consulta cronológica e imutável de autenticação, gestão de operadores, execuções e custódia criptográfica."
+			/>
 
 			{problem ? <AlertBanner problem={problem} /> : null}
 			{genericError ? (

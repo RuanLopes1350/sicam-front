@@ -1,4 +1,4 @@
-# SICAM Front — Estação WebGIS Institucional
+# SICAM Front - Estação WebGIS Institucional
 
 > **Interface Web App (Next.js 15 + MapLibre GL WebGL) do Sistema de Carta-Imagem e Análise Multitemporal.**
 
@@ -62,14 +62,14 @@ flowchart TB
 
 ### 2.3 Motor Geodésico Local e Visualização MapLibre GL
 
-- **Projeção Geodésica Client-Side (`src/lib/geo/aoiGeometry.ts`):** Calcula zona UTM (`EPSG:31978`–`31985` / sul-equatorial SIRGAS 2000), área oficial sobre o elipsoide GRS80, perímetro em metros, interseção topológica (sem auto-cruzamento de arestas) e importação/normalização de `.geojson`.
+- **Projeção Geodésica Client-Side (`src/lib/geo/aoiGeometry.ts`):** Calcula zona UTM (`EPSG:31978`-`31985` / sul-equatorial SIRGAS 2000), área oficial sobre o elipsoide GRS80, perímetro em metros, interseção topológica (sem auto-cruzamento de arestas) e importação/normalização de `.geojson`.
 - **Cortina Dupla Sincronizada (`src/components/runs/MultitemporalSwipeMap.tsx`):** Sobrepõe dois mapas MapLibre sincronizados ($T_0$ vs $T_1$) com modos *Cor Natural (RGB)*, *Falsa-Cor (NIR)*, *Máscara $\Delta\text{NDVI}$ + SCL* com opacidade ajustável, camada vetorial clicável e alternância de mapa-base (OSM, Satélite/Ortoimagem e Escuro Técnico).
 
 ### 2.4 Matriz de Rotas e Perfis (RBAC)
 
 | Rota | Menu na Barra | Perfis Permitidos | Finalidade |
 | :--- | :--- | :--- | :--- |
-| `/login` | — | Público | Autenticação institucional com e-mail e senha. |
+| `/login` | - | Público | Autenticação institucional com e-mail e senha. |
 | `/cases` | `Casos & Cartas-Imagem` | `analyst`, `auditor`, `admin` | Consulta espacial, filtros, mapa geral de AOIs e histórico de versões. |
 | `/cases/new` | *(botão na lista de casos)* | `analyst` | Criação de Caso, busca de município IBGE e desenho/upload de AOI. |
 | `/cases/[caseId]` | *(detalhe do caso)* | `analyst`, `auditor`, `admin` | Ficha geodésica imutável, edição de metadados textuais (`analyst`) e versões `v1..vN`. |

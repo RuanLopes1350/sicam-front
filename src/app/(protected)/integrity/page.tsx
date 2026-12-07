@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { RequireAuth } from '@/components/auth/RequireAuth';
 import { IntegrityResultCard } from '@/components/integrity/IntegrityResultCard';
 import { IntegrityVerifierForm } from '@/components/integrity/IntegrityVerifierForm';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { AlertBanner } from '@/components/ui/AlertBanner';
 import { type ApiProblemError, isApiProblemError } from '@/lib/api/problemDetails';
 import { verifyIntegrityByFile, verifyIntegrityByHash } from '@/lib/integrity/integrityService';
@@ -58,15 +59,10 @@ function IntegrityContent() {
 
 	return (
 		<div className="space-y-6">
-			<div>
-				<h1 className="flex items-center gap-2 text-lg font-bold text-slate-900">
-					<FileCheck2 className="h-5 w-5 text-emerald-700" aria-hidden="true" />
-					Verificação de Integridade Criptográfica SHA-256
-				</h1>
-				<p className="text-sm text-slate-600">
-					Validação oficial de autenticidade para Cartas-Imagem PDF e Pacotes Técnicos .zip emitidos pelo SICAM (RF-32).
-				</p>
-			</div>
+			<PageHeader
+				title="Verificação de integridade SHA-256"
+				description="Validação oficial de autenticidade para cartas-imagem em PDF e pacotes técnicos .zip emitidos pelo SICAM."
+			/>
 
 			{problem ? <AlertBanner problem={problem} /> : null}
 			{genericError ? (

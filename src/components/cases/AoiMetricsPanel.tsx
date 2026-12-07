@@ -27,7 +27,7 @@ export function AoiMetricsPanel({
 					minimumFractionDigits: 2,
 					maximumFractionDigits: 2,
 				})} km`
-			: '—';
+			: '-';
 
 	return (
 		<div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/80 p-4">
@@ -59,7 +59,7 @@ export function AoiMetricsPanel({
 									: 'text-red-700'
 						}`}
 					>
-						{hasGeometry ? formatAreaHa(evaluation.areaHa, 2) : '—'}
+						{hasGeometry ? formatAreaHa(evaluation.areaHa, 2) : '-'}
 					</p>
 					<p className="mt-0.5 text-[11px] text-slate-500">
 						Limite: {formatAreaHa(minAreaHa, 1)} a {formatAreaHa(maxAreaHa, 0)}
@@ -87,7 +87,7 @@ export function AoiMetricsPanel({
 						Projeção Oficial
 					</div>
 					<p className="mt-1 font-mono text-xs font-bold text-slate-900">
-						{evaluation.utmSrid ? `EPSG:${evaluation.utmSrid}` : '—'}
+						{evaluation.utmSrid ? `EPSG:${evaluation.utmSrid}` : '-'}
 					</p>
 					<p className="mt-0.5 truncate text-[11px] text-slate-500" title={evaluation.utmZoneLabel ?? undefined}>
 						{evaluation.utmZoneLabel ?? 'Calculado automaticamente pelo centroide'}
@@ -126,7 +126,11 @@ export function AoiMetricsPanel({
 							: 'Nenhuma UF importada (importe via pnpm ibge:import no backend)'}
 					</span>
 				</p>
-			) : null}
+			) : (
+				<p className="text-[11px] text-slate-500">
+					Análise territorial livre (SIRGAS 2000): áreas que cruzam limites municipais, estaduais ou fora das UFs IBGE importadas prosseguem normalmente sem bloqueio.
+				</p>
+			)}
 		</div>
 	);
 }

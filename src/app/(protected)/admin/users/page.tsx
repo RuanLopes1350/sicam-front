@@ -3,6 +3,7 @@
 import { Users } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { RequireAuth } from '@/components/auth/RequireAuth';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { AlertBanner } from '@/components/ui/AlertBanner';
 import { ConfirmUserStatusModal } from '@/components/users/ConfirmUserStatusModal';
 import { CreateUserModal } from '@/components/users/CreateUserModal';
@@ -94,17 +95,10 @@ function AdminUsersContent() {
 
 	return (
 		<div className="space-y-6">
-			<div className="flex flex-wrap items-start justify-between gap-4">
-				<div>
-					<h1 className="flex items-center gap-2 text-lg font-bold text-slate-900">
-						<Users className="h-5 w-5 text-brand-700" aria-hidden="true" />
-						Gestão de Operadores &amp; Perfis RBAC
-					</h1>
-					<p className="text-sm text-slate-600">
-						Cadastro com política de senha forte (mín. 12 caracteres), matrículas únicas e revogação imediata de acessos (RF-02.3 / RF-03).
-					</p>
-				</div>
-			</div>
+			<PageHeader
+				title="Operadores e perfis de acesso"
+				description="Cadastro com política de senha forte (mín. 12 caracteres), matrículas únicas e revogação imediata de acessos."
+			/>
 
 			{problem ? <AlertBanner problem={problem} /> : null}
 			{genericError ? (

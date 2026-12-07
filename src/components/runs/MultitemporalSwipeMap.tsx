@@ -66,6 +66,8 @@ export interface MultitemporalSwipeMapProps {
 	onSelectFeature: (featureId: string) => void;
 }
 
+// Limite de aproximação: acima disso o satélite não ganha detalhe e só atrasa o carregamento
+const MAX_VIEW_ZOOM = 16;
 const WAYBACK_SOURCE_ID = 'sicam-wayback-hires';
 const WAYBACK_LAYER_ID = 'sicam-wayback-hires-layer';
 const IMAGE_SOURCE_ID = 'sicam-scene-raster';
@@ -116,7 +118,7 @@ function syncWaybackTileLayer(
 			type: 'raster',
 			tiles: [vintage.tileUrlTemplate],
 			tileSize: 256,
-			maxzoom: vintage.maxZoom,
+			maxzoom: Math.min(vintage.maxZoom, MAX_VIEW_ZOOM),
 			attribution: `Esri Wayback · ${vintage.effectiveDate}`,
 		});
 		map.addLayer(
@@ -416,6 +418,7 @@ export function MultitemporalSwipeMap({
 	const prevBasemapRef = useRef<BasemapVariant>('satellite');
 	const isSyncingRef = useRef(false);
 	const hasFittedInitialRef = useRef(false);
+	const [mapsReady, setMapsReady] = useState(false);
 
 	const [basemap, setBasemap] = useState<BasemapVariant>('satellite');
 	const [visualMode, setVisualMode] = useState<SwipeVisualMode>('hires_wayback');
@@ -537,6 +540,7 @@ export function MultitemporalSwipeMap({
 
 		let disposed = false;
 		let instT0: MapLibreMapInstance | null = null;
+		let resizeObserver: ResizeObserver | null = null;
 		let instT1: MapLibreMapInstance | null = null;
 
 		const mirrorCamera = (src: MapLibreMapInstance, dst: MapLibreMapInstance) => {
@@ -579,6 +583,7 @@ export function MultitemporalSwipeMap({
 					style: baseStyle,
 					center: DEFAULT_RONDONIA_VIEW.center,
 					zoom: DEFAULT_RONDONIA_VIEW.zoom,
+					maxZoom: MAX_VIEW_ZOOM,
 					attributionControl: false,
 				});
 
@@ -587,6 +592,7 @@ export function MultitemporalSwipeMap({
 					style: baseStyle,
 					center: DEFAULT_RONDONIA_VIEW.center,
 					zoom: DEFAULT_RONDONIA_VIEW.zoom,
+					maxZoom: MAX_VIEW_ZOOM,
 					attributionControl: false,
 				});
 
@@ -626,6 +632,15 @@ export function MultitemporalSwipeMap({
 
 				mapT0Ref.current = instT0;
 				mapT1Ref.current = instT1;
+				setMapsReady(true);
+				const stageEl = stageRef.current;
+				if (stageEl) {
+					resizeObserver = new ResizeObserver(() => {
+						instT0?.resize();
+						instT1?.resize();
+					});
+					resizeObserver.observe(stageEl);
+				}
 				markReadyT0();
 				markReadyT1();
 			} catch {
@@ -641,8 +656,10 @@ export function MultitemporalSwipeMap({
 			styleReadyT1Ref.current = false;
 			instT0?.remove();
 			instT1?.remove();
+			resizeObserver?.disconnect();
 			mapT0Ref.current = null;
 			mapT1Ref.current = null;
+			setMapsReady(false);
 		};
 	}, []);
 
@@ -669,7 +686,7 @@ export function MultitemporalSwipeMap({
 	});
 
 	const fitMapsToBounds = useCallback(
-		(bounds: [number, number, number, number], duration = 500, maxZoom = 17.2) => {
+		(bounds: [number, number, number, number], duration = 500, maxZoom = MAX_VIEW_ZOOM) => {
 			const [minLon, minLat, maxLon, maxLat] = bounds;
 			const target: [[number, number], [number, number]] = [
 				[minLon, minLat],
@@ -684,13 +701,38 @@ export function MultitemporalSwipeMap({
 	useEffect(() => {
 		if (!hasFittedInitialRef.current && defaultBounds && mapT1Ref.current) {
 			hasFittedInitialRef.current = true;
-			fitMapsToBounds(defaultBounds, 0, isHiResMode ? 17.2 : 14.2);
+			fitMapsToBounds(defaultBounds, 0, isHiResMode ? MAX_VIEW_ZOOM : 14.2);
 		}
-	}, [defaultBounds, fitMapsToBounds, isHiResMode]);
+	}, [defaultBounds, fitMapsToBounds, isHiResMode, mapsReady]);
+
+	// Limite de recuo: nunca mais longe do que a AOI inteira com uma folga (60% de cada lado), em vez do planeta todo
+	useEffect(() => {
+		if (!defaultBounds || !mapsReady) return;
+		const apply = () => {
+			const [minLon, minLat, maxLon, maxLat] = defaultBounds;
+			const padLon = Math.max((maxLon - minLon) * 0.6, 0.003);
+			const padLat = Math.max((maxLat - minLat) * 0.6, 0.003);
+			const padded: [[number, number], [number, number]] = [
+				[minLon - padLon, minLat - padLat],
+				[maxLon + padLon, maxLat + padLat],
+			];
+			for (const map of [mapT0Ref.current, mapT1Ref.current]) {
+				if (!map) continue;
+				const cam = map.cameraForBounds(padded, { padding: 0 });
+				if (cam?.zoom != null) {
+					map.setMinZoom(cam.zoom);
+					map.setMaxBounds(padded);
+				}
+			}
+		};
+		apply();
+		window.addEventListener('resize', apply);
+		return () => window.removeEventListener('resize', apply);
+	}, [defaultBounds, mapsReady]);
 
 	useEffect(() => {
 		if (focusTargetBounds && focusSequence > 0) {
-			fitMapsToBounds(focusTargetBounds, 550, isHiResMode ? 17.5 : 15.2);
+			fitMapsToBounds(focusTargetBounds, 550, isHiResMode ? MAX_VIEW_ZOOM : 15.2);
 		}
 	}, [focusTargetBounds, focusSequence, fitMapsToBounds, isHiResMode]);
 
@@ -779,8 +821,19 @@ export function MultitemporalSwipeMap({
 								onChange={(event) => setShowMask(event.target.checked)}
 								className="h-4 w-4 rounded border-slate-300 text-brand-600"
 							/>
-							<span>Máscara ΔNDVI + SCL</span>
+							<span>Marcar mudanças detectadas (ΔNDVI + SCL)</span>
 						</label>
+
+						{showMask ? (
+							<span className="flex basis-full flex-wrap items-center gap-x-3 gap-y-1 rounded-md bg-slate-50 px-2.5 py-1.5 text-[11px] text-slate-600">
+								<span className="font-semibold text-slate-700">Pinta só o que mudou entre as duas datas, no lado direito (data mais recente):</span>
+								<span className="inline-flex items-center gap-1"><i className="inline-block h-2.5 w-2.5 rounded-sm bg-[#E53935]" />desmatamento</span>
+								<span className="inline-flex items-center gap-1"><i className="inline-block h-2.5 w-2.5 rounded-sm bg-[#FB8C00]" />degradação</span>
+								<span className="inline-flex items-center gap-1"><i className="inline-block h-2.5 w-2.5 rounded-sm bg-[#00E676]" />regeneração</span>
+								<span className="inline-flex items-center gap-1"><i className="inline-block h-2.5 w-2.5 rounded-sm bg-[#9E9E9E]" />nuvem ou sombra (sem leitura)</span>
+								<span>Se nada aparecer, não houve mudança relevante nesta área. O controle ao lado só ajusta a transparência das cores.</span>
+							</span>
+						) : null}
 
 						{showMask ? (
 							<label className="inline-flex items-center gap-1.5 text-[11px] text-slate-600">
@@ -858,7 +911,7 @@ export function MultitemporalSwipeMap({
 								size="sm"
 								variant="outline"
 								onClick={() =>
-									fitMapsToBounds(defaultBounds, 450, isHiResMode ? 17.2 : 14.2)
+									fitMapsToBounds(defaultBounds, 450, isHiResMode ? MAX_VIEW_ZOOM : 14.2)
 								}
 							>
 								<Crosshair className="h-3.5 w-3.5" aria-hidden="true" />
@@ -923,7 +976,7 @@ export function MultitemporalSwipeMap({
 						</span>
 						, enquanto a visualização de alta resolução exibe{' '}
 						<span className="font-mono font-semibold">
-							T0 {waybackT0?.effectiveDate ?? '—'} → T1 {waybackT1?.effectiveDate ?? '—'}
+							T0 {waybackT0?.effectiveDate ?? '-'} → T1 {waybackT1?.effectiveDate ?? '-'}
 						</span>
 						. Alterações ocorridas entre a safra Wayback e a cena Sentinel-2 podem aparecer nos polígonos sem constar na foto de alta resolução; alterne para <em>RGB Cor Natural</em> para conferir a data exata analisada.
 					</div>
@@ -950,7 +1003,7 @@ export function MultitemporalSwipeMap({
 
 				<div
 					ref={stageRef}
-					className="relative h-[480px] w-full select-none overflow-hidden bg-slate-950"
+					className="relative h-[60dvh] min-h-[320px] w-full select-none overflow-hidden bg-slate-950 sm:h-[480px]"
 				>
 					{/* Camada base: Cena T1 (Posterior) */}
 					<div ref={containerT1Ref} className="absolute inset-0 h-full w-full" />

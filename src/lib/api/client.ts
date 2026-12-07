@@ -16,6 +16,8 @@ export type SicamApiClient = Client<paths>;
 export interface CreateSicamApiClientOptions {
 	baseUrl?: string;
 	fetchImpl?: (input: Request) => Promise<Response>;
+	// false = falha de refresh não emite aviso de "sessão expirada" (restauração silenciosa no primeiro acesso)
+	notifyOnFailure?: boolean;
 }
 
 let refreshInFlight: Promise<string | null> | null = null;
@@ -54,7 +56,7 @@ export async function refreshSessionSingleFlight(
 
 			const response = await fetchImpl(refreshReq);
 			if (!response.ok) {
-				notifySessionExpired();
+				if (options?.notifyOnFailure !== false) notifySessionExpired();
 				return null;
 			}
 

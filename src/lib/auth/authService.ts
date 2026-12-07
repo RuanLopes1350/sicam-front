@@ -50,7 +50,7 @@ export async function fetchCurrentProfile(
 export async function restoreSessionFromCookie(
 	options?: CreateSicamApiClientOptions,
 ): Promise<{ accessToken: string; user: AuthenticatedOperator } | null> {
-	const accessToken = await refreshSessionSingleFlight(options);
+	const accessToken = await refreshSessionSingleFlight({ ...options, notifyOnFailure: false });
 	if (!accessToken) {
 		return null;
 	}

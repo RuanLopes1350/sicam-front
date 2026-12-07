@@ -10,6 +10,8 @@ import { SceneCandidateList } from '@/components/scenes/SceneCandidateList';
 import { SceneSearchForm } from '@/components/scenes/SceneSearchForm';
 import { SeasonalityAlert } from '@/components/scenes/SeasonalityAlert';
 import { SelectionSummaryCard } from '@/components/scenes/SelectionSummaryCard';
+import { AnchorNav } from '@/components/layout/AnchorNav';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { AlertBanner } from '@/components/ui/AlertBanner';
 import { Badge } from '@/components/ui/Badge';
 import { Card, CardContent } from '@/components/ui/Card';
@@ -231,24 +233,31 @@ function NewCaseAnalysisContent() {
 
 	return (
 		<div className="space-y-6">
-			<div className="space-y-1">
-				<Link
-					href={`/cases/${caseData.id}`}
-					className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-700 hover:underline"
-				>
-					<ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-					Voltar ao dossiê do caso ({caseData.protocolCode})
-				</Link>
-				<h1 className="flex items-center gap-2 pt-1 text-lg font-bold text-slate-900">
-					<Satellite className="h-5 w-5 text-brand-700" aria-hidden="true" />
-					Nova Análise Multitemporal — Descoberta &amp; Seleção STAC (T0 / T1)
-				</h1>
-				<p className="text-sm text-slate-600">
-					Pesquise cenas Sentinel-2 L2A na janela temporal desejada, compare a obstrução real de nuvens na AOI e defina o preset espectral.
-				</p>
-			</div>
+			<PageHeader
+				eyebrow={<span className="rounded-md bg-brand-900 px-2.5 py-0.5 font-mono text-xs font-bold text-white">{caseData.protocolCode}</span>}
+				title="Nova análise multitemporal"
+				description="Pesquise cenas Sentinel-2 L2A na janela temporal desejada, compare a obstrução real de nuvens na AOI e defina o preset espectral."
+				actions={
+					<Link
+						href={`/cases/${caseData.id}`}
+						className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-brand-600 bg-white px-3 text-xs font-semibold text-brand-700 hover:bg-brand-50 sm:min-h-8"
+					>
+						<ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+						Dossiê do caso
+					</Link>
+				}
+			/>
 
-			<Card className="bg-slate-50/70">
+			<AnchorNav
+				items={[
+					{ id: 'busca', label: 'Busca de cenas' },
+					{ id: 'candidatas', label: 'Cenas candidatas' },
+					{ id: 'preset', label: 'Preset espectral' },
+					{ id: 'resumo', label: 'Resumo e disparo' },
+				]}
+			/>
+
+			<Card>
 				<CardContent className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs">
 					<div className="flex flex-wrap items-center gap-2">
 						<span className="rounded bg-brand-900 px-2 py-0.5 font-mono font-bold text-white">
@@ -269,7 +278,7 @@ function NewCaseAnalysisContent() {
 							<strong className="text-slate-900">
 								{caseData.primaryMunicipality
 									? `${caseData.primaryMunicipality.name} - ${caseData.primaryMunicipality.ufCode}`
-									: caseData.stateUf ?? '—'}
+									: caseData.stateUf ?? '-'}
 							</strong>
 						</span>
 						<Badge variant="info">EPSG:{caseData.utmSrid}</Badge>
@@ -283,11 +292,13 @@ function NewCaseAnalysisContent() {
 				<AlertBanner variant="error" title="Erro na busca STAC" message={searchError} />
 			) : null}
 
+			<div id="busca" className="anchor-target">
 			<SceneSearchForm
 				initialValue={searchBody}
 				isSearching={isSearching}
 				onSearch={(body) => void handleSearch(body)}
 			/>
+			</div>
 
 			{searchResult && searchResult.providerWarnings.length > 0 ? (
 				<div className="space-y-2">
@@ -302,11 +313,12 @@ function NewCaseAnalysisContent() {
 				</div>
 			) : null}
 
+			<div id="candidatas" className="anchor-target" />
 			{searchResult ? (
 				<div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
 					<SceneCandidateList
 						slot="T0"
-						title="Candidatas T0 — Cena Base (Anterior)"
+						title="Candidatas T0 - Cena Base (Anterior)"
 						subtitle="Referência inicial de cobertura florestal antes do período avaliado"
 						candidates={searchResult.t0Candidates}
 						selectedKey={selectedT0?.candidateKey ?? null}
@@ -315,7 +327,7 @@ function NewCaseAnalysisContent() {
 
 					<SceneCandidateList
 						slot="T1"
-						title="Candidatas T1 — Cena Alvo (Posterior)"
+						title="Candidatas T1 - Cena Alvo (Posterior)"
 						subtitle="Cena mais recente para detecção de ΔNDVI na AOI"
 						candidates={searchResult.t1Candidates}
 						selectedKey={selectedT1?.candidateKey ?? null}
@@ -326,6 +338,7 @@ function NewCaseAnalysisContent() {
 
 			<SeasonalityAlert t0={selectedT0} t1={selectedT1} />
 
+			<div id="preset" className="anchor-target">
 			<AnalysisPresetPanel
 				presets={capabilities?.analysis.presets ?? null}
 				hardBounds={capabilities?.analysis.hardBounds ?? null}
@@ -337,7 +350,9 @@ function NewCaseAnalysisContent() {
 					setCustomParams(next);
 				}}
 			/>
+			</div>
 
+			<div id="resumo" className="anchor-target">
 			<SelectionSummaryCard
 				t0={selectedT0}
 				t1={selectedT1}
@@ -350,6 +365,7 @@ function NewCaseAnalysisContent() {
 				submitError={submitError}
 				onTriggerRun={(payload) => void handleTriggerRun(payload)}
 			/>
+			</div>
 		</div>
 	);
 }

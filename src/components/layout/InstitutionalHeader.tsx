@@ -1,42 +1,56 @@
-import { Compass, ShieldCheck } from 'lucide-react';
+import { Compass } from 'lucide-react';
+import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { Badge } from '@/components/ui/Badge';
 
 export interface InstitutionalHeaderProps {
+	leftSlot?: ReactNode;
 	rightSlot?: ReactNode;
+	/** Quando false (padrão), a marca é apenas texto estático (ex.: tela de login). */
+	brandHref?: string;
+	sticky?: boolean;
 }
 
-export function InstitutionalHeader({ rightSlot }: InstitutionalHeaderProps) {
-	return (
-		<header className="border-b border-slate-200 bg-brand-900 text-white">
-			<div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-				<div className="flex items-center gap-3">
-					<div className="flex h-9 w-9 items-center justify-center rounded-lg border border-sky-400/30 bg-slate-800 text-sky-400">
-						<Compass className="h-5 w-5" aria-hidden="true" />
-					</div>
-					<div>
-						<div className="flex items-center gap-2">
-							<span className="text-sm font-bold tracking-wide text-white">SICAM</span>
-							<Badge
-								variant="info"
-								className="border-sky-400/30 bg-sky-500/15 font-mono text-[11px] text-sky-200"
-							>
-								SIRGAS 2000 · EPSG:4674
-							</Badge>
-						</div>
-						<p className="text-xs text-slate-300">
-							Sistema de Carta-Imagem e Análise Multitemporal
-						</p>
-					</div>
-				</div>
+export function InstitutionalHeader({
+	leftSlot,
+	rightSlot,
+	brandHref,
+	sticky = false,
+}: InstitutionalHeaderProps) {
+	const brand = (
+		<span className="flex min-w-0 items-center gap-3">
+			<span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-white/20 bg-white/10 text-white">
+				<Compass className="h-5 w-5" aria-hidden="true" />
+			</span>
+			<span className="min-w-0 leading-tight">
+				<span className="block text-base font-extrabold tracking-wide text-white">SICAM</span>
+				<span className="hidden truncate text-[11px] text-sky-100/90 sm:block">
+					Sistema de Carta-Imagem e Análise Multitemporal
+				</span>
+			</span>
+		</span>
+	);
 
-				<div className="flex items-center gap-3">
-					<span className="hidden items-center gap-1.5 text-xs text-slate-300 sm:inline-flex">
-						<ShieldCheck className="h-4 w-4 text-emerald-400" aria-hidden="true" />
-						Zero Trust · OpenAPI 3.1
-					</span>
-					{rightSlot}
+	return (
+		<header
+			className={
+				sticky
+					? 'sticky top-0 z-50 border-b border-brand-800 bg-brand-900 text-white shadow-md'
+					: 'border-b border-brand-800 bg-brand-900 text-white'
+			}
+		>
+			<div aria-hidden="true" className="h-1 w-full bg-gradient-to-r from-gov-yellow via-gov-yellow to-gov-green" />
+			<div className="mx-auto flex h-[calc(var(--header-h)-0.25rem)] max-w-[1600px] items-center justify-between gap-3 px-3 sm:px-6">
+				<div className="flex min-w-0 items-center gap-2">
+					{leftSlot}
+					{brandHref ? (
+						<Link href={brandHref} className="min-w-0 rounded-lg" aria-label="SICAM - página inicial">
+							{brand}
+						</Link>
+					) : (
+						brand
+					)}
 				</div>
+				<div className="flex shrink-0 items-center gap-2 sm:gap-3">{rightSlot}</div>
 			</div>
 		</header>
 	);

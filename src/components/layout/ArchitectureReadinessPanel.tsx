@@ -45,7 +45,7 @@ export function ArchitectureReadinessPanel() {
 			<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 				<div>
 					<h1 className="text-xl font-bold tracking-tight text-slate-900">
-						SICAM Web — Infraestrutura Polyrepo Inicializada
+						SICAM Web - Infraestrutura Polyrepo Inicializada
 					</h1>
 					<p className="mt-1 text-sm text-slate-600">
 						Repositório frontend independente em Next.js App Router (Standalone), acoplado ao
@@ -76,7 +76,7 @@ export function ArchitectureReadinessPanel() {
 
 			<AlertBanner
 				variant="info"
-				title="Escopo WEB-01 Concluído — Base Tipada Pronta para Autenticação (WEB-02)"
+				title="Escopo WEB-01 Concluído - Base Tipada Pronta para Autenticação (WEB-02)"
 				message={`Destino configurado para chamadas OpenAPI/SSE: ${clientEnv.API_BASE_URL || 'Mesma origem (Traefik v3)'}${checkedAt ? ` · Última verificação: ${checkedAt}` : ''}.`}
 			/>
 

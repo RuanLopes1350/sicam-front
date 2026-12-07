@@ -63,8 +63,8 @@ export function LoginForm({ nextPath, onSuccessRedirect }: LoginFormProps) {
 	}
 
 	return (
-		<Card className="w-full max-w-md border-slate-200 shadow-md">
-			<CardHeader className="space-y-1.5 bg-slate-50/70">
+		<Card className="w-full max-w-md shadow-md">
+			<CardHeader className="space-y-1.5">
 				<div className="flex items-center gap-2">
 					<ShieldCheck className="h-5 w-5 text-brand-600" aria-hidden="true" />
 					<CardTitle className="text-base">Acesso Institucional ao SICAM</CardTitle>

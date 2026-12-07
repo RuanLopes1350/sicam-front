@@ -181,3 +181,23 @@ export type SseProgressEvent = components['schemas']['SseProgressEvent'];
 export type SseRunReadyForReviewEvent = components['schemas']['SseRunReadyForReviewEvent'];
 export type SseExportFrozenEvent = components['schemas']['SseExportFrozenEvent'];
 export type SseTerminalFailureEvent = components['schemas']['SseTerminalFailureEvent'];
+
+export type SeriesDetailResponse =
+	paths['/api/v1/series/{seriesId}']['get']['responses'][200]['content']['application/json'];
+export type SeriesListResponse =
+	paths['/api/v1/cases/{caseId}/series']['get']['responses'][200]['content']['application/json'];
+export type SeriesListItem = SeriesListResponse['items'][number];
+export type CreateSeriesBody =
+	paths['/api/v1/cases/{caseId}/series']['post']['requestBody']['content']['application/json'];
+export type SeriesExportsResponse =
+	paths['/api/v1/series/{seriesId}/exports']['get']['responses'][200]['content']['application/json'];
+export type SeriesExportItem = SeriesExportsResponse['items'][number];
+export type RequestSeriesExportBody =
+	paths['/api/v1/series/{seriesId}/exports']['post']['requestBody']['content']['application/json'];
+export type SeriesEpoch = SeriesDetailResponse['epochs'][number];
+export type SeriesComparison = SeriesDetailResponse['comparisons'][number];
+
+export type BrandingResponse =
+	paths['/api/v1/branding']['get']['responses'][200]['content']['application/json'];
+export type UpdateBrandingBody =
+	paths['/api/v1/admin/branding']['put']['requestBody']['content']['application/json'];

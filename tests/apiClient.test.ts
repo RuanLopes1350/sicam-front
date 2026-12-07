@@ -16,7 +16,7 @@ import {
 	truncateSha256,
 } from '@/lib/utils/formatters';
 
-describe('WEB-01 — Cliente OpenAPI 3.1 Tipado, Token Store em Memória e Refresh Single-Flight', () => {
+describe('WEB-01 - Cliente OpenAPI 3.1 Tipado, Token Store em Memória e Refresh Single-Flight', () => {
 	beforeEach(() => {
 		resetTokenStoreForTesting();
 	});
@@ -223,12 +223,12 @@ describe('WEB-01 — Cliente OpenAPI 3.1 Tipado, Token Store em Memória e Refre
 
 	it('deve formatar áreas geodésicas, escalas cartográficas, datas UTC e SHA-256 com fallback seguro', () => {
 		expect(formatAreaHa(14.325, 2)).toContain('14,33 ha');
-		expect(formatAreaHa(null)).toBe('—');
+		expect(formatAreaHa(null)).toBe('-');
 		expect(formatScale(25000)).toBe('1:25.000');
-		expect(formatScale(0)).toBe('—');
+		expect(formatScale(0)).toBe('-');
 		expect(truncateSha256('a'.repeat(64), 8, 6)).toBe('aaaaaaaa...aaaaaa');
 		expect(truncateSha256('curto', 8, 6)).toBe('curto');
 		expect(formatDateTimePtBr('2026-11-26T18:30:00Z')).toContain('2026');
-		expect(formatDateTimePtBr('invalido')).toBe('—');
+		expect(formatDateTimePtBr('invalido')).toBe('-');
 	});
 });

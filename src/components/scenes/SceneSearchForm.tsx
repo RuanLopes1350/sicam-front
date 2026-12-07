@@ -105,7 +105,7 @@ export function SceneSearchForm({
 					<div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
 						<div className="space-y-2 rounded-lg border border-slate-200 bg-slate-50/70 p-3.5">
 							<p className="text-xs font-semibold uppercase tracking-wider text-slate-700">
-								Janela Base — T0 (Anterior)
+								Janela Base - T0 (Anterior)
 							</p>
 							<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 								<Input
@@ -144,7 +144,7 @@ export function SceneSearchForm({
 
 						<div className="space-y-2 rounded-lg border border-slate-200 bg-slate-50/70 p-3.5">
 							<p className="text-xs font-semibold uppercase tracking-wider text-slate-700">
-								Janela Alvo — T1 (Posterior)
+								Janela Alvo - T1 (Posterior)
 							</p>
 							<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 								<Input

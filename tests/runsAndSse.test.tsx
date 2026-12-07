@@ -157,7 +157,7 @@ const SAMPLE_RUN_DETAIL: RunDetailResponse = {
 	finishedAt: '2026-07-15T15:00:00.000Z',
 };
 
-describe('WEB-06 — Disparo com Idempotency-Key, Parser SSE, Stream Bearer e Trackers', () => {
+describe('WEB-06 - Disparo com Idempotency-Key, Parser SSE, Stream Bearer e Trackers', () => {
 	beforeEach(() => {
 		resetTokenStoreForTesting();
 		setAuthSession({

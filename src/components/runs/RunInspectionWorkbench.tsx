@@ -181,8 +181,10 @@ export function RunInspectionWorkbench({
 	}
 
 	return (
-		<div className="space-y-6">
-			<RunSummaryOverview run={run} hideNextStepBanner />
+		<div className="space-y-5">
+			<div id="resumo" className="anchor-target">
+				<RunSummaryOverview run={run} hideNextStepBanner />
+			</div>
 
 			{rasterError ? (
 				typeof rasterError === 'string' ? (
@@ -205,6 +207,7 @@ export function RunInspectionWorkbench({
 				/>
 			) : null}
 
+			<div id="comparador" className="anchor-target">
 			<MultitemporalSwipeMap
 				aoiGeoJson={aoiGeoJson}
 				t0AcquiredAt={run.t0.acquiredAt}
@@ -223,7 +226,9 @@ export function RunInspectionWorkbench({
 				focusSequence={focusSequence}
 				onSelectFeature={(featureId) => setSelectedFeatureId(featureId)}
 			/>
+			</div>
 
+			<div id="curadoria" className="anchor-target">
 			{isLoadingFeatures ? (
 				<div className="flex items-center justify-center gap-2 py-8 text-xs text-slate-600">
 					<Spinner size="sm" />
@@ -244,6 +249,7 @@ export function RunInspectionWorkbench({
 					}}
 				/>
 			)}
+			</div>
 
 			<DismissFeatureModal
 				open={dismissTarget !== null}
@@ -254,6 +260,7 @@ export function RunInspectionWorkbench({
 				onConfirmDismiss={(fid, reason) => void handleConfirmDismiss(fid, reason)}
 			/>
 
+			<div id="emissao" className="anchor-target">
 			{run.status === 'frozen' ? (
 				<FrozenExportCustodyCard runId={run.id} />
 			) : run.status === 'ready_for_review' && userRole === 'analyst' ? (
@@ -270,9 +277,9 @@ export function RunInspectionWorkbench({
 							</CardDescription>
 						</div>
 
-						<Button variant="primary" onClick={() => setExportModalOpen(true)}>
+						<Button variant="primary" className="w-full sm:w-auto" onClick={() => setExportModalOpen(true)}>
 							<FileOutput className="h-4 w-4" aria-hidden="true" />
-							Emitir Carta-Imagem (A3/A4) &amp; Congelar Versão
+							Emitir carta-imagem e congelar versão
 						</Button>
 					</CardHeader>
 					<CardContent className="pt-0 text-xs text-slate-600">
@@ -286,6 +293,7 @@ export function RunInspectionWorkbench({
 					message="Esta versão encontra-se em revisão (ready_for_review) e aguarda solicitação de emissão oficial por um operador Analista."
 				/>
 			)}
+			</div>
 
 			<RequestExportModal
 				open={exportModalOpen}

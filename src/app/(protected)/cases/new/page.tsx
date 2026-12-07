@@ -3,13 +3,18 @@
 import { ArrowLeft, Compass } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useMemo, useState } from 'react';
+import type { Feature } from 'geojson';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { getBranding } from '@/lib/branding/brandingService';
+import { getCountryOutline, getMunicipalityGeometry, getStateOutline, listTerritoryStates } from '@/lib/territories/territoryService';
 import { RequireAuth } from '@/components/auth/RequireAuth';
 import { AoiDrawingMap } from '@/components/cases/AoiDrawingMap';
 import { AoiMetricsPanel } from '@/components/cases/AoiMetricsPanel';
 import { CreateCaseForm } from '@/components/cases/CreateCaseForm';
 import { GeoJsonImportModal } from '@/components/cases/GeoJsonImportModal';
 import { MunicipalitySearchBox } from '@/components/cases/MunicipalitySearchBox';
+import { AnchorNav } from '@/components/layout/AnchorNav';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { AlertBanner } from '@/components/ui/AlertBanner';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
 import { useSystemCapabilities } from '@/hooks/useSystemCapabilities';
@@ -23,6 +28,7 @@ import type {
 	AoiPolygonGeoJson,
 	CreateCaseBody,
 	TerritoryMunicipalityItem,
+	TerritoryStateItem,
 } from '@/types/api';
 
 function NewCaseWorkspaceContent() {
@@ -32,7 +38,11 @@ function NewCaseWorkspaceContent() {
 	const [selectedUf, setSelectedUf] = useState('');
 	const [selectedMunicipality, setSelectedMunicipality] =
 		useState<TerritoryMunicipalityItem | null>(null);
+	const [municipalityShape, setMunicipalityShape] = useState<Feature | null>(null);
 	const [aoi, setAoi] = useState<AoiPolygonGeoJson | null>(null);
+	const [stateShape, setStateShape] = useState<Feature | null>(null);
+	const [countryShape, setCountryShape] = useState<Feature | null>(null);
+	const statesRef = useRef<TerritoryStateItem[]>([]);
 
 	const [focusBounds, setFocusBounds] = useState<[number, number, number, number] | null>(
 		null,
@@ -48,6 +58,90 @@ function NewCaseWorkspaceContent() {
 		() => evaluateAoiAgainstCapabilities(aoi, capabilities?.aoi ?? null),
 		[aoi, capabilities],
 	);
+
+	// UF padrão definida pelo administrador (Identidade Visual): já abre o mapa nela
+	useEffect(() => {
+		let active = true;
+		void (async () => {
+			try {
+				const [branding, states] = await Promise.all([getBranding(), listTerritoryStates()]);
+				if (!active) return;
+				statesRef.current = states.items;
+				const uf = states.items.find((st) => st.ufCode === branding.defaultUf) ?? states.items[0];
+				if (uf) {
+					setSelectedUf(uf.ufCode);
+					triggerBoundsFocus(uf.bbox);
+				}
+			} catch {
+				// Sem UF padrão: o operador escolhe manualmente
+			}
+		})();
+		return () => {
+			active = false;
+		};
+	}, []);
+
+	// Busca a divisão territorial real do município em foco
+	useEffect(() => {
+		if (!selectedMunicipality) {
+			setMunicipalityShape(null);
+			return;
+		}
+		let active = true;
+		void (async () => {
+			try {
+				const shape = await getMunicipalityGeometry(selectedMunicipality.ibgeCode);
+				if (active) setMunicipalityShape(shape as unknown as Feature);
+			} catch {
+				if (active) setMunicipalityShape(null);
+			}
+		})();
+		return () => {
+			active = false;
+		};
+	}, [selectedMunicipality]);
+
+	// Fronteira nacional (uma vez)
+	useEffect(() => {
+		let active = true;
+		void (async () => {
+			try {
+				const shape = await getCountryOutline();
+				if (active) setCountryShape(shape as unknown as Feature);
+			} catch {
+				// Camada opcional
+			}
+		})();
+		return () => {
+			active = false;
+		};
+	}, []);
+
+	// Contorno da UF selecionada
+	useEffect(() => {
+		if (!selectedUf) {
+			setStateShape(null);
+			return;
+		}
+		let active = true;
+		void (async () => {
+			try {
+				const shape = await getStateOutline(selectedUf);
+				if (active) setStateShape(shape as unknown as Feature);
+			} catch {
+				if (active) setStateShape(null);
+			}
+		})();
+		return () => {
+			active = false;
+		};
+	}, [selectedUf]);
+
+	function handleSelectUf(uf: string) {
+		setSelectedUf(uf);
+		const st = statesRef.current.find((item) => item.ufCode === uf);
+		if (st) triggerBoundsFocus(st.bbox);
+	}
 
 	function triggerBoundsFocus(bounds: [number, number, number, number]) {
 		setFocusBounds(bounds);
@@ -75,38 +169,23 @@ function NewCaseWorkspaceContent() {
 
 	return (
 		<div className="space-y-5">
-			<div className="flex flex-wrap items-center justify-between gap-3">
-				<div>
-					<Link
-						href="/cases"
-						className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-700 hover:underline"
-					>
-						<ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-						Voltar ao acervo de casos
-					</Link>
-					<h1 className="mt-1 flex items-center gap-2 text-lg font-bold text-slate-900">
-						<Compass className="h-5 w-5 text-brand-700" aria-hidden="true" />
-						Novo Caso de Análise &amp; Delimitação de AOI
-					</h1>
-					<p className="text-sm text-slate-600">
-						Localize o município na malha IBGE, desenhe o quadrante/polígono da AOI e valide a área SIRGAS 2000 UTM antes de protocolar.
-					</p>
-				</div>
-			</div>
+			<PageHeader
+				title="Novo caso de análise e delimitação de AOI"
+				description="Localize o município na malha IBGE, desenhe o quadrante ou polígono da AOI e valide a área em SIRGAS 2000 UTM antes de protocolar."
+			/>
 
-			{capabilitiesError ? <AlertBanner problem={capabilitiesError} /> : null}
-			{problem ? <AlertBanner problem={problem} /> : null}
-			{genericError ? (
-				<AlertBanner
-					variant="error"
-					title="Erro na criação do caso"
-					message={genericError}
-				/>
-			) : null}
+			<AnchorNav
+				items={[
+					{ id: 'localizacao', label: 'Localização IBGE' },
+					{ id: 'delimitacao', label: 'Delimitação da AOI' },
+					{ id: 'telemetria', label: 'Telemetria' },
+					{ id: 'identificacao', label: 'Identificação do caso' },
+				]}
+			/>
 
 			<div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-				<div className="space-y-4 lg:col-span-8">
-					<Card>
+				<div className="min-w-0 space-y-4 lg:col-span-8">
+					<Card id="localizacao" className="anchor-target">
 						<CardHeader className="pb-3">
 							<CardTitle>Localização Territorial IBGE</CardTitle>
 							<CardDescription>
@@ -115,9 +194,8 @@ function NewCaseWorkspaceContent() {
 						</CardHeader>
 						<CardContent>
 							<MunicipalitySearchBox
-								autoSelectFirstUf
 								selectedUf={selectedUf}
-								onSelectUf={setSelectedUf}
+								onSelectUf={handleSelectUf}
 								selectedMunicipality={selectedMunicipality}
 								onSelectMunicipality={setSelectedMunicipality}
 								onFocusMunicipality={(mun) => triggerBoundsFocus(mun.bbox)}
@@ -125,10 +203,14 @@ function NewCaseWorkspaceContent() {
 						</CardContent>
 					</Card>
 
+					<div id="delimitacao" className="anchor-target">
 					<AoiDrawingMap
 						aoi={aoi}
 						isValidAoi={evaluation.isValid}
-						municipalityBbox={selectedMunicipality?.bbox ?? null}
+						municipalityBbox={municipalityShape ? null : (selectedMunicipality?.bbox ?? null)}
+						municipalityShape={municipalityShape}
+						stateShape={stateShape}
+						countryShape={countryShape}
 						focusBounds={focusBounds}
 						focusSequence={focusSequence}
 						onChangeAoi={(next) => {
@@ -137,21 +219,26 @@ function NewCaseWorkspaceContent() {
 						}}
 						onOpenGeoJsonModal={() => setGeoJsonModalOpen(true)}
 					/>
+					</div>
 				</div>
 
-				<div className="space-y-4 lg:col-span-4">
+				<div className="min-w-0 space-y-4 lg:col-span-4">
+					<div id="telemetria" className="anchor-target">
 					<AoiMetricsPanel
 						evaluation={evaluation}
 						aoiCapabilities={capabilities?.aoi ?? null}
 						hasGeometry={aoi !== null}
 					/>
+					</div>
 
+					<div id="identificacao" className="anchor-target">
 					<CreateCaseForm
 						aoi={aoi}
 						evaluation={evaluation}
 						isSubmitting={isSubmitting}
 						onSubmitCase={(payload) => void handleSubmitCase(payload)}
 					/>
+					</div>
 				</div>
 			</div>
 

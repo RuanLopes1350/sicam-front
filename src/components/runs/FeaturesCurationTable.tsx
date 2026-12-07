@@ -106,7 +106,7 @@ export function FeaturesCurationTable({
 						Nenhuma feição encontrada para os filtros selecionados.
 					</div>
 				) : (
-					<div className="overflow-x-auto">
+					<div className="scroll-x">
 						<table className="min-w-full divide-y divide-slate-200 text-left text-xs">
 							<thead className="bg-slate-50 font-semibold uppercase tracking-wider text-slate-600">
 								<tr>

@@ -134,12 +134,17 @@ export function SceneCandidateCard({
 							<AlertBanner problem={error} />
 						)
 					) : objectUrl ? (
-						/* eslint-disable-next-line @next/next/no-img-element */
-						<img
-							src={objectUrl}
-							alt={`Miniatura da cena ${slotLabel} em ${formatDateTimePtBr(candidate.acquiredAt)}`}
-							className="h-44 w-full rounded-md bg-slate-900 object-cover"
-						/>
+						<div className="relative aspect-video w-full overflow-hidden rounded-md bg-slate-950">
+							{/* eslint-disable-next-line @next/next/no-img-element */}
+							<img
+								src={objectUrl}
+								alt={`Miniatura da cena ${slotLabel} em ${formatDateTimePtBr(candidate.acquiredAt)}`}
+								className="h-full w-full object-contain"
+							/>
+							<span className="pointer-events-none absolute bottom-1.5 left-1.5 rounded bg-slate-950/75 px-1.5 py-0.5 text-[10px] font-medium text-emerald-200">
+								Prévia enquadrada na AOI
+							</span>
+						</div>
 					) : null}
 				</div>
 			) : null}

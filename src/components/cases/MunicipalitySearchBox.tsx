@@ -108,7 +108,7 @@ export function MunicipalitySearchBox({
 						<option value="">Todas as UFs</option>
 						{states.map((st) => (
 							<option key={st.ufCode} value={st.ufCode}>
-								{st.ufCode} — {st.name}
+								{st.ufCode} - {st.name}
 							</option>
 						))}
 					</Select>
