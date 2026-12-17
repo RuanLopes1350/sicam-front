@@ -24,6 +24,7 @@ import { formatAreaHa } from '@/lib/utils/formatters';
 import type { AoiPolygonGeoJson, CaseAnnotations } from '@/types/api';
 
 const SOURCE_ID = 'sicam-annotations-source';
+const CLOSE_SNAP_PX = 14;
 
 interface Draft {
 	rings: LonLatRing[];
@@ -121,6 +122,8 @@ export function CaseAnnotationsCard({ caseId, aoi, annotations, canEdit, onSaved
 	collectionRef.current = buildCollection(aoi, draft, vertices);
 	const toolRef = useRef(tool);
 	toolRef.current = tool;
+	const verticesRef = useRef(vertices);
+	verticesRef.current = vertices;
 
 	const closePolygon = useCallback((points: [number, number][]) => {
 		const polygon = buildClosedPolygonFromVertices(points);
@@ -166,6 +169,12 @@ export function CaseAnnotationsCard({ caseId, aoi, annotations, canEdit, onSaved
 				instance.on('click', (event: MapMouseEvent) => {
 					const point: [number, number] = [roundCoord(event.lngLat.lng), roundCoord(event.lngLat.lat)];
 					if (toolRef.current === 'damage') {
+						const points = verticesRef.current;
+						const first = points.length >= 3 ? instance.project(points[0]!) : null;
+						if (first && Math.hypot(first.x - event.point.x, first.y - event.point.y) <= CLOSE_SNAP_PX) {
+							closePolygon(points);
+							return;
+						}
 						setVertices((prev) => [...prev, point]);
 					} else if (toolRef.current === 'reference') {
 						setDraft((prev) => ({ ...prev, referencePoint: point }));
@@ -183,7 +192,7 @@ export function CaseAnnotationsCard({ caseId, aoi, annotations, canEdit, onSaved
 			map?.remove();
 			mapRef.current = null;
 		};
-	}, [aoi]);
+	}, [aoi, closePolygon]);
 
 	useEffect(() => {
 		(mapRef.current?.getSource(SOURCE_ID) as GeoJSONSource | undefined)?.setData(buildCollection(aoi, draft, vertices));
@@ -316,7 +325,9 @@ export function CaseAnnotationsCard({ caseId, aoi, annotations, canEdit, onSaved
 								Cancelar
 							</Button>
 							<span className="px-1 text-[11px] text-slate-600">
-								{tool === 'damage' ? 'Clique nos vértices do dano' : 'Clique no ponto de referência'}
+								{tool === 'damage'
+									? 'Clique nos vértices; no primeiro para fechar'
+									: 'Clique no ponto de referência'}
 							</span>
 						</div>
 					) : null}
