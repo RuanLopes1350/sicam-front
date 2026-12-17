@@ -229,7 +229,7 @@ export function RequestExportModal({
 				</div>
 
 				<p className="text-[11px] font-semibold text-amber-800">
-					Confira a identificação do responsável no caso antes de emitir: depois de emitida, a carta não muda.
+					Confira no caso a identificação do responsável, o dano ambiental e o ponto de referência antes de emitir: depois de emitida, a carta não muda.
 				</p>
 
 				<div className="flex items-center gap-1.5 text-[11px] text-slate-500">

@@ -1,5 +1,7 @@
 import { apiClient, type SicamApiClient, unwrapApiResult } from '@/lib/api/client';
 import type {
+	CaseAnnotations,
+	CaseAnnotationsBody,
 	CaseDetailResponse,
 	CasesListQuery,
 	CasesListResponse,
@@ -125,6 +127,18 @@ export async function createCase(
 /**
  * Atualiza exclusivamente os metadados textuais de um Caso (AOI e protocolo permanecem imutáveis).
  */
+export async function updateCaseAnnotations(
+	caseId: string,
+	body: CaseAnnotationsBody,
+	client: SicamApiClient = apiClient,
+): Promise<CaseAnnotations> {
+	const result = await client.PUT('/api/v1/cases/{caseId}/annotations', {
+		params: { path: { caseId } },
+		body,
+	});
+	return unwrapApiResult(result);
+}
+
 export async function updateCaseMetadata(
 	caseId: string,
 	body: UpdateCaseBody,

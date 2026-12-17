@@ -50,6 +50,11 @@ export type UpdateCaseBody =
 export type UpdateCaseResponse =
 	paths['/api/v1/cases/{caseId}']['patch']['responses'][200]['content']['application/json'];
 
+export type CaseAnnotations = CaseDetailResponse['annotations'];
+
+export type CaseAnnotationsBody =
+	paths['/api/v1/cases/{caseId}/annotations']['put']['requestBody']['content']['application/json'];
+
 export type TerritoryStatesResponse =
 	paths['/api/v1/territories/states']['get']['responses'][200]['content']['application/json'];
 

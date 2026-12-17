@@ -6,6 +6,7 @@ import { useParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { RequireAuth } from '@/components/auth/RequireAuth';
 import { SeriesSection } from '@/components/series/SeriesSection';
+import { CaseAnnotationsCard } from '@/components/cases/CaseAnnotationsCard';
 import { CasesOverviewMap } from '@/components/cases/CasesOverviewMap';
 import { EditCaseMetadataModal } from '@/components/cases/EditCaseMetadataModal';
 import { AlertBanner } from '@/components/ui/AlertBanner';
@@ -140,6 +141,7 @@ function CaseDetailContent() {
 				items={[
 					{ id: 'delimitacao', label: 'Delimitação da AOI' },
 					{ id: 'atributos', label: 'Atributos' },
+					{ id: 'dano', label: 'Dano e referência' },
 					{ id: 'series', label: 'Séries' },
 					{ id: 'execucoes', label: `Execuções (${caseData.runs.length})` },
 				]}
@@ -261,6 +263,14 @@ function CaseDetailContent() {
 					</Card>
 				</div>
 			</div>
+
+			<CaseAnnotationsCard
+				caseId={caseData.id}
+				aoi={caseData.aoiGeoJson}
+				annotations={caseData.annotations}
+				canEdit={isAnalyst}
+				onSaved={(annotations) => setCaseData((prev) => (prev ? { ...prev, annotations } : null))}
+			/>
 
 			<SeriesSection caseId={caseData.id} canCreate={user?.role === 'analyst'} />
 
