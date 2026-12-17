@@ -228,6 +228,10 @@ export function RequestExportModal({
 					<span className="font-mono text-slate-700">{idempotencyKey}</span>
 				</div>
 
+				<p className="text-[11px] font-semibold text-amber-800">
+					Confira a identificação do responsável no caso antes de emitir: depois de emitida, a carta não muda.
+				</p>
+
 				<div className="flex items-center gap-1.5 text-[11px] text-slate-500">
 					<Lock className="h-3.5 w-3.5 text-indigo-600" aria-hidden="true" />
 					<span>
