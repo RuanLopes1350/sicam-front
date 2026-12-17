@@ -4,13 +4,14 @@ import type { FeatureCollection } from 'geojson';
 import { Check, FileCode2, MapPin, Pentagon, Save, Trash2, Undo2, X } from 'lucide-react';
 import type { GeoJSONSource, Map as MapLibreMapInstance, MapMouseEvent } from 'maplibre-gl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { GeoImportPanel } from '@/components/cases/GeoImportPanel';
 import { AlertBanner } from '@/components/ui/AlertBanner';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
 import { type ApiProblemError, isApiProblemError } from '@/lib/api/problemDetails';
 import { updateCaseAnnotations } from '@/lib/cases/caseService';
 import { buildClosedPolygonFromVertices, computePolygonBbox, roundCoord } from '@/lib/geo/aoiGeometry';
-import { type DamageRing, parseDamageGeoJsonInput } from '@/lib/geo/damageGeometry';
+import type { LonLatRing } from '@/lib/geo/geoCandidates';
 import { loadMapLibreGl } from '@/lib/geo/loadMapLibre';
 import {
 	BASEMAP_LABELS,
@@ -25,7 +26,7 @@ import type { AoiPolygonGeoJson, CaseAnnotations } from '@/types/api';
 const SOURCE_ID = 'sicam-annotations-source';
 
 interface Draft {
-	rings: DamageRing[];
+	rings: LonLatRing[];
 	referencePoint: [number, number] | null;
 }
 
@@ -41,7 +42,7 @@ export interface CaseAnnotationsCardProps {
 
 function toDraft(annotations: CaseAnnotations): Draft {
 	return {
-		rings: (annotations.damageGeoJson?.coordinates ?? []).map((polygon) => polygon[0] as DamageRing),
+		rings: (annotations.damageGeoJson?.coordinates ?? []).map((polygon) => polygon[0] as LonLatRing),
 		referencePoint: annotations.referencePoint as [number, number] | null,
 	};
 }
@@ -101,8 +102,7 @@ export function CaseAnnotationsCard({ caseId, aoi, annotations, canEdit, onSaved
 	const [vertices, setVertices] = useState<[number, number][]>([]);
 	const [tool, setTool] = useState<Tool>('pan');
 	const [basemap, setBasemap] = useState<BasemapVariant>('satellite');
-	const [pasteOpen, setPasteOpen] = useState(false);
-	const [pasteText, setPasteText] = useState('');
+	const [importOpen, setImportOpen] = useState(false);
 	const [isSaving, setIsSaving] = useState(false);
 	const [problem, setProblem] = useState<ApiProblemError | null>(null);
 	const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -125,7 +125,7 @@ export function CaseAnnotationsCard({ caseId, aoi, annotations, canEdit, onSaved
 	const closePolygon = useCallback((points: [number, number][]) => {
 		const polygon = buildClosedPolygonFromVertices(points);
 		if (!polygon) return;
-		setDraft((prev) => ({ ...prev, rings: [...prev.rings, polygon.coordinates[0] as DamageRing] }));
+		setDraft((prev) => ({ ...prev, rings: [...prev.rings, polygon.coordinates[0] as LonLatRing] }));
 		setVertices([]);
 		setTool('pan');
 	}, []);
@@ -174,7 +174,7 @@ export function CaseAnnotationsCard({ caseId, aoi, annotations, canEdit, onSaved
 				});
 				mapRef.current = instance;
 			} catch {
-				if (!disposed) setErrorMsg('Mapa indisponível neste navegador. Use "Colar GeoJSON" para informar o dano.');
+				if (!disposed) setErrorMsg('Mapa indisponível neste navegador. Use "Importar arquivo" para informar o dano.');
 			}
 		})();
 
@@ -208,16 +208,13 @@ export function CaseAnnotationsCard({ caseId, aoi, annotations, canEdit, onSaved
 		setErrorMsg(null);
 	}
 
-	function handlePaste() {
-		try {
-			const rings = parseDamageGeoJsonInput(pasteText);
-			setDraft((prev) => ({ ...prev, rings: [...prev.rings, ...rings] }));
-			setPasteText('');
-			setPasteOpen(false);
-			setErrorMsg(null);
-		} catch (err) {
-			setErrorMsg(err instanceof Error ? err.message : 'Falha ao interpretar o GeoJSON.');
-		}
+	function addImportedRings(rings: LonLatRing[]) {
+		setDraft((prev) => ({ ...prev, rings: [...prev.rings, ...rings] }));
+		setImportOpen(false);
+		setErrorMsg(null);
+		// Leva o mapa até o que foi importado: o arquivo pode estar longe do lote
+		const bbox = computePolygonBbox({ type: 'Polygon', coordinates: [rings.flat()] });
+		if (bbox) mapRef.current?.fitBounds(bbox, { padding: 48, maxZoom: 16 });
 	}
 
 	async function handleSave() {
@@ -281,28 +278,15 @@ export function CaseAnnotationsCard({ caseId, aoi, annotations, canEdit, onSaved
 							<MapPin className="h-3.5 w-3.5" aria-hidden="true" />
 							Marcar ponto de referência
 						</Button>
-						<Button size="sm" variant="outline" onClick={() => setPasteOpen((open) => !open)}>
+						<Button size="sm" variant="outline" onClick={() => setImportOpen((open) => !open)}>
 							<FileCode2 className="h-3.5 w-3.5" aria-hidden="true" />
-							Colar GeoJSON
+							Importar arquivo
 						</Button>
 					</div>
 				) : null}
 
-				{pasteOpen ? (
-					<div className="space-y-1.5">
-						<label className="sr-only" htmlFor="damage-geojson">GeoJSON do dano</label>
-						<textarea
-							id="damage-geojson"
-							value={pasteText}
-							onChange={(e) => setPasteText(e.target.value)}
-							rows={4}
-							placeholder='{"type":"Polygon","coordinates":[[[-63.905,-8.765], ...]]}'
-							className="w-full rounded-md border border-slate-300 p-2 font-mono text-xs"
-						/>
-						<Button size="sm" variant="outline" onClick={handlePaste} disabled={!pasteText.trim()}>
-							Adicionar polígonos
-						</Button>
-					</div>
+				{importOpen ? (
+					<GeoImportPanel mode="multiple" confirmLabel="Adicionar ao dano" onConfirm={addImportedRings} />
 				) : null}
 
 				{errorMsg ? <AlertBanner variant="error" title="Marcação não aplicada" message={errorMsg} /> : null}

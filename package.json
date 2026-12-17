@@ -19,13 +19,17 @@
     "api:sync": "node scripts/syncOpenApi.mjs"
   },
   "dependencies": {
+    "@tmcw/togeojson": "^7.1.4",
+    "@xmldom/xmldom": "^0.9.12",
     "clsx": "^2.1.1",
+    "fflate": "^0.8.4",
     "lucide-react": "^0.475.0",
     "maplibre-gl": "^6.19.0",
     "next": "^15.2.4",
     "openapi-fetch": "^0.13.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "shpjs": "^6.2.0",
     "tailwind-merge": "^2.6.0"
   },
   "devDependencies": {

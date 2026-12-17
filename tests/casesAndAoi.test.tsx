@@ -505,7 +505,7 @@ describe('WEB-04 - Geodésia AOI SIRGAS 2000, Territórios IBGE, Casos e MapLibr
 		);
 		expect(drawMapHtml).toContain('Quadrante (2 cliques)');
 		expect(drawMapHtml).toContain('Polígono Livre');
-		expect(drawMapHtml).toContain('Importar GeoJSON');
+		expect(drawMapHtml).toContain('Importar arquivo');
 
 		const overviewMapHtml = renderToStaticMarkup(
 			<CasesOverviewMap

@@ -4,27 +4,11 @@ import { CaseAnnotationsCard } from '@/components/cases/CaseAnnotationsCard';
 import { createSicamApiClient } from '@/lib/api/client';
 import { updateCaseAnnotations } from '@/lib/cases/caseService';
 import { buildRectanglePolygon } from '@/lib/geo/aoiGeometry';
-import { parseDamageGeoJsonInput } from '@/lib/geo/damageGeometry';
 
 const AOI = buildRectanglePolygon([-63.905, -8.765], [-63.89, -8.75])!;
 const RING = buildRectanglePolygon([-63.902, -8.762], [-63.898, -8.758])!.coordinates[0]!;
 
 describe('Dano ambiental e ponto de referência', () => {
-	it('lê Polygon, MultiPolygon e FeatureCollection como um anel por polígono', () => {
-		const polygon = { type: 'Polygon', coordinates: [RING] };
-		expect(parseDamageGeoJsonInput(JSON.stringify(polygon))).toEqual([RING]);
-		expect(
-			parseDamageGeoJsonInput(JSON.stringify({ type: 'MultiPolygon', coordinates: [[RING], [RING]] })),
-		).toHaveLength(2);
-		expect(
-			parseDamageGeoJsonInput(
-				JSON.stringify({ type: 'FeatureCollection', features: [{ type: 'Feature', geometry: polygon }] }),
-			),
-		).toEqual([RING]);
-		expect(() => parseDamageGeoJsonInput('{"type":"Point","coordinates":[0,0]}')).toThrow('Polygon');
-		expect(() => parseDamageGeoJsonInput('x')).toThrow('JSON inválido');
-	});
-
 	it('envia as duas anotações por PUT no caso', async () => {
 		const fetchImpl = vi.fn(async (request: Request) => {
 			expect(request.method).toBe('PUT');

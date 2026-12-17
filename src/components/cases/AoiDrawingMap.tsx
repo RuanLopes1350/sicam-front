@@ -674,7 +674,7 @@ export function AoiDrawingMap({
 			} catch {
 				if (!disposed) {
 					setWebglError(
-						'Contexto WebGL indisponível neste navegador/ambiente. Utilize o botão "Importar GeoJSON" para informar a AOI.',
+						'Contexto WebGL indisponível neste navegador/ambiente. Utilize o botão "Importar arquivo" para informar a AOI.',
 					);
 				}
 			}
@@ -860,7 +860,7 @@ export function AoiDrawingMap({
 
 						<Button size="sm" variant="outline" onClick={onOpenGeoJsonModal}>
 							<FileCode2 className="h-3.5 w-3.5" aria-hidden="true" />
-							Importar GeoJSON
+							Importar arquivo
 						</Button>
 					</div>
 

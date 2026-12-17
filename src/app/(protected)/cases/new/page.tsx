@@ -11,7 +11,7 @@ import { RequireAuth } from '@/components/auth/RequireAuth';
 import { AoiDrawingMap } from '@/components/cases/AoiDrawingMap';
 import { AoiMetricsPanel } from '@/components/cases/AoiMetricsPanel';
 import { CreateCaseForm } from '@/components/cases/CreateCaseForm';
-import { GeoJsonImportModal } from '@/components/cases/GeoJsonImportModal';
+import { GeoFileImportModal } from '@/components/cases/GeoFileImportModal';
 import { MunicipalitySearchBox } from '@/components/cases/MunicipalitySearchBox';
 import { AnchorNav } from '@/components/layout/AnchorNav';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -247,7 +247,7 @@ function NewCaseWorkspaceContent() {
 				</div>
 			</div>
 
-			<GeoJsonImportModal
+			<GeoFileImportModal
 				open={geoJsonModalOpen}
 				onClose={() => setGeoJsonModalOpen(false)}
 				onImport={(imported) => {
