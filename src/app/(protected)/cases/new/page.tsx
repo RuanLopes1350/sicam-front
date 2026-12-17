@@ -174,6 +174,11 @@ function NewCaseWorkspaceContent() {
 				description="Localize o município na malha IBGE, desenhe o quadrante ou polígono da AOI e valide a área em SIRGAS 2000 UTM antes de protocolar."
 			/>
 
+			{problem ? <AlertBanner problem={problem} /> : null}
+			{genericError ? (
+				<AlertBanner variant="error" title="Falha ao protocolar" message={genericError} />
+			) : null}
+
 			<AnchorNav
 				items={[
 					{ id: 'localizacao', label: 'Localização IBGE' },

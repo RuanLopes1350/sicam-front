@@ -2,6 +2,7 @@
 
 import { FilePlus2 } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
+import { EMPTY_RESPONSIBLE, ResponsibleFields } from '@/components/cases/ResponsibleFields';
 import { AlertBanner } from '@/components/ui/AlertBanner';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
@@ -25,6 +26,7 @@ export function CreateCaseForm({
 	const [title, setTitle] = useState('');
 	const [externalRef, setExternalRef] = useState('');
 	const [description, setDescription] = useState('');
+	const [responsible, setResponsible] = useState(EMPTY_RESPONSIBLE);
 	const [localError, setLocalError] = useState<string | null>(null);
 
 	function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -49,6 +51,9 @@ export function CreateCaseForm({
 			externalRef: externalRef.trim() ? externalRef.trim() : null,
 			description: description.trim() ? description.trim() : null,
 			aoiGeoJson: aoi,
+			responsibleName: responsible.name.trim() || null,
+			responsibleDocument: responsible.document.trim() || null,
+			responsibleMunicipality: responsible.municipality.trim() || null,
 		});
 	}
 
@@ -104,6 +109,8 @@ export function CreateCaseForm({
 							className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100 disabled:bg-slate-50"
 						/>
 					</div>
+
+					<ResponsibleFields values={responsible} onChange={setResponsible} disabled={isSubmitting} />
 
 					<Button
 						type="submit"

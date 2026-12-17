@@ -2044,6 +2044,9 @@ export interface paths {
                                 number
                             ][][];
                         };
+                        responsibleName?: string | null;
+                        responsibleDocument?: string | null;
+                        responsibleMunicipality?: string | null;
                     };
                 };
             };
@@ -2095,6 +2098,11 @@ export interface paths {
                             createdAt: string;
                             /** Format: date-time */
                             updatedAt: string;
+                            responsible: {
+                                name: string | null;
+                                document: string | null;
+                                municipality: string | null;
+                            };
                         };
                     };
                 };
@@ -2276,6 +2284,11 @@ export interface paths {
                             createdAt: string;
                             /** Format: date-time */
                             updatedAt: string;
+                            responsible: {
+                                name: string | null;
+                                document: string | null;
+                                municipality: string | null;
+                            };
                             runs: {
                                 /** Format: uuid */
                                 id: string;
@@ -2402,6 +2415,9 @@ export interface paths {
                         title?: string;
                         externalRef?: string | null;
                         description?: string | null;
+                        responsibleName?: string | null;
+                        responsibleDocument?: string | null;
+                        responsibleMunicipality?: string | null;
                     };
                 };
             };
@@ -2453,6 +2469,11 @@ export interface paths {
                             createdAt: string;
                             /** Format: date-time */
                             updatedAt: string;
+                            responsible: {
+                                name: string | null;
+                                document: string | null;
+                                municipality: string | null;
+                            };
                         };
                     };
                 };
@@ -6335,7 +6356,7 @@ export interface paths {
                     cursorSeqId?: number;
                     limit?: number;
                     actorUserId?: string;
-                    action?: "auth_login_success" | "auth_login_failed" | "auth_token_revoked" | "auth_token_reuse_detected" | "user_created" | "user_updated" | "user_deactivated" | "ibge_state_imported" | "case_created" | "run_created" | "run_completed" | "run_failed" | "feature_reviewed" | "export_requested" | "export_generated" | "export_downloaded" | "integrity_verified" | "series_created" | "series_planned" | "series_export_generated" | "series_export_downloaded" | "branding_updated";
+                    action?: "auth_login_success" | "auth_login_failed" | "auth_token_revoked" | "auth_token_reuse_detected" | "user_created" | "user_updated" | "user_deactivated" | "ibge_state_imported" | "case_created" | "case_updated" | "run_created" | "run_completed" | "run_failed" | "feature_reviewed" | "export_requested" | "export_generated" | "export_downloaded" | "integrity_verified" | "series_created" | "series_planned" | "series_export_generated" | "series_export_downloaded" | "branding_updated";
                     entityType?: string;
                     entityId?: string;
                     correlationId?: string;
@@ -6364,7 +6385,7 @@ export interface paths {
                                     registrationCode: string;
                                 } | null;
                                 /** @enum {string} */
-                                action: "auth_login_success" | "auth_login_failed" | "auth_token_revoked" | "auth_token_reuse_detected" | "user_created" | "user_updated" | "user_deactivated" | "ibge_state_imported" | "case_created" | "run_created" | "run_completed" | "run_failed" | "feature_reviewed" | "export_requested" | "export_generated" | "export_downloaded" | "integrity_verified" | "series_created" | "series_planned" | "series_export_generated" | "series_export_downloaded" | "branding_updated";
+                                action: "auth_login_success" | "auth_login_failed" | "auth_token_revoked" | "auth_token_reuse_detected" | "user_created" | "user_updated" | "user_deactivated" | "ibge_state_imported" | "case_created" | "case_updated" | "run_created" | "run_completed" | "run_failed" | "feature_reviewed" | "export_requested" | "export_generated" | "export_downloaded" | "integrity_verified" | "series_created" | "series_planned" | "series_export_generated" | "series_export_downloaded" | "branding_updated";
                                 entityType: string;
                                 /** Format: uuid */
                                 entityId: string | null;

@@ -205,7 +205,7 @@ describe('WEB-03 - Operadores (/admin/users), Auditoria (/audit-logs) e Integrid
 		expect(deactivated.active).toBe(false);
 	});
 
-	it('deve cobrir todas as 22 ações de auditoria e consultar GET /audit-logs com paginação keyset', async () => {
+	it('deve cobrir todas as 23 ações de auditoria e consultar GET /audit-logs com paginação keyset', async () => {
 		const expectedActions: AuditAction[] = [
 			'auth_login_success',
 			'auth_login_failed',
@@ -216,6 +216,7 @@ describe('WEB-03 - Operadores (/admin/users), Auditoria (/audit-logs) e Integrid
 			'user_deactivated',
 			'ibge_state_imported',
 			'case_created',
+			'case_updated',
 			'run_created',
 			'run_completed',
 			'run_failed',
@@ -230,7 +231,7 @@ describe('WEB-03 - Operadores (/admin/users), Auditoria (/audit-logs) e Integrid
 			'series_export_downloaded',
 			'branding_updated',
 		];
-		expect(Object.keys(AUDIT_ACTION_META)).toHaveLength(22);
+		expect(Object.keys(AUDIT_ACTION_META)).toHaveLength(23);
 		for (const action of expectedActions) {
 			expect(AUDIT_ACTION_META[action].label.length).toBeGreaterThan(3);
 		}

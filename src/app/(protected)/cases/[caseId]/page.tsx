@@ -65,6 +65,7 @@ function CaseDetailContent() {
 						title: updated.title,
 						externalRef: updated.externalRef,
 						description: updated.description,
+						responsible: updated.responsible,
 						updatedAt: updated.updatedAt,
 					}
 				: null,
@@ -205,6 +206,21 @@ function CaseDetailContent() {
 									<dt className="font-semibold text-slate-500">Autor do Protocolo</dt>
 									<dd className="mt-0.5 font-medium text-slate-900">
 										{caseData.createdBy.fullName} ({caseData.createdBy.registrationCode})
+									</dd>
+								</div>
+
+								<div>
+									<dt className="font-semibold text-slate-500">Responsável</dt>
+									<dd className="mt-0.5 font-medium text-slate-900">
+										{caseData.responsible.name ?? 'Não informado'}
+										{caseData.responsible.municipality ? ` (${caseData.responsible.municipality})` : ''}
+									</dd>
+								</div>
+
+								<div>
+									<dt className="font-semibold text-slate-500">CPF / CNPJ</dt>
+									<dd className="mt-0.5 font-mono text-slate-900">
+										{caseData.responsible.document ?? 'Não informado'}
 									</dd>
 								</div>
 

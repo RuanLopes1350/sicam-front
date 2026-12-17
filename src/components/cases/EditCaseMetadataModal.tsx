@@ -2,6 +2,7 @@
 
 import { Lock } from 'lucide-react';
 import { type FormEvent, useEffect, useState } from 'react';
+import { EMPTY_RESPONSIBLE, ResponsibleFields } from '@/components/cases/ResponsibleFields';
 import { AlertBanner } from '@/components/ui/AlertBanner';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -26,6 +27,7 @@ export function EditCaseMetadataModal({
 	const [title, setTitle] = useState('');
 	const [externalRef, setExternalRef] = useState('');
 	const [description, setDescription] = useState('');
+	const [responsible, setResponsible] = useState(EMPTY_RESPONSIBLE);
 	const [localError, setLocalError] = useState<string | null>(null);
 	const [problem, setProblem] = useState<ApiProblemError | null>(null);
 	const [isSubmitting, setIsSubmitting] = useState(false);
@@ -37,6 +39,11 @@ export function EditCaseMetadataModal({
 		setTitle(caseData.title);
 		setExternalRef(caseData.externalRef ?? '');
 		setDescription(caseData.description ?? '');
+		setResponsible({
+			name: caseData.responsible.name ?? '',
+			document: caseData.responsible.document ?? '',
+			municipality: caseData.responsible.municipality ?? '',
+		});
 		setLocalError(null);
 		setProblem(null);
 		setIsSubmitting(false);
@@ -73,6 +80,20 @@ export function EditCaseMetadataModal({
 		}
 		if (cleanDescription !== caseData.description) {
 			patch.description = cleanDescription;
+		}
+
+		// Envia só o que mudou; campo apagado vira null
+		const cleanName = responsible.name.trim() || null;
+		const cleanDocument = responsible.document.trim() || null;
+		const cleanMunicipality = responsible.municipality.trim() || null;
+		if (cleanName !== caseData.responsible.name) {
+			patch.responsibleName = cleanName;
+		}
+		if (cleanDocument !== caseData.responsible.document) {
+			patch.responsibleDocument = cleanDocument;
+		}
+		if (cleanMunicipality !== caseData.responsible.municipality) {
+			patch.responsibleMunicipality = cleanMunicipality;
 		}
 
 		if (Object.keys(patch).length === 0) {
@@ -168,6 +189,7 @@ export function EditCaseMetadataModal({
 						className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100 disabled:bg-slate-50"
 					/>
 				</div>
+				<ResponsibleFields values={responsible} onChange={setResponsible} disabled={isSubmitting} />
 			</form>
 		</Modal>
 	);

@@ -15,6 +15,7 @@ export const AUDIT_ACTION_META: Record<AuditAction, AuditActionMeta> = {
 	user_updated: { label: 'Operador atualizado', badgeVariant: 'info' },
 	user_deactivated: { label: 'Operador desativado', badgeVariant: 'danger' },
 	ibge_state_imported: { label: 'Malha IBGE importada', badgeVariant: 'info' },
+	case_updated: { label: 'Caso editado', badgeVariant: 'warning' },
 	case_created: { label: 'Caso criado', badgeVariant: 'info' },
 	run_created: { label: 'Análise solicitada', badgeVariant: 'info' },
 	run_completed: { label: 'Análise concluída', badgeVariant: 'success' },
