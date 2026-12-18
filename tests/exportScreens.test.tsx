@@ -26,7 +26,7 @@ const blockedProblem = new ApiProblemError({
 	title: 'A carta ainda não pode ser emitida',
 	status: 422,
 	code: 'ERR_EMISSION_BLOCKED',
-	detail: 'Antes de emitir a carta: marque o dano ambiental na tela do caso.',
+	detail: 'Antes de emitir a carta: o caso está sem município ou UF (importe a malha do IBGE e crie o caso de novo).',
 });
 
 function exportItem(changes: Partial<SeriesExportItem>): SeriesExportItem {

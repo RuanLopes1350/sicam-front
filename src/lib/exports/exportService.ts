@@ -181,5 +181,7 @@ export function triggerBrowserBlobDownload(blob: Blob, fileName: string): void {
 	}, 1500);
 }
 
-// Mostrado antes de pedir a emissão. A API recusa com ERR_EMISSION_BLOCKED quando a regra não é atendida
-export const EMISSION_REQUIREMENT_TEXT = 'A carta só é emitida com o dano ambiental marcado no caso.';
+// Mostrado antes de pedir a emissão. A API recusa com ERR_EMISSION_BLOCKED quando o caso está sem município ou UF.
+// O dano ambiental é opcional: sem ele, a carta destaca o desmatamento detectado por satélite (indicativo).
+export const EMISSION_REQUIREMENT_TEXT =
+	'O dano ambiental é opcional. Sem ele, a carta destaca o desmatamento detectado por satélite (indicativo).';
