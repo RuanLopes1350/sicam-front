@@ -106,6 +106,8 @@ export type RunFeaturesGeoJsonResponse = Extract<
 	{ type: 'FeatureCollection' }
 >;
 
+export type AdjustFeatureGeometryBody =
+	paths['/api/v1/runs/{runId}/features/{featureId}/geometry']['put']['requestBody']['content']['application/json'];
 export type DetectedFeatureItem = RunFeaturesJsonResponse['items'][number];
 export type DetectedFeatureGeoJson = RunFeaturesGeoJsonResponse['features'][number];
 export type FeatureClass = DetectedFeatureItem['featureClass'];
@@ -197,6 +199,8 @@ export type CreateSeriesBody =
 export type SeriesExportsResponse =
 	paths['/api/v1/series/{seriesId}/exports']['get']['responses'][200]['content']['application/json'];
 export type SeriesExportItem = SeriesExportsResponse['items'][number];
+export type MainImageOption =
+	paths['/api/v1/series/{seriesId}/main-image-options']['get']['responses'][200]['content']['application/json']['items'][number];
 export type RequestSeriesExportBody =
 	paths['/api/v1/series/{seriesId}/exports']['post']['requestBody']['content']['application/json'];
 export type SeriesEpoch = SeriesDetailResponse['epochs'][number];

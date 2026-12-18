@@ -1,6 +1,5 @@
 'use client';
 
-import { Users } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { RequireAuth } from '@/components/auth/RequireAuth';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -17,7 +16,8 @@ import type { OperatorRole, UserAccountItem, UsersListQuery } from '@/types/api'
 
 function AdminUsersContent() {
 	const { user: currentOperator } = useAuth();
-	const currentUserId = currentOperator?.id ?? null;
+	// A tela fica dentro do RequireAuth, então sempre existe um operador logado aqui
+	const currentUserId = (currentOperator as NonNullable<typeof currentOperator>).id;
 
 	const [users, setUsers] = useState<UserAccountItem[]>([]);
 	const [searchTerm, setSearchTerm] = useState('');

@@ -2,12 +2,13 @@
 
 import { Download, Package } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
+import { MainImagePicker } from '@/components/series/MainImagePicker';
 import { AlertBanner } from '@/components/ui/AlertBanner';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
-import { isApiProblemError } from '@/lib/api/problemDetails';
-import { triggerBrowserBlobDownload } from '@/lib/exports/exportService';
+import { messageFromError } from '@/lib/api/problemDetails';
+import { EMISSION_REQUIREMENT_TEXT, triggerBrowserBlobDownload } from '@/lib/exports/exportService';
 import {
 	downloadSeriesExportArtifact,
 	listSeriesExports,
@@ -45,6 +46,7 @@ export function SeriesExportPanel({
 	const [items, setItems] = useState<SeriesExportItem[]>([]);
 	const [upscale, setUpscale] = useState<1 | 2 | 4>(4);
 	const [focus, setFocus] = useState<'aoi' | 'contexto'>('aoi');
+	const [mainImage, setMainImage] = useState('auto');
 	const [busy, setBusy] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 
@@ -52,7 +54,7 @@ export function SeriesExportPanel({
 		try {
 			setItems((await listSeriesExports(seriesId)).items);
 		} catch (err) {
-			setError(isApiProblemError(err) ? err.detail || err.title : 'Não foi possível listar as exportações.');
+			setError(messageFromError(err, 'Não foi possível listar as exportações.'));
 		}
 	}, [seriesId]);
 
@@ -71,11 +73,11 @@ export function SeriesExportPanel({
 		setBusy(true);
 		setError(null);
 		try {
-			const body: RequestSeriesExportBodyLocal = { upscale, focus };
+			const body: RequestSeriesExportBodyLocal = { upscale, focus, mainImage };
 			await requestSeriesExport(seriesId, body);
 			await load();
 		} catch (err) {
-			setError(isApiProblemError(err) ? err.detail || err.title : 'Falha ao solicitar a exportação.');
+			setError(messageFromError(err, 'Falha ao solicitar a exportação.'));
 		} finally {
 			setBusy(false);
 		}
@@ -86,7 +88,7 @@ export function SeriesExportPanel({
 			const { blob, fileName } = await downloadSeriesExportArtifact(id, artifact);
 			triggerBrowserBlobDownload(blob, fileName);
 		} catch (err) {
-			setError(isApiProblemError(err) ? err.detail || err.title : 'Falha ao baixar o arquivo.');
+			setError(messageFromError(err, 'Falha ao baixar o arquivo.'));
 		}
 	}
 
@@ -135,6 +137,8 @@ export function SeriesExportPanel({
 						</Button>
 					</div>
 				) : null}
+				{canRequest ? <MainImagePicker seriesId={seriesId} value={mainImage} onChange={setMainImage} /> : null}
+				{canRequest ? <p className="text-slate-500">{EMISSION_REQUIREMENT_TEXT}</p> : null}
 				{canRequest && !canExport ? (
 					<p className="text-slate-500">O pacote só pode ser gerado quando TODAS as comparações da série estiverem concluídas. Aguarde a análise terminar.</p>
 				) : null}
@@ -185,4 +189,4 @@ export function SeriesExportPanel({
 	);
 }
 
-type RequestSeriesExportBodyLocal = { upscale: 1 | 2 | 4; focus: 'aoi' | 'contexto' };
+type RequestSeriesExportBodyLocal = { upscale: 1 | 2 | 4; focus: 'aoi' | 'contexto'; mainImage: string };

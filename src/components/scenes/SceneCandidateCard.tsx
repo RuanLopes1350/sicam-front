@@ -135,7 +135,9 @@ export function SceneCandidateCard({
 						)
 					) : objectUrl ? (
 						<div className="relative aspect-video w-full overflow-hidden rounded-md bg-slate-950">
-							{/* eslint-disable-next-line @next/next/no-img-element */}
+							{
+								// eslint-disable-next-line @next/next/no-img-element
+							}
 							<img
 								src={objectUrl}
 								alt={`Miniatura da cena ${slotLabel} em ${formatDateTimePtBr(candidate.acquiredAt)}`}

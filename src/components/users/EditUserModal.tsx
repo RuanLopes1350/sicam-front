@@ -48,11 +48,11 @@ export function EditUserModal({
 		return null;
 	}
 
+	// Depois da checagem acima o usuário sempre existe; a cópia mantém o tipo sem nulo dentro da função
+	const targetUser = user;
+
 	async function handleSubmit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
-		if (!user) {
-			return;
-		}
 
 		setLocalError(null);
 		setProblem(null);
@@ -64,10 +64,10 @@ export function EditUserModal({
 		}
 
 		const patch: UpdateUserBody = {};
-		if (cleanName !== user.fullName) {
+		if (cleanName !== targetUser.fullName) {
 			patch.fullName = cleanName;
 		}
-		if (!isSelf && role !== user.role) {
+		if (!isSelf && role !== targetUser.role) {
 			patch.role = role;
 		}
 
@@ -78,7 +78,7 @@ export function EditUserModal({
 
 		setIsSubmitting(true);
 		try {
-			const updated = await updateUser(user.id, patch);
+			const updated = await updateUser(targetUser.id, patch);
 			onUpdated(updated);
 			onClose();
 		} catch (err) {

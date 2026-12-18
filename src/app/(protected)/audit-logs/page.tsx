@@ -1,6 +1,5 @@
 'use client';
 
-import { ScrollText } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { AuditFiltersBar } from '@/components/audit/AuditFiltersBar';
 import { AuditLogsTable } from '@/components/audit/AuditLogsTable';

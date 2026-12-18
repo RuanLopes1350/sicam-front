@@ -19,6 +19,28 @@ export interface CreateUserModalProps {
 
 const MIN_PASSWORD_LENGTH = 12;
 
+// Confere os campos antes de enviar. Devolve a mensagem do primeiro problema, ou null se está tudo certo.
+function validateNewOperatorFields(
+	name: string,
+	registrationCode: string,
+	email: string,
+	password: string,
+): string | null {
+	if (name.length < 3) {
+		return 'Informe o nome completo com pelo menos 3 caracteres.';
+	}
+	if (registrationCode.length < 2) {
+		return 'Informe a matrícula funcional com pelo menos 2 caracteres.';
+	}
+	if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+		return 'Informe um e-mail institucional válido.';
+	}
+	if (password.length < MIN_PASSWORD_LENGTH) {
+		return `A política de segurança exige senha com no mínimo ${MIN_PASSWORD_LENGTH} caracteres.`;
+	}
+	return null;
+}
+
 export function CreateUserModal({ open, onClose, onCreated }: CreateUserModalProps) {
 	const [fullName, setFullName] = useState('');
 	const [registrationCode, setRegistrationCode] = useState('');
@@ -54,22 +76,9 @@ export function CreateUserModal({ open, onClose, onCreated }: CreateUserModalPro
 		const cleanRegCode = registrationCode.trim();
 		const cleanEmail = email.trim().toLowerCase();
 
-		if (cleanName.length < 3) {
-			setLocalError('Informe o nome completo com pelo menos 3 caracteres.');
-			return;
-		}
-		if (cleanRegCode.length < 2) {
-			setLocalError('Informe a matrícula funcional com pelo menos 2 caracteres.');
-			return;
-		}
-		if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-			setLocalError('Informe um e-mail institucional válido.');
-			return;
-		}
-		if (password.length < MIN_PASSWORD_LENGTH) {
-			setLocalError(
-				`A política de segurança exige senha com no mínimo ${MIN_PASSWORD_LENGTH} caracteres.`,
-			);
+		const validationMessage = validateNewOperatorFields(cleanName, cleanRegCode, cleanEmail, password);
+		if (validationMessage) {
+			setLocalError(validationMessage);
 			return;
 		}
 

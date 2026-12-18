@@ -37,10 +37,8 @@ function finish(a: { value: number; axis: 'lat' | 'lon' | null }, b: { value: nu
 	return { lat: lat.value, lon: lon.value, format };
 }
 
-/**
- * Interpreta coordenadas digitadas pelo operador, em graus decimais ("-12,7405 -60,1452")
- * ou graus, minutos e segundos (`12° 44' 25,8" S 60° 08' 42,7" W`). Sem letra de hemisfério, a ordem é latitude, longitude.
- */
+// Interpreta coordenadas digitadas pelo operador, em graus decimais ("-12,7405 -60,1452")
+// ou graus, minutos e segundos (`12° 44' 25,8" S 60° 08' 42,7" W`). Sem letra de hemisfério, a ordem é latitude, longitude.
 export function parseCoordinateInput(raw: string): ParsedCoordinate | null {
 	const text = normalize(raw);
 	if (!text) return null;

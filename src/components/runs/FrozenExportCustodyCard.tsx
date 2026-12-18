@@ -13,7 +13,7 @@ import {
 	ShieldCheck,
 } from 'lucide-react';
 import Link from 'next/link';
-import { useCallback, useEffect, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useState } from 'react';
 import { AlertBanner } from '@/components/ui/AlertBanner';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -35,6 +35,84 @@ import type { ExportArtifactType, ExportMetadataResponse } from '@/types/api';
 export interface FrozenExportCustodyCardProps {
 	runId: string;
 	initialMetadata?: ExportMetadataResponse | null;
+}
+
+interface ArtifactTileProps {
+	icon: ReactNode;
+	title: string;
+	sizeBytes: number;
+	shaLabel: string;
+	sha256: string;
+	downloadLabel: string;
+	downloadVariant: 'primary' | 'secondary';
+	isCopied: boolean;
+	isDownloading: boolean;
+	// Enquanto um download roda, os dois botões de baixar ficam desabilitados
+	isAnyDownloadRunning: boolean;
+	onCopy: () => void;
+	onDownload: () => void;
+}
+
+// Quadro de um arquivo oficial (PDF ou ZIP): tamanho, SHA-256 e os botões de copiar e baixar
+function ArtifactTile({
+	icon,
+	title,
+	sizeBytes,
+	shaLabel,
+	sha256,
+	downloadLabel,
+	downloadVariant,
+	isCopied,
+	isDownloading,
+	isAnyDownloadRunning,
+	onCopy,
+	onDownload,
+}: ArtifactTileProps) {
+	return (
+		<div className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4">
+			<div className="space-y-2">
+				<div className="flex items-center justify-between gap-2">
+					<div className="flex items-center gap-2 text-xs font-semibold text-slate-900">
+						{icon}
+						<span>{title}</span>
+					</div>
+					<Badge variant="neutral">{formatBytesPtBr(sizeBytes)}</Badge>
+				</div>
+
+				<div className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-2">
+					<p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">{shaLabel}</p>
+					<p className="mt-0.5 break-all font-mono text-[11px] font-semibold text-slate-900">{sha256}</p>
+				</div>
+			</div>
+
+			<div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+				<Button size="sm" variant="outline" onClick={onCopy}>
+					{isCopied ? (
+						<>
+							<Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+							Copiado
+						</>
+					) : (
+						<>
+							<Copy className="h-3.5 w-3.5" aria-hidden="true" />
+							Copiar SHA-256
+						</>
+					)}
+				</Button>
+
+				<Button
+					size="sm"
+					variant={downloadVariant}
+					isLoading={isDownloading}
+					disabled={isAnyDownloadRunning}
+					onClick={onDownload}
+				>
+					<Download className="h-3.5 w-3.5" aria-hidden="true" />
+					{downloadLabel}
+				</Button>
+			</div>
+		</div>
+	);
 }
 
 export function FrozenExportCustodyCard({
@@ -187,109 +265,34 @@ export function FrozenExportCustodyCard({
 				) : null}
 
 				<div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-					<div className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4">
-						<div className="space-y-2">
-							<div className="flex items-center justify-between gap-2">
-								<div className="flex items-center gap-2 text-xs font-semibold text-slate-900">
-									<FileText className="h-4 w-4 text-red-600" aria-hidden="true" />
-									<span>Carta-Imagem Oficial (.PDF)</span>
-								</div>
-								<Badge variant="neutral">{formatBytesPtBr(metadata.pdfSizeBytes)}</Badge>
-							</div>
-
-							<div className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-2">
-								<p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-									SHA-256 oficial (PDF)
-								</p>
-								<p className="mt-0.5 break-all font-mono text-[11px] font-semibold text-slate-900">
-									{metadata.pdfSha256}
-								</p>
-							</div>
-						</div>
-
-						<div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-							<Button
-								size="sm"
-								variant="outline"
-								onClick={() => void handleCopySha('pdf', metadata.pdfSha256)}
-							>
-								{copiedKind === 'pdf' ? (
-									<>
-										<Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
-										Copiado
-									</>
-								) : (
-									<>
-										<Copy className="h-3.5 w-3.5" aria-hidden="true" />
-										Copiar SHA-256
-									</>
-								)}
-							</Button>
-
-							<Button
-								size="sm"
-								variant="primary"
-								isLoading={downloadingArtifact === 'pdf'}
-								disabled={downloadingArtifact !== null}
-								onClick={() => void handleDownload('pdf')}
-							>
-								<Download className="h-3.5 w-3.5" aria-hidden="true" />
-								Baixar Carta-Imagem (.PDF)
-							</Button>
-						</div>
-					</div>
-
-					<div className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4">
-						<div className="space-y-2">
-							<div className="flex items-center justify-between gap-2">
-								<div className="flex items-center gap-2 text-xs font-semibold text-slate-900">
-									<FileArchive className="h-4 w-4 text-brand-700" aria-hidden="true" />
-									<span>Pacote Técnico Pericial (.ZIP)</span>
-								</div>
-								<Badge variant="neutral">{formatBytesPtBr(metadata.zipSizeBytes)}</Badge>
-							</div>
-
-							<div className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-2">
-								<p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-									SHA-256 oficial (ZIP)
-								</p>
-								<p className="mt-0.5 break-all font-mono text-[11px] font-semibold text-slate-900">
-									{metadata.zipSha256}
-								</p>
-							</div>
-						</div>
-
-						<div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-							<Button
-								size="sm"
-								variant="outline"
-								onClick={() => void handleCopySha('zip', metadata.zipSha256)}
-							>
-								{copiedKind === 'zip' ? (
-									<>
-										<Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
-										Copiado
-									</>
-								) : (
-									<>
-										<Copy className="h-3.5 w-3.5" aria-hidden="true" />
-										Copiar SHA-256
-									</>
-								)}
-							</Button>
-
-							<Button
-								size="sm"
-								variant="secondary"
-								isLoading={downloadingArtifact === 'zip'}
-								disabled={downloadingArtifact !== null}
-								onClick={() => void handleDownload('zip')}
-							>
-								<Download className="h-3.5 w-3.5" aria-hidden="true" />
-								Baixar Pacote Técnico (.ZIP)
-							</Button>
-						</div>
-					</div>
+					<ArtifactTile
+						icon={<FileText className="h-4 w-4 text-red-600" aria-hidden="true" />}
+						title="Carta-Imagem Oficial (.PDF)"
+						sizeBytes={metadata.pdfSizeBytes}
+						shaLabel="SHA-256 oficial (PDF)"
+						sha256={metadata.pdfSha256}
+						downloadLabel="Baixar Carta-Imagem (.PDF)"
+						downloadVariant="primary"
+						isCopied={copiedKind === 'pdf'}
+						isDownloading={downloadingArtifact === 'pdf'}
+						isAnyDownloadRunning={downloadingArtifact !== null}
+						onCopy={() => void handleCopySha('pdf', metadata.pdfSha256)}
+						onDownload={() => void handleDownload('pdf')}
+					/>
+					<ArtifactTile
+						icon={<FileArchive className="h-4 w-4 text-brand-700" aria-hidden="true" />}
+						title="Pacote Técnico Pericial (.ZIP)"
+						sizeBytes={metadata.zipSizeBytes}
+						shaLabel="SHA-256 oficial (ZIP)"
+						sha256={metadata.zipSha256}
+						downloadLabel="Baixar Pacote Técnico (.ZIP)"
+						downloadVariant="secondary"
+						isCopied={copiedKind === 'zip'}
+						isDownloading={downloadingArtifact === 'zip'}
+						isAnyDownloadRunning={downloadingArtifact !== null}
+						onCopy={() => void handleCopySha('zip', metadata.zipSha256)}
+						onDownload={() => void handleDownload('zip')}
+					/>
 				</div>
 
 				<div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3 text-xs">

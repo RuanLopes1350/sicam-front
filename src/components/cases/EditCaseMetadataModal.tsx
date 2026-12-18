@@ -53,11 +53,11 @@ export function EditCaseMetadataModal({
 		return null;
 	}
 
+	// O caso já foi confirmado como existente pelo retorno antecipado acima
+	const currentCase = caseData;
+
 	async function handleSubmit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
-		if (!caseData) {
-			return;
-		}
 
 		setLocalError(null);
 		setProblem(null);
@@ -72,13 +72,13 @@ export function EditCaseMetadataModal({
 		}
 
 		const patch: UpdateCaseBody = {};
-		if (cleanTitle !== caseData.title) {
+		if (cleanTitle !== currentCase.title) {
 			patch.title = cleanTitle;
 		}
-		if (cleanExternalRef !== caseData.externalRef) {
+		if (cleanExternalRef !== currentCase.externalRef) {
 			patch.externalRef = cleanExternalRef;
 		}
-		if (cleanDescription !== caseData.description) {
+		if (cleanDescription !== currentCase.description) {
 			patch.description = cleanDescription;
 		}
 
@@ -86,13 +86,13 @@ export function EditCaseMetadataModal({
 		const cleanName = responsible.name.trim() || null;
 		const cleanDocument = responsible.document.trim() || null;
 		const cleanMunicipality = responsible.municipality.trim() || null;
-		if (cleanName !== caseData.responsible.name) {
+		if (cleanName !== currentCase.responsible.name) {
 			patch.responsibleName = cleanName;
 		}
-		if (cleanDocument !== caseData.responsible.document) {
+		if (cleanDocument !== currentCase.responsible.document) {
 			patch.responsibleDocument = cleanDocument;
 		}
-		if (cleanMunicipality !== caseData.responsible.municipality) {
+		if (cleanMunicipality !== currentCase.responsible.municipality) {
 			patch.responsibleMunicipality = cleanMunicipality;
 		}
 
@@ -103,7 +103,7 @@ export function EditCaseMetadataModal({
 
 		setIsSubmitting(true);
 		try {
-			const updated = await updateCaseMetadata(caseData.id, patch);
+			const updated = await updateCaseMetadata(currentCase.id, patch);
 			onUpdated(updated);
 			onClose();
 		} catch (err) {

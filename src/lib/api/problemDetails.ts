@@ -41,6 +41,11 @@ export function isApiProblemError(error: unknown): error is ApiProblemError {
 	return error instanceof ApiProblemError;
 }
 
+// Texto para mostrar ao operador: o da API quando o erro veio dela, senão a mensagem padrão da tela
+export function messageFromError(error: unknown, fallback: string): string {
+	return isApiProblemError(error) ? error.message : fallback;
+}
+
 export function parseProblemResponse(
 	status: number,
 	body: unknown,

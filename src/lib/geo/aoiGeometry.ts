@@ -40,9 +40,7 @@ export function roundCoord(value: number): number {
 	return Number(value.toFixed(6));
 }
 
-/**
- * Resolve o fuso UTM e o código EPSG oficial SIRGAS 2000 para coordenadas no Brasil.
- */
+// Resolve o fuso UTM e o código EPSG oficial SIRGAS 2000 para coordenadas no Brasil.
 export function resolveSirgas2000UtmZoneAndSrid(
 	lon: number,
 	lat: number,
@@ -61,10 +59,8 @@ export function resolveSirgas2000UtmZoneAndSrid(
 	return { zone, isSouth: false, srid, label: `SIRGAS 2000 / UTM ${zone}N (EPSG:${srid})` };
 }
 
-/**
- * Projeção Transverse Mercator de 6ª ordem sobre o elipsoide GRS80 (Snyder / SIRGAS 2000),
- * reproduzindo no cliente a métrica oficial do PostGIS fn_calc_area_ha_sirgas.
- */
+// Projeção Transverse Mercator de 6ª ordem sobre o elipsoide GRS80 (Snyder / SIRGAS 2000),
+// reproduzindo no cliente a métrica oficial do PostGIS fn_calc_area_ha_sirgas.
 export function projectLonLatToSirgasUtm(
 	lon: number,
 	lat: number,
@@ -124,9 +120,7 @@ export function projectLonLatToSirgasUtm(
 	return [easting, northing];
 }
 
-/**
- * Constrói um polígono retangular fechado (quadrante) a partir de dois vértices opostos.
- */
+// Constrói um polígono retangular fechado (quadrante) a partir de dois vértices opostos.
 export function buildRectanglePolygon(
 	cornerA: readonly [number, number],
 	cornerB: readonly [number, number],
@@ -154,9 +148,7 @@ export function buildRectanglePolygon(
 	};
 }
 
-/**
- * Constrói um polígono fechado simples a partir da lista de vértices clicados pelo analista.
- */
+// Constrói um polígono fechado simples a partir da lista de vértices clicados pelo analista.
 export function buildClosedPolygonFromVertices(
 	vertices: ReadonlyArray<readonly [number, number]>,
 ): AoiPolygonGeoJson | null {
@@ -256,14 +248,11 @@ function segmentsIntersect(
 	if (o1 === 0 && onSegment(p1, p2, q1)) return true;
 	if (o2 === 0 && onSegment(p1, q2, q1)) return true;
 	if (o3 === 0 && onSegment(p2, p1, q2)) return true;
-	if (o4 === 0 && onSegment(p2, q1, q2)) return true;
 
 	return false;
 }
 
-/**
- * Detecta autointerseções (laços / gravata-borboleta) em um anel fechado.
- */
+// Detecta autointerseções (laços / gravata-borboleta) em um anel fechado.
 export function hasSelfIntersection(closedRing: ReadonlyArray<readonly [number, number]>): boolean {
 	const edgeCount = closedRing.length - 1;
 	if (edgeCount < 3) {
@@ -301,10 +290,8 @@ export function hasSelfIntersection(closedRing: ReadonlyArray<readonly [number, 
 	return false;
 }
 
-/**
- * Avalia topologia, limites de vértices, território nacional e área SIRGAS 2000 UTM
- * frente aos limites dinâmicos de /api/v1/system/capabilities.
- */
+// Avalia topologia, limites de vértices, território nacional e área SIRGAS 2000 UTM
+// frente aos limites dinâmicos de /api/v1/system/capabilities.
 export function evaluateAoiAgainstCapabilities(
 	aoi: AoiPolygonGeoJson | null | undefined,
 	capabilities?: AoiCapabilitiesBounds | null,
@@ -477,9 +464,7 @@ function extractPolygonGeometry(parsed: unknown): unknown {
 	);
 }
 
-/**
- * Faz o parse seguro de texto GeoJSON e devolve um AoiPolygonGeoJson normalizado e fechado.
- */
+// Faz o parse seguro de texto GeoJSON e devolve um AoiPolygonGeoJson normalizado e fechado.
 export function parseGeoJsonPolygonInput(rawJson: string): AoiPolygonGeoJson {
 	let parsed: unknown;
 	try {

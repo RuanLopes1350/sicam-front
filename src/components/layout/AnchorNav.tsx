@@ -36,7 +36,7 @@ export function AnchorNav({ items, label = 'Nesta página' }: { items: readonly 
 		elements.forEach((el) => observer.observe(el));
 		return () => observer.disconnect();
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [items.map((i) => i.id).join('|')]);
+	}, [items.map((i) => i.id).join('-')]);
 
 	return (
 		<nav

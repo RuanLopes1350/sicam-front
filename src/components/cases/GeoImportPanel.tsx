@@ -17,13 +17,13 @@ const MAX_LISTED = 100;
 const loadReader = () => import('@/lib/geo/geoFile');
 
 export interface GeoImportPanelProps {
-	/** `single` escolhe um polígono (AOI); `multiple` permite vários (dano) */
+	// `single` escolhe um polígono (AOI); `multiple` permite vários (dano)
 	mode: 'single' | 'multiple';
 	confirmLabel: string;
 	onConfirm: (rings: LonLatRing[]) => void;
 }
 
-/** Lê um arquivo ou texto geográfico e deixa o analista escolher o(s) polígono(s). */
+// Lê um arquivo ou texto geográfico e deixa o analista escolher o(s) polígono(s).
 export function GeoImportPanel({ mode, confirmLabel, onConfirm }: GeoImportPanelProps) {
 	const [text, setText] = useState('');
 	const [result, setResult] = useState<GeoReadResult | null>(null);

@@ -225,7 +225,7 @@ function readZip(collector: Collector, source: string, bytes: Uint8Array, depth:
 	}
 }
 
-/** GeoJSON ou KML colado como texto. */
+// GeoJSON ou KML colado como texto.
 export function readGeoText(text: string): GeoReadResult {
 	const collector = new Collector();
 	readText(collector, 'texto colado', text);

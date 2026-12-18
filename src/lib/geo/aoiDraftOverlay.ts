@@ -18,11 +18,9 @@ function samePoint(a: readonly [number, number], b: readonly [number, number]): 
 	return Math.abs(a[0] - b[0]) < 1e-7 && Math.abs(a[1] - b[1]) < 1e-7;
 }
 
-/**
- * Constrói a coleção GeoJSON de feedback visual imediato para desenho de AOI no MapLibre GL:
- * contorno do município, polígono fechado, área de pré-visualização, linhas sólidas entre vértices,
- * linha elástica até o cursor desde o 1º clique e marcadores de vértices com destaque de fechamento.
- */
+// Constrói a coleção GeoJSON de feedback visual imediato para desenho de AOI no MapLibre GL:
+// contorno do município, polígono fechado, área de pré-visualização, linhas sólidas entre vértices,
+// linha elástica até o cursor desde o 1º clique e marcadores de vértices com destaque de fechamento.
 export function buildAoiOverlayFeatureCollection(
 	params: BuildAoiOverlayParams,
 ): FeatureCollection {

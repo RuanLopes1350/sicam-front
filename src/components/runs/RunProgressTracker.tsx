@@ -57,6 +57,104 @@ const CONNECTION_BADGE: Record<
 	error: { label: 'Falha na execução / stream', variant: 'danger' },
 };
 
+type StepState = 'done' | 'active' | 'failed' | 'waiting';
+
+// Etapa da emissão: feita se já passou, ativa se é a atual, senão aguardando
+function exportStepState(index: number, activeIndex: number): StepState {
+	if (activeIndex > index) return 'done';
+	if (activeIndex === index) return 'active';
+	return 'waiting';
+}
+
+// Etapa da análise. Com falha, nenhuma etapa fica feita nem ativa: todas aparecem como falhas.
+function analysisStepState(index: number, activeIndex: number, status: RunStatus): StepState {
+	if (status === 'failed') return 'failed';
+	const isLastStepFinished = activeIndex === 4 && index === 4 && isTerminalAnalysisStatus(status);
+	if (activeIndex > index || isLastStepFinished) return 'done';
+	if (activeIndex === index) return 'active';
+	return 'waiting';
+}
+
+const STEP_BOX_CLASS: Record<StepState, string> = {
+	done: 'border-emerald-200 bg-emerald-50/70',
+	active: 'border-brand-500 bg-brand-50/60 ring-1 ring-brand-200',
+	failed: 'border-red-200 bg-red-50/40',
+	waiting: 'border-slate-200 bg-white',
+};
+
+// Ícone do canto da etapa: marca verde, relógio girando, X vermelho ou relógio cinza
+function StepIcon({ state }: { state: StepState }) {
+	if (state === 'done') {
+		return <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />;
+	}
+	if (state === 'active') {
+		return <Spinner size="sm" />;
+	}
+	if (state === 'failed') {
+		return <XCircle className="h-4 w-4 shrink-0 text-red-500" aria-hidden="true" />;
+	}
+	return <Clock className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />;
+}
+
+interface PipelineStepCardProps {
+	prefix: string;
+	position: number;
+	step: { title: string; description: string };
+	state: StepState;
+}
+
+// Quadro de uma etapa do pipeline (análise ou emissão)
+function PipelineStepCard({ prefix, position, step, state }: PipelineStepCardProps) {
+	return (
+		<li
+			className={cn(
+				'flex flex-col justify-between rounded-xl border p-3 text-xs transition-colors',
+				STEP_BOX_CLASS[state],
+			)}
+		>
+			<div className="flex items-start justify-between gap-2">
+				<span className="font-mono text-[11px] font-semibold text-slate-500">
+					{prefix} {position}
+				</span>
+				<StepIcon state={state} />
+			</div>
+
+			<div className="mt-2 space-y-1">
+				<p className="font-semibold text-slate-900">{step.title}</p>
+				<p className="text-[11px] leading-snug text-slate-600">{step.description}</p>
+			</div>
+		</li>
+	);
+}
+
+// Lista dos eventos recebidos pelo stream nesta sessão (não aparece se ainda não chegou nenhum)
+function RunTimelineList({ timeline }: { timeline: readonly RunTimelineEntry[] }) {
+	if (timeline.length === 0) {
+		return null;
+	}
+	return (
+		<div className="space-y-2">
+			<p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+				Eventos Recebidos nesta Sessão ({timeline.length})
+			</p>
+			<ul className="max-h-48 divide-y divide-slate-100 overflow-y-auto rounded-lg border border-slate-200 bg-white text-xs">
+				{timeline.map((item) => (
+					<li key={item.key} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
+						<div className="min-w-0 flex-1">
+							<span className="font-medium text-slate-900">{item.message?.trim() ? item.message : item.step}</span>
+							<span className="ml-2 font-mono text-[11px] text-slate-400">({item.status})</span>
+						</div>
+						<div className="flex items-center gap-3 font-mono text-[11px] text-slate-500">
+							<span>{item.progressPct}%</span>
+							<span>{formatDateTimePtBr(item.timestamp)} UTC</span>
+						</div>
+					</li>
+				))}
+			</ul>
+		</div>
+	);
+}
+
 export function RunProgressTracker({
 	caseId,
 	runVersion,
@@ -175,138 +273,31 @@ export function RunProgressTracker({
 
 				{isExporting ? (
 					<ol className="grid grid-cols-1 gap-3 md:grid-cols-4">
-						{EXPORT_PIPELINE_STEPS.map((step, index) => {
-							const completed = activeExportIdx > index;
-							const active = activeExportIdx === index;
-
-							return (
-								<li
-									key={step.key}
-									className={cn(
-										'flex flex-col justify-between rounded-xl border p-3 text-xs transition-colors',
-										completed
-											? 'border-emerald-200 bg-emerald-50/70'
-											: active
-												? 'border-indigo-500 bg-indigo-50/70 ring-1 ring-indigo-200'
-												: 'border-slate-200 bg-white',
-									)}
-								>
-									<div className="flex items-start justify-between gap-2">
-										<span className="font-mono text-[11px] font-semibold text-slate-500">
-											Emissão {index + 1}
-										</span>
-										{completed ? (
-											<CheckCircle2
-												className="h-4 w-4 shrink-0 text-emerald-600"
-												aria-hidden="true"
-											/>
-										) : active ? (
-											<Spinner size="sm" />
-										) : (
-											<Clock
-												className="h-4 w-4 shrink-0 text-slate-400"
-												aria-hidden="true"
-											/>
-										)}
-									</div>
-
-									<div className="mt-2 space-y-1">
-										<p className="font-semibold text-slate-900">{step.title}</p>
-										<p className="text-[11px] leading-snug text-slate-600">
-											{step.description}
-										</p>
-									</div>
-								</li>
-							);
-						})}
+						{EXPORT_PIPELINE_STEPS.map((step, index) => (
+							<PipelineStepCard
+								key={step.key}
+								prefix="Emissão"
+								position={index + 1}
+								step={step}
+								state={exportStepState(index, activeExportIdx)}
+							/>
+						))}
 					</ol>
 				) : (
 					<ol className="grid grid-cols-1 gap-3 md:grid-cols-5">
-						{ANALYSIS_PIPELINE_STEPS.map((step, index) => {
-							const completed =
-								!isFailed &&
-								(activeIdx > index ||
-									(activeIdx === 4 && index === 4 && isTerminalAnalysisStatus(status)));
-							const active = !isFailed && activeIdx === index && !completed;
-
-							return (
-								<li
-									key={step.key}
-									className={cn(
-										'flex flex-col justify-between rounded-xl border p-3 text-xs transition-colors',
-										completed
-											? 'border-emerald-200 bg-emerald-50/70'
-											: active
-												? 'border-brand-500 bg-brand-50/60 ring-1 ring-brand-200'
-												: isFailed
-													? 'border-red-200 bg-red-50/40'
-													: 'border-slate-200 bg-white',
-									)}
-								>
-									<div className="flex items-start justify-between gap-2">
-										<span className="font-mono text-[11px] font-semibold text-slate-500">
-											Etapa {index + 1}
-										</span>
-										{completed ? (
-											<CheckCircle2
-												className="h-4 w-4 shrink-0 text-emerald-600"
-												aria-hidden="true"
-											/>
-										) : active ? (
-											<Spinner size="sm" />
-										) : isFailed ? (
-											<XCircle
-												className="h-4 w-4 shrink-0 text-red-500"
-												aria-hidden="true"
-											/>
-										) : (
-											<Clock
-												className="h-4 w-4 shrink-0 text-slate-400"
-												aria-hidden="true"
-											/>
-										)}
-									</div>
-
-									<div className="mt-2 space-y-1">
-										<p className="font-semibold text-slate-900">{step.title}</p>
-										<p className="text-[11px] leading-snug text-slate-600">
-											{step.description}
-										</p>
-									</div>
-								</li>
-							);
-						})}
+						{ANALYSIS_PIPELINE_STEPS.map((step, index) => (
+							<PipelineStepCard
+								key={step.key}
+								prefix="Etapa"
+								position={index + 1}
+								step={step}
+								state={analysisStepState(index, activeIdx, status)}
+							/>
+						))}
 					</ol>
 				)}
 
-				{timeline.length > 0 ? (
-					<div className="space-y-2">
-						<p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-							Eventos Recebidos nesta Sessão ({timeline.length})
-						</p>
-						<ul className="max-h-48 divide-y divide-slate-100 overflow-y-auto rounded-lg border border-slate-200 bg-white text-xs">
-							{timeline.map((item) => (
-								<li
-									key={item.key}
-									className="flex flex-wrap items-center justify-between gap-2 px-3 py-2"
-								>
-									<div className="min-w-0 flex-1">
-										<span className="font-medium text-slate-900">
-											{item.message?.trim() ? item.message : item.step}
-										</span>
-										<span className="ml-2 font-mono text-[11px] text-slate-400">
-											({item.status})
-										</span>
-									</div>
-									<div className="flex items-center gap-3 font-mono text-[11px] text-slate-500">
-										<span>{item.progressPct}%</span>
-										<span>{formatDateTimePtBr(item.timestamp)} UTC</span>
-									</div>
-								</li>
-							))}
-						</ul>
-					</div>
-				) : null}
+				<RunTimelineList timeline={timeline} />
 			</CardContent>
 		</Card>
 	);

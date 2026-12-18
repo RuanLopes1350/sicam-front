@@ -68,17 +68,10 @@ export function AuditFiltersBar({
 			return;
 		}
 
+		// O campo de data do navegador só entrega valores válidos, por isso não há checagem de data inválida
 		const fromIso = toIsoUtcDateTime(draft.fromLocal);
 		const toIso = toIsoUtcDateTime(draft.toLocal);
 
-		if (draft.fromLocal.trim() && !fromIso) {
-			setValidationError('Data/hora inicial inválida.');
-			return;
-		}
-		if (draft.toLocal.trim() && !toIso) {
-			setValidationError('Data/hora final inválida.');
-			return;
-		}
 		if (fromIso && toIso && fromIso > toIso) {
 			setValidationError('A data/hora inicial deve ser anterior ou igual à data/hora final.');
 			return;

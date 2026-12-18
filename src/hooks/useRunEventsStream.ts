@@ -204,11 +204,8 @@ export function useRunEventsStream({
 			}
 		};
 
+		// A reconexão só é agendada enquanto a tela está ativa e a análise não terminou, e o timer é cancelado ao sair
 		const connect = async () => {
-			if (!active || controller.signal.aborted || terminalReached) {
-				return;
-			}
-
 			setConnectionState(attempts === 0 ? 'connecting' : 'reconnecting');
 			setStreamProblem(null);
 

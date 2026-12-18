@@ -3,6 +3,7 @@ import {
 	createSeries,
 	getSeries,
 	isSeriesInProgress,
+	listMainImageOptions,
 	listSeries,
 	SERIES_STATUS_META,
 } from '../src/lib/series/seriesService';
@@ -35,5 +36,13 @@ describe('seriesService', () => {
 		expect(opts.params.header['idempotency-key']).toMatch(/^[0-9a-f-]{36}$/);
 		expect(await getSeries('s1', client)).toMatchObject({ id: 's1' });
 		expect(await listSeries('c1', client)).toMatchObject({ items: [] });
+	});
+});
+
+describe('imagens para o mapa principal', () => {
+	it('devolve a lista de miniaturas da série', async () => {
+		const client = fakeClient({ '/api/v1/series/{seriesId}/main-image-options': { items: [{ sceneId: 'a' }] } });
+
+		expect(await listMainImageOptions('s1', client)).toEqual([{ sceneId: 'a' }]);
 	});
 });

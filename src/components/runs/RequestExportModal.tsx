@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { type ApiProblemError, isApiProblemError } from '@/lib/api/problemDetails';
 import {
+	EMISSION_REQUIREMENT_TEXT,
 	MAX_EXPORT_OBSERVATIONS_LENGTH,
 	PAPER_FORMAT_LABELS,
 	requestRunExport,
@@ -155,6 +156,8 @@ export function RequestExportModal({
 					title={`Congelamento Imutável (SELO FROZEN) - RN-02`}
 					message={`Após concluir a emissão, a versão v${runVersion} ficará permanentemente congelada para fins de auditoria. Novas revisões exigirão criar a versão v${runVersion + 1}.`}
 				/>
+
+				<p className="text-xs text-slate-600">{EMISSION_REQUIREMENT_TEXT}</p>
 
 				<div className="space-y-2">
 					<p className="text-xs font-semibold tracking-wide text-slate-700">

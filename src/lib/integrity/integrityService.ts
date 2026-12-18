@@ -7,6 +7,7 @@ import {
 	unwrapApiResult,
 } from '@/lib/api/client';
 import { ApiProblemError, parseProblemResponse } from '@/lib/api/problemDetails';
+import { generateRequestId, readBodySafely } from '@/lib/api/sessionFetch';
 import { getAccessToken } from '@/lib/api/tokenStore';
 import type { IntegrityMatchedArtifact, IntegrityVerifyResponse } from '@/types/api';
 
@@ -20,13 +21,6 @@ export const MATCHED_ARTIFACT_LABELS: Record<IntegrityMatchedArtifact, string> =
 
 export function isValidSha256Hex(value: string): boolean {
 	return SHA256_HEX_REGEX.test(value.trim());
-}
-
-function generateRequestId(): string {
-	if (typeof globalThis.crypto?.randomUUID === 'function') {
-		return globalThis.crypto.randomUUID();
-	}
-	return '00000000-0000-4000-8000-000000000000';
 }
 
 function resolveFileName(file: File | Blob, explicitName?: string): string {
@@ -44,21 +38,7 @@ function isAllowedIntegrityExtension(fileName: string): boolean {
 	return lower.endsWith('.pdf') || lower.endsWith('.zip');
 }
 
-async function readProblemBodySafely(response: Response): Promise<unknown> {
-	const text = await response.text();
-	if (!text) {
-		return null;
-	}
-	try {
-		return JSON.parse(text) as unknown;
-	} catch {
-		return text;
-	}
-}
-
-/**
- * Verifica autenticidade de artefato oficial via hash SHA-256 hexadecimal (JSON).
- */
+// Verifica autenticidade de artefato oficial via hash SHA-256 hexadecimal (JSON).
 export async function verifyIntegrityByHash(
 	sha256: string,
 	client: SicamApiClient = apiClient,
@@ -84,10 +64,8 @@ export async function verifyIntegrityByHash(
 	return unwrapApiResult(result);
 }
 
-/**
- * Verifica autenticidade via upload multipart/form-data (.pdf ou .zip até 100 MB),
- * sem definir Content-Type manual para preservar o boundary gerado pelo runtime.
- */
+// Verifica autenticidade via upload multipart/form-data (.pdf ou .zip até 100 MB),
+// sem definir Content-Type manual para preservar o boundary gerado pelo runtime.
 export async function verifyIntegrityByFile(
 	file: File | Blob,
 	options?: CreateSicamApiClientOptions & { fileName?: string },
@@ -166,7 +144,7 @@ export async function verifyIntegrityByFile(
 	}
 
 	if (!response.ok) {
-		const errorBody = await readProblemBodySafely(response);
+		const errorBody = await readBodySafely(response);
 		throw parseProblemResponse(response.status, errorBody);
 	}
 

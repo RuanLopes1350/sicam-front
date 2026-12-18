@@ -5,9 +5,7 @@ import type {
 	TerritoryStatesResponse,
 } from '@/types/api';
 
-/**
- * Lista todas as Unidades Federativas importadas na malha oficial do IBGE.
- */
+// Lista todas as Unidades Federativas importadas na malha oficial do IBGE.
 export async function listTerritoryStates(
 	client: SicamApiClient = apiClient,
 ): Promise<TerritoryStatesResponse> {
@@ -15,9 +13,7 @@ export async function listTerritoryStates(
 	return unwrapApiResult(result);
 }
 
-/**
- * Pesquisa municípios da malha IBGE com centroide e bounding box para navegação rápida no mapa.
- */
+// Pesquisa municípios da malha IBGE com centroide e bounding box para navegação rápida no mapa.
 export async function searchMunicipalities(
 	query?: TerritoryMunicipalitiesQuery,
 	client: SicamApiClient = apiClient,
@@ -43,9 +39,7 @@ export async function searchMunicipalities(
 	return unwrapApiResult(result);
 }
 
-/**
- * Divisão territorial real (malha IBGE simplificada) de um município, como Feature GeoJSON.
- */
+// Divisão territorial real (malha IBGE simplificada) de um município, como Feature GeoJSON.
 export async function getMunicipalityGeometry(
 	ibgeCode: string,
 	client: SicamApiClient = apiClient,
@@ -56,13 +50,13 @@ export async function getMunicipalityGeometry(
 	return unwrapApiResult(result);
 }
 
-/** Contorno da UF (Feature GeoJSON). */
+// Contorno da UF (Feature GeoJSON).
 export async function getStateOutline(uf: string, client: SicamApiClient = apiClient) {
 	const result = await client.GET('/api/v1/territories/states/{uf}/geometry', { params: { path: { uf } } });
 	return unwrapApiResult(result);
 }
 
-/** Fronteira nacional (Feature GeoJSON). */
+// Fronteira nacional (Feature GeoJSON).
 export async function getCountryOutline(client: SicamApiClient = apiClient) {
 	const result = await client.GET('/api/v1/territories/country/geometry');
 	return unwrapApiResult(result);

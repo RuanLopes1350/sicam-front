@@ -75,9 +75,7 @@ export interface CreateSseFrameParserCallbacks {
 	onComment?: (comment: string) => void;
 }
 
-/**
- * Parser incremental compatível com streams chunked text/event-stream (WHATWG Server-Sent Events).
- */
+// Parser incremental compatível com streams chunked text/event-stream (WHATWG Server-Sent Events).
 export function createSseFrameParser(callbacks: CreateSseFrameParserCallbacks): {
 	feed: (chunk: string) => void;
 	flush: () => void;
@@ -96,9 +94,6 @@ export function createSseFrameParser(callbacks: CreateSseFrameParserCallbacks): 
 
 		const lines = rawBlock.split('\n');
 		for (const rawLine of lines) {
-			if (!rawLine) {
-				continue;
-			}
 			if (rawLine.startsWith(':')) {
 				callbacks.onComment?.(rawLine.slice(1).trim());
 				continue;

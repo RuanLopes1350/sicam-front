@@ -1,13 +1,6 @@
-import { clientEnv } from '@/config/env';
-import {
-	apiClient,
-	type CreateSicamApiClientOptions,
-	refreshSessionSingleFlight,
-	type SicamApiClient,
-	unwrapApiResult,
-} from '@/lib/api/client';
-import { ApiProblemError, parseProblemResponse } from '@/lib/api/problemDetails';
-import { getAccessToken } from '@/lib/api/tokenStore';
+import { apiClient, type CreateSicamApiClientOptions, type SicamApiClient, unwrapApiResult } from '@/lib/api/client';
+import { ApiProblemError } from '@/lib/api/problemDetails';
+import { fetchWithSession, throwProblemFrom } from '@/lib/api/sessionFetch';
 import { createSseFrameParser, type ParsedRunSseEvent } from '@/lib/runs/sseParser';
 import type { CreateRunAcceptedResponse, CreateRunBody, RunDetailResponse } from '@/types/api';
 
@@ -18,13 +11,6 @@ function isValidUuid(value: string): boolean {
 	return UUID_REGEX.test(value.trim());
 }
 
-function generateRequestId(): string {
-	if (typeof globalThis.crypto?.randomUUID === 'function') {
-		return globalThis.crypto.randomUUID();
-	}
-	return '00000000-0000-4000-8000-000000000000';
-}
-
 export function generateIdempotencyKey(): string {
 	if (typeof globalThis.crypto?.randomUUID === 'function') {
 		return globalThis.crypto.randomUUID();
@@ -33,21 +19,7 @@ export function generateIdempotencyKey(): string {
 	return `${hex()}${hex()}-${hex()}-4${hex().slice(1)}-8${hex().slice(1)}-${hex()}${hex()}${hex()}`;
 }
 
-async function readBodySafely(response: Response): Promise<unknown> {
-	const text = await response.text();
-	if (!text) {
-		return null;
-	}
-	try {
-		return JSON.parse(text) as unknown;
-	} catch {
-		return text;
-	}
-}
-
-/**
- * Dispara execução analítica assíncrona com Idempotency-Key obrigatório (202 Accepted).
- */
+// Dispara execução analítica assíncrona com Idempotency-Key obrigatório (202 Accepted).
 export async function createRun(
 	caseId: string,
 	body: CreateRunBody,
@@ -79,9 +51,7 @@ export async function createRun(
 	return unwrapApiResult(result);
 }
 
-/**
- * Busca o estado consolidado atual, proveniência, áreas e catálogo de rasters de uma execução.
- */
+// Busca o estado consolidado atual, proveniência, áreas e catálogo de rasters de uma execução.
 export async function getRunById(
 	runId: string,
 	client: SicamApiClient = apiClient,
@@ -99,9 +69,7 @@ export interface StreamRunEventsCallbacks {
 	onHeartbeat?: () => void;
 }
 
-/**
- * Consome SSE de GET /api/v1/runs/{runId}/events via fetch + Authorization: Bearer (nunca ?token= na URL).
- */
+// Consome SSE de GET /api/v1/runs/{runId}/events via fetch + Authorization: Bearer (nunca ?token= na URL).
 export async function streamRunEvents(
 	runId: string,
 	callbacks: StreamRunEventsCallbacks,
@@ -120,41 +88,12 @@ export async function streamRunEvents(
 		});
 	}
 
-	const baseUrl = (options?.baseUrl ?? clientEnv.API_BASE_URL).replace(/\/+$/, '');
-	const fetchImpl =
-		options?.fetchImpl ?? ((input: Request) => globalThis.fetch.call(globalThis, input));
-	const correlationId = generateRequestId();
-	const streamUrl = `${baseUrl}/api/v1/runs/${runId.trim()}/events`;
-
-	const openStream = (bearerToken: string | null): Promise<Response> => {
-		const headers = new Headers();
-		headers.set('accept', 'text/event-stream');
-		headers.set('cache-control', 'no-cache');
-		headers.set('x-request-id', correlationId);
-		if (bearerToken) {
-			headers.set('authorization', `Bearer ${bearerToken}`);
-		}
-
-		return fetchImpl(
-			new Request(streamUrl, {
-				method: 'GET',
-				credentials: 'include',
-				headers,
-				signal: options?.signal,
-			}),
-		);
-	};
-
-	let response = await openStream(getAccessToken());
-	if (response.status === 401 && !options?.signal?.aborted) {
-		const refreshed = await refreshSessionSingleFlight({ baseUrl, fetchImpl });
-		if (refreshed) {
-			response = await openStream(refreshed);
-		}
-	}
-
+	const response = await fetchWithSession(`/api/v1/runs/${runId.trim()}/events`, {
+		...options,
+		extraHeaders: { accept: 'text/event-stream', 'cache-control': 'no-cache' },
+	});
 	if (!response.ok) {
-		throw parseProblemResponse(response.status, await readBodySafely(response));
+		return throwProblemFrom(response);
 	}
 
 	if (!response.body) {

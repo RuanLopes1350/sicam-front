@@ -89,10 +89,11 @@ export async function refreshSessionSingleFlight(
 			return payload.accessToken;
 		} catch {
 			return null;
-		} finally {
-			refreshInFlight = null;
 		}
-	})();
+	})().finally(() => {
+		// Libera a próxima renovação assim que esta termina, com sucesso ou falha
+		refreshInFlight = null;
+	});
 
 	return refreshInFlight;
 }

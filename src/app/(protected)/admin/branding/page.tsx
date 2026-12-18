@@ -8,10 +8,25 @@ import { AlertBanner } from '@/components/ui/AlertBanner';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Spinner } from '@/components/ui/Spinner';
-import { isApiProblemError } from '@/lib/api/problemDetails';
+import { messageFromError } from '@/lib/api/problemDetails';
 import { listTerritoryStates } from '@/lib/territories/territoryService';
 import { fetchBrandingLogo, fileToLogoBody, getBranding, updateBranding } from '@/lib/branding/brandingService';
 import type { BrandingResponse } from '@/types/api';
+
+// O navegador tenta abrir a imagem; se não conseguir, o arquivo está corrompido ou não é uma imagem de verdade
+async function assertBrowserCanDecodeImage(file: File): Promise<void> {
+	const url = URL.createObjectURL(file);
+	try {
+		await new Promise<void>((resolve, reject) => {
+			const img = new Image();
+			img.onload = () => resolve();
+			img.onerror = () => reject(new Error('O arquivo não é uma imagem PNG/JPEG válida.'));
+			img.src = url;
+		});
+	} finally {
+		URL.revokeObjectURL(url);
+	}
+}
 
 function BrandingContent() {
 	const [branding, setBranding] = useState<BrandingResponse | null>(null);
@@ -45,7 +60,7 @@ function BrandingContent() {
 				return blob ? URL.createObjectURL(blob) : null;
 			});
 		} catch (err) {
-			setError(isApiProblemError(err) ? err.detail || err.title : 'Não foi possível carregar a identidade visual.');
+			setError(messageFromError(err, 'Não foi possível carregar a identidade visual.'));
 		}
 	}, []);
 
@@ -70,13 +85,7 @@ function BrandingContent() {
 		}
 		try {
 			await fileToLogoBody(file); // tipo e tamanho
-			const url = URL.createObjectURL(file);
-			await new Promise<void>((resolve, reject) => {
-				const img = new Image();
-				img.onload = () => resolve();
-				img.onerror = () => reject(new Error('O arquivo não é uma imagem PNG/JPEG válida.'));
-				img.src = url;
-			}).finally(() => URL.revokeObjectURL(url));
+			await assertBrowserCanDecodeImage(file);
 			setPendingFile(file);
 		} catch (err) {
 			setPendingFile(null);
@@ -103,7 +112,7 @@ function BrandingContent() {
 			setOk('Identidade visual atualizada. Os próximos PDFs já saem com ela.');
 			await load();
 		} catch (err) {
-			setError(isApiProblemError(err) ? err.detail || err.title : err instanceof Error ? err.message : 'Falha ao salvar.');
+			setError(err instanceof Error ? err.message : 'Falha ao salvar.');
 		} finally {
 			setBusy(false);
 		}

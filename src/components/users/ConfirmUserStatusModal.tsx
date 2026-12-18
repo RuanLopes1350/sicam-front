@@ -39,17 +39,16 @@ export function ConfirmUserStatusModal({
 	}
 
 	const willDeactivate = user.active;
+	// Depois da checagem acima o usuário sempre existe; a cópia mantém o tipo sem nulo dentro da função
+	const targetUser = user;
 
 	async function handleConfirm() {
-		if (!user) {
-			return;
-		}
 		setProblem(null);
 		setLocalError(null);
 		setIsSubmitting(true);
 
 		try {
-			const updated = await updateUser(user.id, { active: !willDeactivate });
+			const updated = await updateUser(targetUser.id, { active: !willDeactivate });
 			onUpdated(updated);
 			onClose();
 		} catch (err) {

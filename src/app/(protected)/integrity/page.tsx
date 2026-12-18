@@ -1,6 +1,5 @@
 'use client';
 
-import { FileCheck2 } from 'lucide-react';
 import { useState } from 'react';
 import { RequireAuth } from '@/components/auth/RequireAuth';
 import { IntegrityResultCard } from '@/components/integrity/IntegrityResultCard';

@@ -1,18 +1,9 @@
-import { clientEnv } from '@/config/env';
-import {
-	apiClient,
-	type CreateSicamApiClientOptions,
-	refreshSessionSingleFlight,
-	type SicamApiClient,
-	unwrapApiResult,
-} from '@/lib/api/client';
-import { ApiProblemError, parseProblemResponse } from '@/lib/api/problemDetails';
-import { getAccessToken } from '@/lib/api/tokenStore';
+import { apiClient, type CreateSicamApiClientOptions, type SicamApiClient, unwrapApiResult } from '@/lib/api/client';
+import { ApiProblemError } from '@/lib/api/problemDetails';
+import { fetchWithSession, throwProblemFrom } from '@/lib/api/sessionFetch';
 import type { SceneSearchBody, SceneSearchResponse } from '@/types/api';
 
-/**
- * Busca cenas STAC, agrupa mosaicos MGRS e mede % de nuvem real na AOI (analista apenas).
- */
+// Busca cenas STAC, agrupa mosaicos MGRS e mede % de nuvem real na AOI (analista apenas).
 export async function searchScenes(
 	caseId: string,
 	body: SceneSearchBody,
@@ -34,28 +25,7 @@ export function isSafeScenePreviewPath(previewUrl: string): boolean {
 	);
 }
 
-function generateRequestId(): string {
-	if (typeof globalThis.crypto?.randomUUID === 'function') {
-		return globalThis.crypto.randomUUID();
-	}
-	return '00000000-0000-4000-8000-000000000000';
-}
-
-async function readBodySafely(response: Response): Promise<unknown> {
-	const text = await response.text();
-	if (!text) {
-		return null;
-	}
-	try {
-		return JSON.parse(text) as unknown;
-	} catch {
-		return text;
-	}
-}
-
-/**
- * Baixa a miniatura da cena via proxy autenticado (Bearer) do servidor, nunca via <img src> direto.
- */
+// Baixa a miniatura da cena via proxy autenticado (Bearer) do servidor, nunca via <img src> direto.
 export async function fetchScenePreviewBlob(
 	previewUrl: string,
 	options?: CreateSicamApiClientOptions,
@@ -73,36 +43,9 @@ export async function fetchScenePreviewBlob(
 		});
 	}
 
-	const baseUrl = (options?.baseUrl ?? clientEnv.API_BASE_URL).replace(/\/+$/, '');
-	const fetchImpl =
-		options?.fetchImpl ?? ((input: Request) => globalThis.fetch.call(globalThis, input));
-	const correlationId = generateRequestId();
-
-	const send = (token: string | null): Promise<Response> => {
-		const headers = new Headers();
-		headers.set('x-request-id', correlationId);
-		if (token) {
-			headers.set('authorization', `Bearer ${token}`);
-		}
-		return fetchImpl(
-			new Request(`${baseUrl}${previewUrl}`, {
-				method: 'GET',
-				credentials: 'include',
-				headers,
-			}),
-		);
-	};
-
-	let response = await send(getAccessToken());
-	if (response.status === 401) {
-		const refreshed = await refreshSessionSingleFlight({ baseUrl, fetchImpl });
-		if (refreshed) {
-			response = await send(refreshed);
-		}
-	}
-
+	const response = await fetchWithSession(previewUrl, options);
 	if (!response.ok) {
-		throw parseProblemResponse(response.status, await readBodySafely(response));
+		return throwProblemFrom(response);
 	}
 
 	return response.blob();

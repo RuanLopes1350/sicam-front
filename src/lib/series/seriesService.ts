@@ -1,12 +1,5 @@
-import { clientEnv } from '@/config/env';
-import {
-	apiClient,
-	refreshSessionSingleFlight,
-	type SicamApiClient,
-	unwrapApiResult,
-} from '@/lib/api/client';
-import { parseProblemResponse } from '@/lib/api/problemDetails';
-import { getAccessToken } from '@/lib/api/tokenStore';
+import { apiClient, type SicamApiClient, unwrapApiResult } from '@/lib/api/client';
+import { fetchWithSession, filenameFromHeader, throwProblemFrom } from '@/lib/api/sessionFetch';
 import type {
 	CreateSeriesBody,
 	RequestSeriesExportBody,
@@ -135,38 +128,25 @@ export async function listSeriesExports(
 	return unwrapApiResult(result);
 }
 
+// Miniaturas CBERS do lote no ano de referência
+export async function listMainImageOptions(seriesId: string, client: SicamApiClient = apiClient) {
+	const result = await client.GET('/api/v1/series/{seriesId}/main-image-options', {
+		params: { path: { seriesId } },
+	});
+	return unwrapApiResult(result).items;
+}
+
 async function downloadAuthenticated(
 	path: string,
 	fallbackName: string,
 ): Promise<{ blob: Blob; fileName: string; sha256: string | null }> {
-	const baseUrl = clientEnv.API_BASE_URL.replace(/\/+$/, '');
-	const url = `${baseUrl}${path}`;
-	const send = (token: string | null) =>
-		globalThis.fetch(
-			new Request(url, {
-				credentials: 'include',
-				headers: token ? { authorization: `Bearer ${token}` } : {},
-			}),
-		);
-	let response = await send(getAccessToken());
-	if (response.status === 401) {
-		const refreshed = await refreshSessionSingleFlight();
-		if (refreshed) response = await send(refreshed);
-	}
+	const response = await fetchWithSession(path);
 	if (!response.ok) {
-		const text = await response.text();
-		let parsed: unknown = text;
-		try {
-			parsed = JSON.parse(text);
-		} catch {
-			/* corpo não JSON */
-		}
-		throw parseProblemResponse(response.status, parsed);
+		return throwProblemFrom(response);
 	}
-	const match = /filename="?([^";]+)"?/.exec(response.headers.get('content-disposition') ?? '');
 	return {
 		blob: await response.blob(),
-		fileName: match?.[1] ?? fallbackName,
+		fileName: filenameFromHeader(response.headers.get('content-disposition')) ?? fallbackName,
 		sha256: response.headers.get('x-artifact-sha256') ?? response.headers.get('x-content-sha256'),
 	};
 }

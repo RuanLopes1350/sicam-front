@@ -38,7 +38,13 @@ const NAV_ICONS: Record<NavigationItem['id'], LucideIcon> = {
 
 function initialsOf(fullName: string): string {
 	const parts = fullName.trim().split(/\s+/).filter(Boolean);
-	return ((parts[0]?.[0] ?? '') + (parts.length > 1 ? (parts[parts.length - 1]?.[0] ?? '') : '')).toUpperCase();
+	if (parts.length === 0) {
+		return '';
+	}
+	// Primeira letra do primeiro nome e, havendo mais de um nome, da última palavra
+	const firstLetter = (parts[0] as string)[0] as string;
+	const lastLetter = parts.length > 1 ? ((parts[parts.length - 1] as string)[0] as string) : '';
+	return (firstLetter + lastLetter).toUpperCase();
 }
 
 function NavList({

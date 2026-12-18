@@ -8,9 +8,7 @@ import type {
 	UsersListResponse,
 } from '@/types/api';
 
-/**
- * Lista contas de operadores cadastradas com filtros opcionais de papel e status.
- */
+// Lista contas de operadores cadastradas com filtros opcionais de papel e status.
 export async function listUsers(
 	query?: UsersListQuery,
 	client: SicamApiClient = apiClient,
@@ -32,9 +30,7 @@ export async function listUsers(
 	return unwrapApiResult(result);
 }
 
-/**
- * Cadastra novo operador com política mínima de 12 caracteres na senha.
- */
+// Cadastra novo operador com política mínima de 12 caracteres na senha.
 export async function createUser(
 	body: CreateUserBody,
 	client: SicamApiClient = apiClient,
@@ -54,9 +50,7 @@ export async function createUser(
 	return unwrapApiResult(result);
 }
 
-/**
- * Atualiza nome completo, papel RBAC ou status ativo (revogando sessões ao desativar).
- */
+// Atualiza nome completo, papel RBAC ou status ativo (revogando sessões ao desativar).
 export async function updateUser(
 	userId: string,
 	body: UpdateUserBody,

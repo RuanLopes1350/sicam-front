@@ -1,27 +1,29 @@
 'use client';
 
-import type { Feature, FeatureCollection } from 'geojson';
+import type { FeatureCollection } from 'geojson';
 import { MapPinned } from 'lucide-react';
 import type { GeoJSONSource, Map as MapLibreMapInstance, MapLayerMouseEvent } from 'maplibre-gl';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { BasemapSwitcher } from '@/components/geo/BasemapSwitcher';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { computePolygonBbox } from '@/lib/geo/aoiGeometry';
+import {
+	buildCasesFeatureCollection,
+	type CasesOverviewMapItem,
+	computeCombinedBounds,
+	installCasesOverviewLayers,
+	OVERVIEW_FILL_LAYER_ID,
+	OVERVIEW_SOURCE_ID,
+} from '@/lib/geo/casesOverviewLayers';
 import { loadMapLibreGl } from '@/lib/geo/loadMapLibre';
 import {
-	BASEMAP_LABELS,
 	type BasemapVariant,
 	buildBasemapStyle,
 	DEFAULT_RONDONIA_VIEW,
 } from '@/lib/geo/mapStyles';
 import { cn } from '@/lib/utils/cn';
-import type { AoiPolygonGeoJson } from '@/types/api';
 
-export interface CasesOverviewMapItem {
-	id: string;
-	protocolCode: string;
-	title: string;
-	aoiGeoJson: AoiPolygonGeoJson;
-}
+export type { CasesOverviewMapItem };
 
 export interface CasesOverviewMapProps {
 	cases: readonly CasesOverviewMapItem[];
@@ -31,84 +33,6 @@ export interface CasesOverviewMapProps {
 	onSelectCase?: (caseId: string) => void;
 	title?: string;
 	heightClassName?: string;
-}
-
-const OVERVIEW_SOURCE_ID = 'sicam-cases-overview-source';
-
-function installCasesOverviewLayers(
-	map: MapLibreMapInstance,
-	initialData: FeatureCollection,
-) {
-	if (map.getSource(OVERVIEW_SOURCE_ID)) {
-		return;
-	}
-
-	map.addSource(OVERVIEW_SOURCE_ID, {
-		type: 'geojson',
-		data: initialData,
-	});
-
-	map.addLayer({
-		id: 'sicam-cases-fill',
-		type: 'fill',
-		source: OVERVIEW_SOURCE_ID,
-		paint: {
-			'fill-color': [
-				'case',
-				['boolean', ['get', 'selected'], false],
-				'#f59e0b',
-				'#0ea5e9',
-			],
-			'fill-opacity': [
-				'case',
-				['boolean', ['get', 'selected'], false],
-				0.35,
-				0.2,
-			],
-		},
-	});
-
-	map.addLayer({
-		id: 'sicam-cases-line',
-		type: 'line',
-		source: OVERVIEW_SOURCE_ID,
-		paint: {
-			'line-color': [
-				'case',
-				['boolean', ['get', 'selected'], false],
-				'#fbbf24',
-				'#38bdf8',
-			],
-			'line-width': [
-				'case',
-				['boolean', ['get', 'selected'], false],
-				3,
-				2,
-			],
-		},
-	});
-}
-
-function computeCombinedBounds(
-	items: readonly CasesOverviewMapItem[],
-): [number, number, number, number] | null {
-	let minLon = Number.POSITIVE_INFINITY;
-	let minLat = Number.POSITIVE_INFINITY;
-	let maxLon = Number.NEGATIVE_INFINITY;
-	let maxLat = Number.NEGATIVE_INFINITY;
-	let found = false;
-
-	for (const item of items) {
-		const bbox = computePolygonBbox(item.aoiGeoJson);
-		if (!bbox) continue;
-		found = true;
-		if (bbox[0] < minLon) minLon = bbox[0];
-		if (bbox[1] < minLat) minLat = bbox[1];
-		if (bbox[2] > maxLon) maxLon = bbox[2];
-		if (bbox[3] > maxLat) maxLat = bbox[3];
-	}
-
-	return found ? [minLon, minLat, maxLon, maxLat] : null;
 }
 
 export function CasesOverviewMap({
@@ -130,34 +54,12 @@ export function CasesOverviewMap({
 	const onSelectRef = useRef(onSelectCase);
 	onSelectRef.current = onSelectCase;
 
-	const buildFeatureCollection = useCallback((): FeatureCollection => {
-		const features: Feature[] = cases.map((item) => ({
-			type: 'Feature',
-			properties: {
-				id: item.id,
-				protocolCode: item.protocolCode,
-				title: item.title,
-				selected: selectedCaseId === item.id,
-			},
-			geometry: item.aoiGeoJson,
-		}));
-
-		return {
-			type: 'FeatureCollection',
-			features,
-		};
-	}, [cases, selectedCaseId]);
-
-	const latestDataRef = useRef<FeatureCollection>({
-		type: 'FeatureCollection',
-		features: [],
-	});
-	latestDataRef.current = buildFeatureCollection();
+	const latestDataRef = useRef<FeatureCollection>(buildCasesFeatureCollection(cases, selectedCaseId));
+	latestDataRef.current = buildCasesFeatureCollection(cases, selectedCaseId);
 
 	useEffect(() => {
-		if (!containerRef.current || typeof window === 'undefined') {
-			return;
-		}
+		// O contêiner sempre existe depois da montagem e este efeito só roda no navegador
+		const container = containerRef.current as HTMLDivElement;
 
 		let disposed = false;
 		let instance: MapLibreMapInstance | null = null;
@@ -166,10 +68,10 @@ export function CasesOverviewMap({
 		void (async () => {
 			try {
 				const { Map: MapLibreMap, NavigationControl, ScaleControl } = await loadMapLibreGl();
-				if (disposed || !containerRef.current) return;
+				if (disposed) return;
 
 				instance = new MapLibreMap({
-					container: containerRef.current,
+					container,
 					style: buildBasemapStyle('satellite'),
 					center: DEFAULT_RONDONIA_VIEW.center,
 					zoom: DEFAULT_RONDONIA_VIEW.zoom,
@@ -187,18 +89,18 @@ export function CasesOverviewMap({
 					installCasesOverviewLayers(instance, latestDataRef.current);
 				});
 
-				instance.on('click', 'sicam-cases-fill', (event: MapLayerMouseEvent) => {
+				instance.on('click', OVERVIEW_FILL_LAYER_ID, (event: MapLayerMouseEvent) => {
 					const clickedId = event.features?.[0]?.properties?.id;
 					if (typeof clickedId === 'string') {
 						onSelectRef.current?.(clickedId);
 					}
 				});
 
-				instance.on('mouseenter', 'sicam-cases-fill', () => {
+				instance.on('mouseenter', OVERVIEW_FILL_LAYER_ID, () => {
 					if (instance) instance.getCanvas().style.cursor = 'pointer';
 				});
 
-				instance.on('mouseleave', 'sicam-cases-fill', () => {
+				instance.on('mouseleave', OVERVIEW_FILL_LAYER_ID, () => {
 					if (instance) instance.getCanvas().style.cursor = '';
 				});
 
@@ -206,7 +108,7 @@ export function CasesOverviewMap({
 				setMapReady(true);
 
 				resizeObserver = new ResizeObserver(() => instance?.resize());
-				resizeObserver.observe(containerRef.current);
+				resizeObserver.observe(container);
 			} catch {
 				if (!disposed) {
 					setWebglUnavailable(true);
@@ -278,23 +180,7 @@ export function CasesOverviewMap({
 					{title}
 				</CardTitle>
 
-				<div className="flex flex-wrap items-center gap-1">
-					{(Object.keys(BASEMAP_LABELS) as BasemapVariant[]).map((variant) => (
-						<button
-							key={variant}
-							type="button"
-							onClick={() => setBasemap(variant)}
-							className={cn(
-								'min-h-8 rounded border px-2.5 py-1 text-[11px] font-semibold transition-colors',
-								basemap === variant
-									? 'border-brand-600 bg-brand-600 text-white'
-									: 'border-slate-300 bg-white text-slate-600 hover:bg-slate-100',
-							)}
-						>
-							{BASEMAP_LABELS[variant]}
-						</button>
-					))}
-				</div>
+				<BasemapSwitcher basemap={basemap} onChange={setBasemap} />
 			</CardHeader>
 
 			<CardContent className="p-0">

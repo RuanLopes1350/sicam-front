@@ -1,7 +1,5 @@
-import { clientEnv } from '@/config/env';
-import { apiClient, refreshSessionSingleFlight, type SicamApiClient, unwrapApiResult } from '@/lib/api/client';
-import { parseProblemResponse } from '@/lib/api/problemDetails';
-import { getAccessToken } from '@/lib/api/tokenStore';
+import { apiClient, type SicamApiClient, unwrapApiResult } from '@/lib/api/client';
+import { fetchWithSession, throwProblemFrom } from '@/lib/api/sessionFetch';
 import type { BrandingResponse, UpdateBrandingBody } from '@/types/api';
 
 export const MAX_LOGO_BYTES = 1_048_576;
@@ -30,23 +28,10 @@ export async function fileToLogoBody(file: File): Promise<{ contentType: 'image/
 
 // Baixa o logo atual (requer autenticação) como Blob para pré-visualização
 export async function fetchBrandingLogo(): Promise<Blob | null> {
-	const url = `${clientEnv.API_BASE_URL.replace(/\/+$/, '')}/api/v1/branding/logo`;
-	const send = (token: string | null) =>
-		globalThis.fetch(new Request(url, { credentials: 'include', headers: token ? { authorization: `Bearer ${token}` } : {} }));
-	let response = await send(getAccessToken());
-	if (response.status === 401) {
-		const refreshed = await refreshSessionSingleFlight();
-		if (refreshed) response = await send(refreshed);
-	}
+	const response = await fetchWithSession('/api/v1/branding/logo');
 	if (response.status === 404) return null;
 	if (!response.ok) {
-		let parsed: unknown = null;
-		try {
-			parsed = await response.json();
-		} catch {
-			/* corpo não JSON */
-		}
-		throw parseProblemResponse(response.status, parsed);
+		return throwProblemFrom(response);
 	}
 	return response.blob();
 }

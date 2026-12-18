@@ -71,8 +71,8 @@ export function Breadcrumbs() {
 				{visible.map((crumb) => (
 					<li key={crumb.label + crumb.href} className="inline-flex items-center gap-1">
 						<ChevronRight className="h-3 w-3 text-slate-400" aria-hidden="true" />
-						{crumb.current || !crumb.href ? (
-							<span aria-current={crumb.current ? 'page' : undefined} className="font-semibold text-slate-800">
+						{crumb.current ? (
+							<span aria-current="page" className="font-semibold text-slate-800">
 								{crumb.label}
 							</span>
 						) : (

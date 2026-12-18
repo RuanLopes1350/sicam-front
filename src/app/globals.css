@@ -34,13 +34,11 @@
 			transition-duration: 0.01ms !important;
 		}
 	}
-	/* Foco visível e consistente para navegação por teclado (acessibilidade gov) */
 	:focus-visible {
 		outline: 3px solid #ffcd07;
 		outline-offset: 2px;
 		border-radius: 2px;
 	}
-	/* Campos nativos: evita zoom automático do iOS e padroniza seta do <select> */
 	select {
 		appearance: none;
 		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%23475569' stroke-width='1.8' d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
@@ -55,7 +53,6 @@
 			font-size: 16px !important;
 		}
 	}
-	/* Textos longos (hashes, IDs) nunca devem estourar o contêiner */
 	table,
 	dd,
 	dt,
@@ -65,11 +62,9 @@
 }
 
 @layer components {
-	/* Âncora: compensa header fixo ao navegar por #id */
 	.anchor-target {
 		scroll-margin-top: calc(var(--header-h) + 4rem);
 	}
-	/* Tabelas largas: rolagem horizontal com sombras indicativas nas bordas */
 	.scroll-x {
 		overflow-x: auto;
 		-webkit-overflow-scrolling: touch;

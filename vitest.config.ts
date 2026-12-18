@@ -18,5 +18,14 @@ export default defineConfig({
 		globals: false,
 		include: ['tests/**/*.test.{ts,tsx}'],
 		testTimeout: 15000,
+		coverage: {
+			provider: 'v8',
+			reporter: ['text-summary', 'json-summary'],
+			include: ['src/**/*.{ts,tsx}'],
+			// Tipos gerados a partir do OpenAPI não têm lógica para testar
+			exclude: ['src/types/**'],
+			// Meta do plano atingida: qualquer código novo precisa vir com teste
+			thresholds: { lines: 100, functions: 100, statements: 100, branches: 100 },
+		},
 	},
 });

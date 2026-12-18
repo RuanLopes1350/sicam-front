@@ -46,13 +46,14 @@ export function DismissFeatureModal({
 		return null;
 	}
 
+	const featureId = feature.id;
 	const props = feature.properties;
 	const classMeta = FEATURE_CLASS_META[props.featureClass];
 	const trimmedLength = reason.trim().length;
 
+	// A feição já foi confirmada como existente pelo retorno antecipado acima
 	function handleSubmit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
-		if (!feature) return;
 
 		const validationError = validateDismissalReason(reason);
 		if (validationError) {
@@ -61,7 +62,7 @@ export function DismissFeatureModal({
 		}
 
 		setLocalError(null);
-		onConfirmDismiss(feature.id, reason.trim());
+		onConfirmDismiss(featureId, reason.trim());
 	}
 
 	return (

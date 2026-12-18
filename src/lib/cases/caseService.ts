@@ -37,9 +37,7 @@ export const CASE_STATUS_FILTER_OPTIONS: ReadonlyArray<{
 	label: CASE_STATUS_META[key].label,
 }));
 
-/**
- * Lista e filtra casos paginados por protocolo, título, UF, município IBGE ou status da última run.
- */
+// Lista e filtra casos paginados por protocolo, título, UF, município IBGE ou status da última run.
 export async function listCases(
 	query?: CasesListQuery,
 	client: SicamApiClient = apiClient,
@@ -86,9 +84,7 @@ export async function listCases(
 	return unwrapApiResult(result);
 }
 
-/**
- * Retorna detalhe completo do caso acompanhado de suas execuções (v1..vN).
- */
+// Retorna detalhe completo do caso acompanhado de suas execuções (v1..vN).
 export async function getCaseById(
 	caseId: string,
 	client: SicamApiClient = apiClient,
@@ -101,9 +97,7 @@ export async function getCaseById(
 	return unwrapApiResult(result);
 }
 
-/**
- * Cria um novo Caso de Análise validando topologia e área SIRGAS 2000 UTM no PostGIS (analista apenas).
- */
+// Cria um novo Caso de Análise validando topologia e área SIRGAS 2000 UTM no PostGIS (analista apenas).
 export async function createCase(
 	body: CreateCaseBody,
 	client: SicamApiClient = apiClient,
@@ -124,9 +118,7 @@ export async function createCase(
 	return unwrapApiResult(result);
 }
 
-/**
- * Atualiza exclusivamente os metadados textuais de um Caso (AOI e protocolo permanecem imutáveis).
- */
+// Atualiza exclusivamente os metadados textuais de um Caso (AOI e protocolo permanecem imutáveis).
 export async function updateCaseAnnotations(
 	caseId: string,
 	body: CaseAnnotationsBody,

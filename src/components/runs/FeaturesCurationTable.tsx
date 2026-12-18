@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, Crosshair, RotateCcw, Trash2 } from 'lucide-react';
+import { Check, Crosshair, Pencil, RotateCcw, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { AlertBanner } from '@/components/ui/AlertBanner';
 import { Badge } from '@/components/ui/Badge';
@@ -29,6 +29,7 @@ export interface FeaturesCurationTableProps {
 	onSelectAndZoom: (feature: DetectedFeatureGeoJson) => void;
 	onConfirmFeature: (feature: DetectedFeatureGeoJson) => void;
 	onOpenDismissModal: (feature: DetectedFeatureGeoJson) => void;
+	onAdjustVertices: (feature: DetectedFeatureGeoJson) => void;
 }
 
 export function FeaturesCurationTable({
@@ -40,6 +41,7 @@ export function FeaturesCurationTable({
 	onSelectAndZoom,
 	onConfirmFeature,
 	onOpenDismissModal,
+	onAdjustVertices,
 }: FeaturesCurationTableProps) {
 	const [classFilter, setClassFilter] = useState<'all' | FeatureClass>('all');
 	const [statusFilter, setStatusFilter] = useState<'all' | FeatureReviewStatus>('all');
@@ -157,6 +159,11 @@ export function FeaturesCurationTable({
 												<p className="font-mono text-[11px] text-slate-500">
 													{props.pixelCount.toLocaleString('pt-BR')} px
 												</p>
+												{props.isAdjusted && props.originalAreaHa !== null ? (
+													<p className="text-[11px] font-semibold text-amber-700">
+														Ajustado (detectado: {formatAreaHa(props.originalAreaHa, 2)})
+													</p>
+												) : null}
 											</td>
 
 											<td className="whitespace-nowrap px-4 py-3 font-mono text-[11px] text-slate-700">
@@ -204,6 +211,16 @@ export function FeaturesCurationTable({
 
 													{canCurate ? (
 														<>
+															<Button
+																size="sm"
+																variant="outline"
+																disabled={isBusy || isDismissed}
+																onClick={() => onAdjustVertices(feature)}
+															>
+																<Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+																Ajustar vértices
+															</Button>
+
 															<Button
 																size="sm"
 																variant={isDismissed ? 'outline' : 'primary'}

@@ -12,10 +12,8 @@ export const MAX_DISMISSAL_REASON_LENGTH = 600;
 export const WAYBACK_TEMPORAL_GAP_WARN_DAYS = 90;
 const DAY_MS = 86_400_000;
 
-/**
- * Calcula a diferença absoluta em dias inteiros entre uma safra Wayback (YYYY-MM-DD)
- * e a data de aquisição da cena Sentinel-2 (ISO UTC) usada no cálculo espectral ΔNDVI.
- */
+// Calcula a diferença absoluta em dias inteiros entre uma safra Wayback (YYYY-MM-DD)
+// e a data de aquisição da cena Sentinel-2 (ISO UTC) usada no cálculo espectral ΔNDVI.
 export function computeWaybackSentinelGapDays(
 	waybackEffectiveDate: string | null | undefined,
 	sentinelAcquiredAt: string | null | undefined,
@@ -110,10 +108,8 @@ export const SPECTRAL_MODE_ASSETS: Record<
 	},
 };
 
-/**
- * Converte bbox [minLon, minLat, maxLon, maxLat] SIRGAS 2000 para os 4 vértices horários [NW, NE, SE, SW]
- * exigidos por ImageSourceSpecification.coordinates do MapLibre GL.
- */
+// Converte bbox [minLon, minLat, maxLon, maxLat] SIRGAS 2000 para os 4 vértices horários [NW, NE, SE, SW]
+// exigidos por ImageSourceSpecification.coordinates do MapLibre GL.
 export function bounds4674ToImageCoordinates(
 	bounds4674: readonly [number, number, number, number],
 ): [[number, number], [number, number], [number, number], [number, number]] {
@@ -189,11 +185,9 @@ export function filterAndSortFeatures(
 	return filtered;
 }
 
-/**
- * Constrói a coleção GeoJSON da Área de Interesse (AOI) para o comparador multitemporal:
- * polígono colorido translúcido ('aoi_polygon') e pontos dos vértices marcados ('aoi_vertex'),
- * sem duplicar o ponto repetido de fechamento do anel GeoJSON.
- */
+// Constrói a coleção GeoJSON da Área de Interesse (AOI) para o comparador multitemporal:
+// polígono colorido translúcido ('aoi_polygon') e pontos dos vértices marcados ('aoi_vertex'),
+// sem duplicar o ponto repetido de fechamento do anel GeoJSON.
 export function buildSwipeAoiFeatureCollection(
 	aoiGeoJson: AoiPolygonGeoJson | null,
 ): FeatureCollection {

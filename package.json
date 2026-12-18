@@ -15,6 +15,7 @@
     "start": "next start -p 5173",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
     "api:sync": "node scripts/syncOpenApi.mjs"
   },
@@ -33,11 +34,15 @@
     "tailwind-merge": "^2.6.0"
   },
   "devDependencies": {
+    "@testing-library/dom": "^10",
+    "@testing-library/react": "^16",
     "@types/geojson": "^7946.0.16",
     "@types/node": "^22.13.4",
     "@types/react": "^19.0.10",
     "@types/react-dom": "^19.0.4",
+    "@vitest/coverage-v8": "3.2.7",
     "autoprefixer": "^10.4.20",
+    "jsdom": "^26",
     "openapi-typescript": "^7.6.1",
     "postcss": "^8.5.3",
     "tailwindcss": "^3.4.17",

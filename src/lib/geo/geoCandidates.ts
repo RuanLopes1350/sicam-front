@@ -5,15 +5,15 @@ import { DEFAULT_AOI_LIMITS } from '@/lib/geo/aoiGeometry';
 export type LonLatRing = [number, number][];
 
 export interface GeoCandidate {
-	/** Camada ou arquivo de onde veio */
+	// Camada ou arquivo de onde veio
 	source: string;
 	label: string;
 	details: string;
-	/** Anel externo fechado, [lon, lat] */
+	// Anel externo fechado, [lon, lat]
 	ring: LonLatRing;
 	hasHoles: boolean;
 	vertexCount: number;
-	/** Área aproximada, só para ajudar na escolha; a oficial é calculada pela API */
+	// Área aproximada, só para ajudar na escolha; a oficial é calculada pela API
 	approxAreaHa: number;
 	searchText: string;
 }
@@ -34,7 +34,7 @@ export function ringContainsPoint(ring: LonLatRing, lon: number, lat: number): b
 	return inside;
 }
 
-/** Motivo pelo qual um polígono não pode ser usado, ou null. */
+// Motivo pelo qual um polígono não pode ser usado, ou null.
 export function candidateProblem(candidate: GeoCandidate): string | null {
 	if (candidate.hasHoles) return 'tem buracos (não aceito)';
 	if (candidate.vertexCount > DEFAULT_AOI_LIMITS.maxVertices) {

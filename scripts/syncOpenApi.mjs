@@ -72,6 +72,40 @@ async function resolveSpecToLocalSnapshot() {
 	);
 }
 
+// O openapi-typescript gera comentários de bloco. O projeto usa só comentários de linha (//),
+// então convertemos o arquivo depois de gerado.
+function convertBlockCommentsToLineComments(text) {
+	const output = [];
+	let insideComment = false;
+	let indent = '';
+
+	for (const line of text.split('\n')) {
+		let content = line.trim();
+
+		if (!insideComment) {
+			if (!content.startsWith('/*')) {
+				output.push(line);
+				continue;
+			}
+			insideComment = true;
+			indent = line.slice(0, line.indexOf('/*'));
+			content = content.replace(/^\/\*+/, '');
+		}
+
+		if (content.endsWith('*/')) {
+			insideComment = false;
+			content = content.slice(0, -2);
+		}
+
+		content = content.replace(/^\*/, '').trim();
+		if (content !== '') {
+			output.push(`${indent}// ${content}`);
+		}
+	}
+
+	return output.join('\n');
+}
+
 async function main() {
 	const sourceUsed = await resolveSpecToLocalSnapshot();
 	mkdirSync(outTypesDir, { recursive: true });
@@ -85,6 +119,9 @@ async function main() {
 	execFileSync(process.execPath, [cliPath, localSpecPath, '-o', outTypesPath], {
 		stdio: 'inherit',
 	});
+
+	const generated = readFileSync(outTypesPath, 'utf8');
+	writeFileSync(outTypesPath, convertBlockCommentsToLineComments(generated), 'utf8');
 
 	console.log(`[api:sync] Contrato tipado atualizado com sucesso em ${outTypesPath}.`);
 }

@@ -24,7 +24,7 @@ export function useRunRasters(
 	const assetsSignature = rasterAssets
 		.map((a) => `${a.assetType}:${a.sha256}`)
 		.sort()
-		.join('|');
+		.join('-');
 	const assetsRef = useRef(rasterAssets);
 	assetsRef.current = rasterAssets;
 

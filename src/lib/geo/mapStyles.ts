@@ -14,10 +14,8 @@ export const DEFAULT_RONDONIA_VIEW = {
 	zoom: 6.2,
 } as const;
 
-/**
- * Constrói um StyleSpecification compatível com MapLibre GL sem depender de API keys privadas,
- * incluindo modo offline resiliente quando não houver acesso a servidores de tiles externos.
- */
+// Constrói um StyleSpecification compatível com MapLibre GL sem depender de API keys privadas,
+// incluindo modo offline resiliente quando não houver acesso a servidores de tiles externos.
 export function buildBasemapStyle(variant: BasemapVariant): StyleSpecification {
 	if (variant === 'offline_dark') {
 		return {

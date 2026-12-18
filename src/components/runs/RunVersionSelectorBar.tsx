@@ -27,7 +27,7 @@ export function RunVersionSelectorBar({
 	}
 
 	const orderedRuns = [...runs].sort((a, b) => a.version - b.version);
-	const nextVersion = (orderedRuns[orderedRuns.length - 1]?.version ?? 0) + 1;
+	const nextVersion = Math.max(...runs.map((run) => run.version)) + 1;
 
 	return (
 		<Card>

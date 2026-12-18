@@ -13,7 +13,7 @@ export interface RequireAuthProps {
 	children: ReactNode;
 }
 
-export function RequireAuth({ allowedRoles, children }: RequireAuthProps) {
+export function RequireAuth({ allowedRoles = [], children }: RequireAuthProps) {
 	const { status, user } = useAuth();
 	const router = useRouter();
 	const pathname = usePathname();
@@ -37,7 +37,7 @@ export function RequireAuth({ allowedRoles, children }: RequireAuthProps) {
 		return (
 			<ForbiddenRoleView
 				userRole={user.role}
-				requiredRoles={allowedRoles ?? []}
+				requiredRoles={allowedRoles}
 				userName={user.fullName}
 			/>
 		);

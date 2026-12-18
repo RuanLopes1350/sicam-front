@@ -98,13 +98,10 @@ export function sanitizeInternalRedirect(
 		return fallback;
 	}
 
-	try {
-		const parsed = new URL(trimmed, 'https://sicam.local');
-		if (parsed.origin !== 'https://sicam.local' || parsed.pathname === '/login') {
-			return fallback;
-		}
-		return `${parsed.pathname}${parsed.search}${parsed.hash}`;
-	} catch {
+	// Os testes acima já barram os textos que fariam o URL falhar (como "//" e barras invertidas)
+	const parsed = new URL(trimmed, 'https://sicam.local');
+	if (parsed.origin !== 'https://sicam.local' || parsed.pathname === '/login') {
 		return fallback;
 	}
+	return `${parsed.pathname}${parsed.search}${parsed.hash}`;
 }

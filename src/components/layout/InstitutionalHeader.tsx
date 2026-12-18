@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 export interface InstitutionalHeaderProps {
 	leftSlot?: ReactNode;
 	rightSlot?: ReactNode;
-	/** Quando false (padrão), a marca é apenas texto estático (ex.: tela de login). */
+	// Quando false (padrão), a marca é apenas texto estático (ex.: tela de login).
 	brandHref?: string;
 	sticky?: boolean;
 }

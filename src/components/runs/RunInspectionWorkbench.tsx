@@ -1,22 +1,21 @@
 'use client';
 
-import { FileOutput } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
+import { VertexEditor } from '@/components/geo/VertexEditor';
 import { DismissFeatureModal } from '@/components/runs/DismissFeatureModal';
 import { FeaturesCurationTable } from '@/components/runs/FeaturesCurationTable';
-import { FrozenExportCustodyCard } from '@/components/runs/FrozenExportCustodyCard';
 import { MultitemporalSwipeMap } from '@/components/runs/MultitemporalSwipeMap';
 import { RequestExportModal } from '@/components/runs/RequestExportModal';
+import { RunEmissionSection } from '@/components/runs/RunEmissionSection';
 import { RunSummaryOverview } from '@/components/runs/RunSummaryOverview';
 import { AlertBanner } from '@/components/ui/AlertBanner';
-import { Button } from '@/components/ui/Button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Spinner } from '@/components/ui/Spinner';
 import { useRunRasters } from '@/hooks/useRunRasters';
 import { useRunWayback } from '@/hooks/useRunWayback';
 import { type ApiProblemError, isApiProblemError } from '@/lib/api/problemDetails';
 import { computeFeaturePolygonBbox } from '@/lib/runs/curationLogic';
-import { listRunFeaturesGeoJson, reviewRunFeature } from '@/lib/runs/curationService';
+import type { EditablePolygon } from '@/lib/geo/vertexEditing';
+import { adjustRunFeatureGeometry, listRunFeaturesGeoJson, reviewRunFeature } from '@/lib/runs/curationService';
 import type {
 	AoiPolygonGeoJson,
 	DetectedFeatureGeoJson,
@@ -61,6 +60,8 @@ export function RunInspectionWorkbench({
 	const [reviewProblem, setReviewProblem] = useState<ApiProblemError | null>(null);
 	const [reviewSuccessMessage, setReviewSuccessMessage] = useState<string | null>(null);
 	const [exportModalOpen, setExportModalOpen] = useState(false);
+	// Polígono com o editor de vértices aberto
+	const [adjustTarget, setAdjustTarget] = useState<DetectedFeatureGeoJson | null>(null);
 
 	const { rasters, isLoadingRasters, rasterError } = useRunRasters(
 		run.id,
@@ -120,55 +121,70 @@ export function RunInspectionWorkbench({
 		onRunSummaryUpdated(updatedSummary);
 	}
 
-	async function handleConfirmOrRestore(feature: DetectedFeatureGeoJson) {
-		setBusyFeatureId(feature.id);
+	// Roda uma ação de curadoria sobre um polígono: marca o polígono como ocupado, limpa os avisos antigos
+	// e, se o servidor recusar, mostra o problema. `fallbackMessage` aparece quando o erro não veio do servidor.
+	async function runFeatureAction(featureId: string, action: () => Promise<void>, fallbackMessage?: string) {
+		setBusyFeatureId(featureId);
 		setReviewProblem(null);
 		setReviewSuccessMessage(null);
 		try {
-			const nextStatus =
-				feature.properties.reviewStatus === 'dismissed_noise'
-					? 'auto_detected'
-					: 'confirmed';
-			const res = await reviewRunFeature(run.id, feature.id, {
-				reviewStatus: nextStatus,
-				dismissalReason: null,
-			});
-			applyReviewedFeatureResponse(res.feature, res.updatedSummary);
-			setReviewSuccessMessage(
-				nextStatus === 'confirmed'
-					? `Polígono ${res.feature.label} confirmado com sucesso.`
-					: `Polígono ${res.feature.label} restaurado e áreas recalculadas.`,
-			);
+			await action();
 		} catch (err) {
 			if (isApiProblemError(err)) {
 				setReviewProblem(err);
+			} else if (fallbackMessage) {
+				setFeaturesError(fallbackMessage);
 			}
 		} finally {
 			setBusyFeatureId(null);
 		}
 	}
 
-	async function handleConfirmDismiss(featureId: string, dismissalReason: string) {
-		setBusyFeatureId(featureId);
-		setReviewProblem(null);
-		setReviewSuccessMessage(null);
-		try {
-			const res = await reviewRunFeature(run.id, featureId, {
-				reviewStatus: 'dismissed_noise',
-				dismissalReason,
-			});
+	// Confirma o polígono ou, se ele estava descartado, devolve para "detectado automaticamente"
+	function handleConfirmOrRestore(feature: DetectedFeatureGeoJson) {
+		return runFeatureAction(feature.id, async () => {
+			const nextStatus = feature.properties.reviewStatus === 'dismissed_noise' ? 'auto_detected' : 'confirmed';
+			const res = await reviewRunFeature(run.id, feature.id, { reviewStatus: nextStatus, dismissalReason: null });
+			applyReviewedFeatureResponse(res.feature, res.updatedSummary);
+			setReviewSuccessMessage(
+				nextStatus === 'confirmed'
+					? `Polígono ${res.feature.label} confirmado com sucesso.`
+					: `Polígono ${res.feature.label} restaurado e áreas recalculadas.`,
+			);
+		});
+	}
+
+	function handleConfirmDismiss(featureId: string, dismissalReason: string) {
+		return runFeatureAction(featureId, async () => {
+			const res = await reviewRunFeature(run.id, featureId, { reviewStatus: 'dismissed_noise', dismissalReason });
 			applyReviewedFeatureResponse(res.feature, res.updatedSummary);
 			setDismissTarget(null);
 			setReviewSuccessMessage(
 				`Polígono ${res.feature.label} descartado como ruído e áreas recalculadas no PostGIS.`,
 			);
-		} catch (err) {
-			if (isApiProblemError(err)) {
-				setReviewProblem(err);
-			}
-		} finally {
-			setBusyFeatureId(null);
-		}
+		});
+	}
+
+	// polygon null = voltar ao contorno detectado pelo sistema
+	function handleSaveVertices(feature: DetectedFeatureGeoJson, polygon: EditablePolygon | null) {
+		return runFeatureAction(
+			feature.id,
+			async () => {
+				const res = await adjustRunFeatureGeometry(run.id, feature.id, polygon);
+				const geometry = polygon ?? feature.properties.originalGeometry ?? feature.geometry;
+				setFeatures((previous) =>
+					previous.map((item) => (item.id === feature.id ? { ...item, geometry, properties: res.feature } : item)),
+				);
+				onRunSummaryUpdated(res.updatedSummary);
+				setAdjustTarget(null);
+				setReviewSuccessMessage(
+					polygon
+						? `Vértices do polígono ${res.feature.label} salvos; o contorno original foi guardado.`
+						: `Polígono ${res.feature.label} voltou ao contorno detectado.`,
+				);
+			},
+			'Não foi possível salvar os vértices.',
+		);
 	}
 
 	function handleSelectAndZoom(feature: DetectedFeatureGeoJson) {
@@ -208,47 +224,67 @@ export function RunInspectionWorkbench({
 			) : null}
 
 			<div id="comparador" className="anchor-target">
-			<MultitemporalSwipeMap
-				aoiGeoJson={aoiGeoJson}
-				t0AcquiredAt={run.t0.acquiredAt}
-				t1AcquiredAt={run.t1.acquiredAt}
-				rasters={rasters}
-				isLoadingRasters={isLoadingRasters}
-				waybackVintages={waybackVintages}
-				selectedT0ReleaseNum={selectedT0ReleaseNum}
-				selectedT1ReleaseNum={selectedT1ReleaseNum}
-				onSelectT0Release={(rel) => setSelectedT0ReleaseNum(rel)}
-				onSelectT1Release={(rel) => setSelectedT1ReleaseNum(rel)}
-				isLoadingWayback={isLoadingWayback}
-				features={features}
-				selectedFeatureId={selectedFeatureId}
-				focusTargetBounds={focusTargetBounds}
-				focusSequence={focusSequence}
-				onSelectFeature={(featureId) => setSelectedFeatureId(featureId)}
-			/>
-			</div>
-
-			<div id="curadoria" className="anchor-target">
-			{isLoadingFeatures ? (
-				<div className="flex items-center justify-center gap-2 py-8 text-xs text-slate-600">
-					<Spinner size="sm" />
-					<span>Carregando feições vetorizadas...</span>
-				</div>
-			) : (
-				<FeaturesCurationTable
+				<MultitemporalSwipeMap
+					aoiGeoJson={aoiGeoJson}
+					t0AcquiredAt={run.t0.acquiredAt}
+					t1AcquiredAt={run.t1.acquiredAt}
+					rasters={rasters}
+					isLoadingRasters={isLoadingRasters}
+					waybackVintages={waybackVintages}
+					selectedT0ReleaseNum={selectedT0ReleaseNum}
+					selectedT1ReleaseNum={selectedT1ReleaseNum}
+					onSelectT0Release={(rel) => setSelectedT0ReleaseNum(rel)}
+					onSelectT1Release={(rel) => setSelectedT1ReleaseNum(rel)}
+					isLoadingWayback={isLoadingWayback}
 					features={features}
 					selectedFeatureId={selectedFeatureId}
-					canCurate={canCurate}
-					readOnlyReason={readOnlyReason}
-					busyFeatureId={busyFeatureId}
-					onSelectAndZoom={handleSelectAndZoom}
-					onConfirmFeature={(feat) => void handleConfirmOrRestore(feat)}
-					onOpenDismissModal={(feat) => {
-						setReviewProblem(null);
-						setDismissTarget(feat);
-					}}
+					focusTargetBounds={focusTargetBounds}
+					focusSequence={focusSequence}
+					onSelectFeature={(featureId) => setSelectedFeatureId(featureId)}
 				/>
-			)}
+			</div>
+
+			{adjustTarget ? (
+				<VertexEditor
+					key={adjustTarget.id}
+					title={`Ajustar vértices do polígono ${adjustTarget.properties.label}`}
+					polygon={adjustTarget.geometry}
+					originalPolygon={adjustTarget.properties.originalGeometry}
+					isSaving={busyFeatureId === adjustTarget.id}
+					onSave={(polygon) => void handleSaveVertices(adjustTarget, polygon)}
+					onRestoreOriginal={
+						adjustTarget.properties.isAdjusted ? () => void handleSaveVertices(adjustTarget, null) : undefined
+					}
+					onCancel={() => setAdjustTarget(null)}
+				/>
+			) : null}
+
+			<div id="curadoria" className="anchor-target">
+				{isLoadingFeatures ? (
+					<div className="flex items-center justify-center gap-2 py-8 text-xs text-slate-600">
+						<Spinner size="sm" />
+						<span>Carregando feições vetorizadas...</span>
+					</div>
+				) : (
+					<FeaturesCurationTable
+						features={features}
+						selectedFeatureId={selectedFeatureId}
+						canCurate={canCurate}
+						readOnlyReason={readOnlyReason}
+						busyFeatureId={busyFeatureId}
+						onSelectAndZoom={handleSelectAndZoom}
+						onConfirmFeature={(feat) => void handleConfirmOrRestore(feat)}
+						onAdjustVertices={(feat) => {
+							setReviewProblem(null);
+							setReviewSuccessMessage(null);
+							setAdjustTarget(feat);
+						}}
+						onOpenDismissModal={(feat) => {
+							setReviewProblem(null);
+							setDismissTarget(feat);
+						}}
+					/>
+				)}
 			</div>
 
 			<DismissFeatureModal
@@ -261,38 +297,11 @@ export function RunInspectionWorkbench({
 			/>
 
 			<div id="emissao" className="anchor-target">
-			{run.status === 'frozen' ? (
-				<FrozenExportCustodyCard runId={run.id} />
-			) : run.status === 'ready_for_review' && userRole === 'analyst' ? (
-				<Card className="border-brand-200 bg-brand-50/30">
-					<CardHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0">
-						<div className="space-y-1">
-							<CardTitle className="flex items-center gap-2">
-								<FileOutput className="h-4 w-4 text-brand-700" aria-hidden="true" />
-								Emissão Oficial da Carta-Imagem &amp; Pacote Técnico
-							</CardTitle>
-							<CardDescription>
-								{run.summary.activeFeatureCount} feição(ões) ativa(s) e{' '}
-								{run.summary.dismissedFeatureCount} descartada(s). A emissão gera o PDF 300 DPI + pacote .zip e congela permanentemente esta versão.
-							</CardDescription>
-						</div>
-
-						<Button variant="primary" className="w-full sm:w-auto" onClick={() => setExportModalOpen(true)}>
-							<FileOutput className="h-4 w-4" aria-hidden="true" />
-							Emitir carta-imagem e congelar versão
-						</Button>
-					</CardHeader>
-					<CardContent className="pt-0 text-xs text-slate-600">
-						Revise todos os polígonos no comparador acima antes de emitir o pacote final com selo criptográfico SHA-256.
-					</CardContent>
-				</Card>
-			) : (
-				<AlertBanner
-					variant="info"
-					title="Aguardando emissão cartográfica"
-					message="Esta versão encontra-se em revisão (ready_for_review) e aguarda solicitação de emissão oficial por um operador Analista."
+				<RunEmissionSection
+					run={run}
+					userRole={userRole}
+					onRequestExport={() => setExportModalOpen(true)}
 				/>
-			)}
 			</div>
 
 			<RequestExportModal
@@ -305,8 +314,8 @@ export function RunInspectionWorkbench({
 				supportedPaperFormats={supportedPaperFormats}
 				t0WaybackReleaseNum={selectedT0ReleaseNum}
 				t1WaybackReleaseNum={selectedT1ReleaseNum}
-				waybackT0Label={selectedT0Vintage?.effectiveDate ?? null}
-				waybackT1Label={selectedT1Vintage?.effectiveDate ?? null}
+				waybackT0Label={selectedT0Vintage?.effectiveDate}
+				waybackT1Label={selectedT1Vintage?.effectiveDate}
 				onClose={() => setExportModalOpen(false)}
 				onExportRequested={() => {
 					onExportStarted?.();

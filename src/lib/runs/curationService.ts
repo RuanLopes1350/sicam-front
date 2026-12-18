@@ -1,15 +1,9 @@
-import { clientEnv } from '@/config/env';
-import {
-	apiClient,
-	type CreateSicamApiClientOptions,
-	refreshSessionSingleFlight,
-	type SicamApiClient,
-	unwrapApiResult,
-} from '@/lib/api/client';
-import { ApiProblemError, parseProblemResponse } from '@/lib/api/problemDetails';
-import { getAccessToken } from '@/lib/api/tokenStore';
+import { apiClient, type CreateSicamApiClientOptions, type SicamApiClient, unwrapApiResult } from '@/lib/api/client';
+import { ApiProblemError } from '@/lib/api/problemDetails';
+import { fetchWithSession, throwProblemFrom } from '@/lib/api/sessionFetch';
 import { validateDismissalReason } from '@/lib/runs/curationLogic';
 import type {
+	AdjustFeatureGeometryBody,
 	ReviewFeatureBody,
 	ReviewFeatureResponse,
 	RunFeaturesGeoJsonResponse,
@@ -33,28 +27,7 @@ function isValidUuid(value: string): boolean {
 	return UUID_REGEX.test(value.trim());
 }
 
-function generateRequestId(): string {
-	if (typeof globalThis.crypto?.randomUUID === 'function') {
-		return globalThis.crypto.randomUUID();
-	}
-	return '00000000-0000-4000-8000-000000000000';
-}
-
-async function readBodySafely(response: Response): Promise<unknown> {
-	const text = await response.text();
-	if (!text) {
-		return null;
-	}
-	try {
-		return JSON.parse(text) as unknown;
-	} catch {
-		return text;
-	}
-}
-
-/**
- * Carrega polígonos vetorizados da execução em formato GeoJSON FeatureCollection para o MapLibre GL e curadoria.
- */
+// Carrega polígonos vetorizados da execução em formato GeoJSON FeatureCollection para o MapLibre GL e curadoria.
 export async function listRunFeaturesGeoJson(
 	runId: string,
 	query?: Omit<RunFeaturesQuery, 'format'>,
@@ -88,9 +61,7 @@ export async function listRunFeaturesGeoJson(
 	return data;
 }
 
-/**
- * Confirma ou descarta polígono como ruído (dismissed_noise >= 15 chars) com recálculo imediato no PostGIS.
- */
+// Confirma ou descarta polígono como ruído (dismissed_noise >= 15 chars) com recálculo imediato no PostGIS.
 export async function reviewRunFeature(
 	runId: string,
 	featureId: string,
@@ -135,9 +106,22 @@ export async function reviewRunFeature(
 	return unwrapApiResult(result);
 }
 
-/**
- * Faz download autenticado em streaming (Bearer) da evidência PNG armazenada no bucket S3 privado.
- */
+// Troca os vértices de um polígono detectado. null volta ao contorno que o sistema detectou.
+export async function adjustRunFeatureGeometry(
+	runId: string,
+	featureId: string,
+	geomGeoJson: AdjustFeatureGeometryBody['geomGeoJson'],
+	client: SicamApiClient = apiClient,
+): Promise<ReviewFeatureResponse> {
+	const result = await client.PUT('/api/v1/runs/{runId}/features/{featureId}/geometry', {
+		params: { path: { runId, featureId } },
+		body: { geomGeoJson },
+	});
+
+	return unwrapApiResult(result);
+}
+
+// Faz download autenticado em streaming (Bearer) da evidência PNG armazenada no bucket S3 privado.
 export async function fetchRunRasterBlob(
 	runId: string,
 	assetType: RunRasterAssetType,
@@ -156,49 +140,18 @@ export async function fetchRunRasterBlob(
 		});
 	}
 
-	const baseUrl = (options?.baseUrl ?? clientEnv.API_BASE_URL).replace(/\/+$/, '');
-	const fetchImpl =
-		options?.fetchImpl ?? ((input: Request) => globalThis.fetch.call(globalThis, input));
-	const correlationId = generateRequestId();
 	const safeUpscale =
 		options?.upscale && options.upscale > 1 ? Math.min(4, Math.round(options.upscale)) : 1;
 	const querySuffix = safeUpscale > 1 ? `?upscale=${safeUpscale}` : '';
-	const url = `${baseUrl}/api/v1/runs/${runId.trim()}/rasters/${assetType}${querySuffix}`;
-
-	const send = (bearerToken: string | null): Promise<Response> => {
-		const headers = new Headers();
-		headers.set('x-request-id', correlationId);
-		if (bearerToken) {
-			headers.set('authorization', `Bearer ${bearerToken}`);
-		}
-		return fetchImpl(
-			new Request(url, {
-				method: 'GET',
-				credentials: 'include',
-				headers,
-				signal: options?.signal,
-			}),
-		);
-	};
-
-	let response = await send(getAccessToken());
-	if (response.status === 401 && !options?.signal?.aborted) {
-		const refreshed = await refreshSessionSingleFlight({ baseUrl, fetchImpl });
-		if (refreshed) {
-			response = await send(refreshed);
-		}
-	}
-
+	const response = await fetchWithSession(`/api/v1/runs/${runId.trim()}/rasters/${assetType}${querySuffix}`, options);
 	if (!response.ok) {
-		throw parseProblemResponse(response.status, await readBodySafely(response));
+		return throwProblemFrom(response);
 	}
 
 	return response.blob();
 }
 
-/**
- * Consulta as safras históricas locais Esri Wayback para comparação visual em alta resolução no slider.
- */
+// Consulta as safras históricas locais Esri Wayback para comparação visual em alta resolução no slider.
 export async function fetchRunWaybackTimeline(
 	runId: string,
 	client: SicamApiClient = apiClient,

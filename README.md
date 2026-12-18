@@ -67,17 +67,42 @@ flowchart TB
 
 ### 2.4 Matriz de Rotas e Perfis (RBAC)
 
-| Rota | Menu na Barra | Perfis Permitidos | Finalidade |
-| :--- | :--- | :--- | :--- |
-| `/login` | - | Público | Autenticação institucional com e-mail e senha. |
-| `/cases` | `Casos & Cartas-Imagem` | `analyst`, `auditor`, `admin` | Consulta espacial, filtros, mapa geral de AOIs e histórico de versões. |
-| `/cases/new` | *(botão na lista de casos)* | `analyst` | Criação de Caso, busca de município IBGE e desenho/upload de AOI. |
-| `/cases/[caseId]` | *(detalhe do caso)* | `analyst`, `auditor`, `admin` | Ficha geodésica imutável, edição de metadados textuais (`analyst`) e versões `v1..vN`. |
-| `/cases/[caseId]/analysis/new` | *(fluxo do caso)* | `analyst` | Busca STAC $T_0/T_1$, miniaturas, alerta de sazonalidade e seleção de preset espectral. |
-| `/cases/[caseId]/runs/[runId]` | *(execução do caso)* | `analyst`, `auditor`, `admin` | Progresso SSE ao vivo, cortina $T_0 \times T_1$, curadoria de feições (`analyst`), emissão A3/A4 e downloads `FROZEN`. |
-| `/integrity` | `Verificar Integridade` | `analyst`, `auditor`, `admin` | Verificação SHA-256 por hash hexadecimal ou upload streaming de `.pdf`/`.zip` (até 100 MB). |
-| `/audit-logs` | `Trilha de Auditoria` | `admin`, `auditor` | Consulta paginada por cursor (`keyset`) da trilha *append-only*. |
-| `/admin/users` | `Operadores & Perfis` | `admin` | Cadastro, alteração de perfil e bloqueio imediato de operadores. |
+- **`/login`**
+  - Menu na Barra: -
+  - Perfis Permitidos: Público
+  - Finalidade: Autenticação institucional com e-mail e senha.
+- **`/cases`**
+  - Menu na Barra: `Casos & Cartas-Imagem`
+  - Perfis Permitidos: `analyst`, `auditor`, `admin`
+  - Finalidade: Consulta espacial, filtros, mapa geral de AOIs e histórico de versões.
+- **`/cases/new`**
+  - Menu na Barra: *(botão na lista de casos)*
+  - Perfis Permitidos: `analyst`
+  - Finalidade: Criação de Caso, busca de município IBGE e desenho/upload de AOI.
+- **`/cases/[caseId]`**
+  - Menu na Barra: *(detalhe do caso)*
+  - Perfis Permitidos: `analyst`, `auditor`, `admin`
+  - Finalidade: Ficha geodésica imutável, edição de metadados textuais (`analyst`) e versões `v1..vN`.
+- **`/cases/[caseId]/analysis/new`**
+  - Menu na Barra: *(fluxo do caso)*
+  - Perfis Permitidos: `analyst`
+  - Finalidade: Busca STAC $T_0/T_1$, miniaturas, alerta de sazonalidade e seleção de preset espectral.
+- **`/cases/[caseId]/runs/[runId]`**
+  - Menu na Barra: *(execução do caso)*
+  - Perfis Permitidos: `analyst`, `auditor`, `admin`
+  - Finalidade: Progresso SSE ao vivo, cortina $T_0 \times T_1$, curadoria de feições (`analyst`), emissão A3/A4 e downloads `FROZEN`.
+- **`/integrity`**
+  - Menu na Barra: `Verificar Integridade`
+  - Perfis Permitidos: `analyst`, `auditor`, `admin`
+  - Finalidade: Verificação SHA-256 por hash hexadecimal ou upload streaming de `.pdf`/`.zip` (até 100 MB).
+- **`/audit-logs`**
+  - Menu na Barra: `Trilha de Auditoria`
+  - Perfis Permitidos: `admin`, `auditor`
+  - Finalidade: Consulta paginada por cursor (`keyset`) da trilha *append-only*.
+- **`/admin/users`**
+  - Menu na Barra: `Operadores & Perfis`
+  - Perfis Permitidos: `admin`
+  - Finalidade: Cadastro, alteração de perfil e bloqueio imediato de operadores.
 
 ---
 
@@ -94,11 +119,15 @@ cp .env.example .env.local
 
 Variáveis disponíveis (`.env.example` / `src/config/env.ts` / `scripts/syncOpenApi.mjs`):
 
-| Variável | Padrão | Uso |
-| :--- | :--- | :--- |
-| `NEXT_PUBLIC_API_BASE_URL` | `http://localhost:3333` | URL base da API consumida no navegador. Deixe vazio (`""`) **apenas** quando servido atrás do reverse proxy Traefik v3 sob a mesma origem. **Importante:** por ser `NEXT_PUBLIC_*`, é injetada no momento do `next build`. |
-| `OPENAPI_SPEC_URL` | *(opcional)* | URL da spec OpenAPI 3.1 viva (ex.: `http://localhost:3333/docs/openapi.json`) usada por `pnpm api:sync`. |
-| `OPENAPI_SPEC_PATH` | `../sicam-api/openapi/openapi.v1.json` *(fallback)* | Caminho local alternativo do `openapi.v1.json` usado por `pnpm api:sync`. |
+- **`NEXT_PUBLIC_API_BASE_URL`**
+  - Padrão: `http://localhost:3333`
+  - Uso: URL base da API consumida no navegador. Deixe vazio (`""`) **apenas** quando servido atrás do reverse proxy Traefik v3 sob a mesma origem. **Importante:** por ser `NEXT_PUBLIC_*`, é injetada no momento do `next build`.
+- **`OPENAPI_SPEC_URL`**
+  - Padrão: *(opcional)*
+  - Uso: URL da spec OpenAPI 3.1 viva (ex.: `http://localhost:3333/docs/openapi.json`) usada por `pnpm api:sync`.
+- **`OPENAPI_SPEC_PATH`**
+  - Padrão: `../sicam-api/openapi/openapi.v1.json` *(fallback)*
+  - Uso: Caminho local alternativo do `openapi.v1.json` usado por `pnpm api:sync`.
 
 ---
 
@@ -169,15 +198,13 @@ pnpm api:sync
 
 ## 6. Scripts Disponíveis e Suíte de Testes
 
-| Comando | Descrição |
-| :--- | :--- |
-| `pnpm dev` | Servidor de desenvolvimento Next.js na porta `5173`. |
-| `pnpm build` | Build de produção (`output: 'standalone'`). |
-| `pnpm start` | Executa o build de produção na porta `5173`. |
-| `pnpm typecheck` | Checagem estrita TypeScript (`tsc --noEmit`). |
-| `pnpm test` | Executa todos os testes Vitest (autenticação, RBAC, cliente OpenAPI, geodésia AOI, STAC/sazonalidade, SSE parser, curadoria e exportação). |
-| `pnpm test:watch` | Executa Vitest em modo interativo. |
-| `pnpm api:sync` | Sincroniza `openapi/openapi.v1.json` e regenera `src/types/generated/openapi.d.ts`. |
+- `pnpm dev`: Servidor de desenvolvimento Next.js na porta `5173`.
+- `pnpm build`: Build de produção (`output: 'standalone'`).
+- `pnpm start`: Executa o build de produção na porta `5173`.
+- `pnpm typecheck`: Checagem estrita TypeScript (`tsc --noEmit`).
+- `pnpm test`: Executa todos os testes Vitest (autenticação, RBAC, cliente OpenAPI, geodésia AOI, STAC/sazonalidade, SSE parser, curadoria e exportação).
+- `pnpm test:watch`: Executa Vitest em modo interativo.
+- `pnpm api:sync`: Sincroniza `openapi/openapi.v1.json` e regenera `src/types/generated/openapi.d.ts`.
 
 Verificação completa antes de publicar alterações:
 

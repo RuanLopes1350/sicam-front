@@ -23,11 +23,9 @@ O ciclo completo segue 5 grandes passos:
 
 Cada pessoa entra no sistema com um perfil definido pelo Administrador:
 
-| Perfil | O que pode fazer na plataforma |
-| :--- | :--- |
-| **Analista** | Criar novos Casos, desenhar áreas no mapa, buscar imagens de satélite, iniciar análises, descartar falsos positivos, emitir Cartas-Imagem oficiais, criar novas versões e verificar autenticidade de arquivos. |
-| **Auditor** | Visualizar todos os Casos, análises, cortinas comparativas e mapas (somente leitura), baixar documentos emitidos, verificar autenticidade de arquivos e consultar a **Trilha de Auditoria**. |
-| **Administrador** | Cadastrar novos usuários, mudar perfis, desativar acessos imediatamente, além de consultar Casos, verificar autenticidade e acompanhar a **Trilha de Auditoria**. |
+- **Analista**: Criar novos Casos, desenhar áreas no mapa, buscar imagens de satélite, iniciar análises, descartar falsos positivos, emitir Cartas-Imagem oficiais, criar novas versões e verificar autenticidade de arquivos.
+- **Auditor**: Visualizar todos os Casos, análises, cortinas comparativas e mapas (somente leitura), baixar documentos emitidos, verificar autenticidade de arquivos e consultar a **Trilha de Auditoria**.
+- **Administrador**: Cadastrar novos usuários, mudar perfis, desativar acessos imediatamente, além de consultar Casos, verificar autenticidade e acompanhar a **Trilha de Auditoria**.
 
 ---
 

@@ -21,6 +21,7 @@ export const AUDIT_ACTION_META: Record<AuditAction, AuditActionMeta> = {
 	run_completed: { label: 'Análise concluída', badgeVariant: 'success' },
 	run_failed: { label: 'Falha na análise', badgeVariant: 'danger' },
 	feature_reviewed: { label: 'Feição curada', badgeVariant: 'warning' },
+	feature_geometry_adjusted: { label: 'Vértices ajustados', badgeVariant: 'warning' },
 	export_requested: { label: 'Exportação solicitada', badgeVariant: 'info' },
 	export_generated: { label: 'Pacote gerado (FROZEN)', badgeVariant: 'frozen' },
 	export_downloaded: { label: 'Download de artefato', badgeVariant: 'neutral' },
@@ -57,9 +58,7 @@ export function isValidUuid(value: string): boolean {
 	return UUID_REGEX.test(value.trim());
 }
 
-/**
- * Converte data/hora local de formulário HTML ou string ISO em ISO 8601 UTC aceito pela API.
- */
+// Converte data/hora local de formulário HTML ou string ISO em ISO 8601 UTC aceito pela API.
 export function toIsoUtcDateTime(localOrIsoValue: string): string | undefined {
 	const trimmed = localOrIsoValue.trim();
 	if (!trimmed) {
@@ -72,9 +71,7 @@ export function toIsoUtcDateTime(localOrIsoValue: string): string | undefined {
 	return parsed.toISOString();
 }
 
-/**
- * Consulta a trilha de auditoria append-only com filtros e paginação keyset por seqId.
- */
+// Consulta a trilha de auditoria append-only com filtros e paginação keyset por seqId.
 export async function listAuditLogs(
 	query?: AuditLogsQuery,
 	client: SicamApiClient = apiClient,
