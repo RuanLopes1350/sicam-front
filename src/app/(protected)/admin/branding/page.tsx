@@ -129,11 +129,8 @@ function BrandingContent() {
 	}
 
 	return (
-		<div className="space-y-5">
-			<PageHeader
-				title="Identidade visual"
-				description="Logo e nome da organização impressos no cabeçalho dos PDFs e das pranchas (carta-imagem e série multitemporal)."
-			/>
+		<div className="flex min-h-0 flex-1 flex-col gap-3">
+			<PageHeader title="Cabeçalho da carta" />
 			{error ? <AlertBanner variant="error" message={error} /> : null}
 			{ok ? <AlertBanner variant="success" message={ok} /> : null}
 			<Card>

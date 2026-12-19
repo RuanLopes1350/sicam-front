@@ -29,14 +29,19 @@ vi.mock('@/components/cases/AoiDrawingMap', () => ({
 		<div>
 			<span>mapa aoi={props.aoi ? 'sim' : 'nao'} foco={props.focusSequence} municipio={props.municipalityShape ? 'forma' : props.municipalityBbox ? 'bbox' : 'nenhum'} uf={props.stateShape ? 'sim' : 'nao'} pais={props.countryShape ? 'sim' : 'nao'}</span>
 			<button type="button" onClick={() => props.onChangeAoi({ type: 'Polygon', coordinates: [[[-60.2, -12.7], [-60.1, -12.7], [-60.1, -12.6], [-60.2, -12.6], [-60.2, -12.7]]] })}>desenhar-falso</button>
+			<button type="button" onClick={() => props.onChangeAoi({ type: 'Polygon', coordinates: [[[-60.2, -12.7], [-60.1999, -12.7], [-60.1999, -12.6999], [-60.2, -12.7]]] })}>desenhar-pequeno</button>
 			<button type="button" onClick={props.onOpenGeoJsonModal}>abrir-importacao</button>
 		</div>
 	),
 }));
 vi.mock('@/components/cases/AoiMetricsPanel', () => ({ AoiMetricsPanel: ({ hasGeometry }: { hasGeometry: boolean }) => <span>metricas geometria={String(hasGeometry)}</span> }));
 vi.mock('@/components/cases/CreateCaseForm', () => ({
-	CreateCaseForm: ({ isSubmitting, onSubmitCase }: { isSubmitting: boolean; onSubmitCase: (payload: unknown) => void }) => (
-		<button type="button" disabled={isSubmitting} onClick={() => onSubmitCase({ title: 'Lote' })}>protocolar-falso</button>
+	CREATE_CASE_FORM_ID: 'create-case-form',
+	CreateCaseForm: ({ isSubmitting, onSubmitCase, onInvalid }: { isSubmitting: boolean; onSubmitCase: (payload: unknown) => void; onInvalid?: () => void }) => (
+		<div>
+			<button type="button" disabled={isSubmitting} onClick={() => onSubmitCase({ title: 'Lote' })}>protocolar-falso</button>
+			<button type="button" onClick={onInvalid}>formulario-invalido</button>
+		</div>
 	),
 }));
 vi.mock('@/components/cases/GeoImportPanel', () => ({
@@ -104,19 +109,19 @@ describe('página de novo caso - casos de borda', () => {
 describe('página de novo caso', () => {
 	it('só analista entra; abre já no estado padrão da organização com contornos', async () => {
 		renderAs('auditor', <NewCasePage />);
-		expect(screen.queryByText(/Novo caso de análise/)).toBeNull();
+		expect(screen.queryByText('Novo caso')).toBeNull();
 		cleanup();
 
 		renderAs('analyst', <NewCasePage />);
 		expect(await screen.findByText(/uf=sim pais=sim/)).toBeTruthy();
-		expect(screen.getByLabelText('UF (IBGE)')).toHaveProperty('value', 'RO');
+		expect(screen.getByLabelText('Estado')).toHaveProperty('value', 'RO');
 		expect(getStateOutline).toHaveBeenCalledWith('RO');
 	});
 
 	it('sem estado padrão válido usa o primeiro; se as consultas falham o operador escolhe', async () => {
 		vi.mocked(getBranding).mockResolvedValue({ defaultUf: 'XX' } as never);
 		renderAs('analyst', <NewCasePage />);
-		await waitFor(() => expect(screen.getByLabelText('UF (IBGE)')).toHaveProperty('value', 'AC'));
+		await waitFor(() => expect(screen.getByLabelText('Estado')).toHaveProperty('value', 'AC'));
 		cleanup();
 
 		vi.mocked(getBranding).mockRejectedValue(new Error('sem rede'));
@@ -131,7 +136,7 @@ describe('página de novo caso', () => {
 		renderAs('analyst', <NewCasePage />);
 
 		expect(await screen.findByText(/uf=nao/)).toBeTruthy();
-		expect(screen.getByLabelText('UF (IBGE)')).toHaveProperty('value', '');
+		expect(screen.getByLabelText('Estado')).toHaveProperty('value', '');
 	});
 
 	it('trocar de UF enquadra o novo estado e esquece o município', async () => {
@@ -139,11 +144,11 @@ describe('página de novo caso', () => {
 		await screen.findByText(/uf=sim/);
 		const focusBefore = screen.getByText(/foco=/).textContent;
 
-		fireEvent.change(screen.getByLabelText('UF (IBGE)'), { target: { value: 'AC' } });
+		fireEvent.change(screen.getByLabelText('Estado'), { target: { value: 'AC' } });
 
 		await waitFor(() => expect(getStateOutline).toHaveBeenLastCalledWith('AC'));
 		expect(screen.getByText(/foco=/).textContent).not.toBe(focusBefore);
-		fireEvent.change(screen.getByLabelText('UF (IBGE)'), { target: { value: '' } });
+		fireEvent.change(screen.getByLabelText('Estado'), { target: { value: '' } });
 		await screen.findByText(/uf=nao/);
 	});
 
@@ -151,14 +156,14 @@ describe('página de novo caso', () => {
 		renderAs('analyst', <NewCasePage />);
 		await screen.findByText(/uf=sim/);
 
-		fireEvent.change(screen.getByLabelText(/Navegação rápida/), { target: { value: 'Vil' } });
+		fireEvent.change(screen.getByLabelText('Município'), { target: { value: 'Vil' } });
 		fireEvent.click(await screen.findByRole('button', { name: /Vilhena - RO/ }));
 		expect(await screen.findByText(/municipio=forma/)).toBeTruthy();
 
 		vi.mocked(getMunicipalityGeometry).mockRejectedValue(new Error('sem rede'));
 		fireEvent.click(screen.getByRole('button', { name: 'Remover foco' }));
 		await screen.findByText(/municipio=nenhum/);
-		fireEvent.change(screen.getByLabelText(/Navegação rápida/), { target: { value: 'Vil' } });
+		fireEvent.change(screen.getByLabelText('Município'), { target: { value: 'Vil' } });
 		fireEvent.click(await screen.findByRole('button', { name: /Vilhena - RO/ }));
 		expect(await screen.findByText(/municipio=bbox/)).toBeTruthy();
 	});
@@ -212,5 +217,32 @@ describe('janela de importação de arquivo', () => {
 
 		fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
 		expect(onClose).toHaveBeenCalledTimes(2);
+	});
+});
+
+describe('página de novo caso - etapas e rodapé', () => {
+	it('o formulário que barra o envio leva quem preenche até a etapa Caso', async () => {
+		renderAs('analyst', <NewCasePage />);
+		await screen.findByText(/uf=sim pais=sim/);
+		expect(screen.getByRole('tab', { name: 'Local' }).getAttribute('aria-selected')).toBe('true');
+
+		fireEvent.click(screen.getByText('formulario-invalido'));
+
+		expect(screen.getByRole('tab', { name: 'Caso' }).getAttribute('aria-selected')).toBe('true');
+	});
+
+	it('o rodapé mostra a área desenhada: dica sem desenho, e o criar caso só com área válida', async () => {
+		renderAs('analyst', <NewCasePage />);
+		await screen.findByText(/uf=sim pais=sim/);
+		expect(screen.getByText('Desenhe a área no mapa')).toBeTruthy();
+		expect((screen.getByRole('button', { name: /Criar caso/ }) as HTMLButtonElement).disabled).toBe(true);
+
+		fireEvent.click(screen.getByText('desenhar-falso'));
+		expect(screen.queryByText('Desenhe a área no mapa')).toBeNull();
+		expect((screen.getByRole('button', { name: /Criar caso/ }) as HTMLButtonElement).disabled).toBe(false);
+
+		// Uma área minúscula passa a valer como inválida e desliga o botão
+		fireEvent.click(screen.getByText('desenhar-pequeno'));
+		expect((screen.getByRole('button', { name: /Criar caso/ }) as HTMLButtonElement).disabled).toBe(true);
 	});
 });

@@ -33,7 +33,7 @@ function validateNewOperatorFields(
 		return 'Informe a matrícula funcional com pelo menos 2 caracteres.';
 	}
 	if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-		return 'Informe um e-mail institucional válido.';
+		return 'Informe um e-mail válido.';
 	}
 	if (password.length < MIN_PASSWORD_LENGTH) {
 		return `A política de segurança exige senha com no mínimo ${MIN_PASSWORD_LENGTH} caracteres.`;

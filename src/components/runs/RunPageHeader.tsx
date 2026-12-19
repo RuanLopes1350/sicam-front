@@ -1,5 +1,4 @@
-import { ArrowLeft, RefreshCw } from 'lucide-react';
-import Link from 'next/link';
+import { RefreshCw } from 'lucide-react';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -21,36 +20,30 @@ export function RunPageHeader(props: {
 
 	return (
 		<PageHeader
-			eyebrow={
+			parents={[
+				{ label: 'Casos', href: '/cases' },
+				{ label: caseData.title, href: `/cases/${caseData.id}` },
+			]}
+			title={`Execução v${runData.version}`}
+			meta={
 				<>
-					<span className="rounded-md bg-brand-900 px-2.5 py-0.5 font-mono text-xs font-bold text-white">
+					<span className="rounded-md bg-slate-900 px-2 py-0.5 font-mono text-xs font-bold text-white">
 						{caseData.protocolCode}
 					</span>
-					<Badge variant="neutral">Execução v{runData.version}</Badge>
 					<Badge variant={statusMeta.badgeVariant}>{statusMeta.label}</Badge>
 				</>
 			}
-			title={caseData.title}
 			actions={
-				<>
-					<Link
-						href={`/cases/${caseData.id}`}
-						className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-brand-600 bg-white px-3 text-xs font-semibold text-brand-700 hover:bg-brand-50 sm:min-h-8"
-					>
-						<ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-						Dossiê do caso
-					</Link>
-					<Button size="sm" variant="outline" isLoading={props.isRefreshing} onClick={props.onRefresh}>
-						<RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-						Atualizar estado
-					</Button>
-				</>
+				<Button size="sm" variant="outline" isLoading={props.isRefreshing} onClick={props.onRefresh}>
+					<RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+					Atualizar
+				</Button>
 			}
 		/>
 	);
 }
 
-// Faixa com os dados fixos da execução: área da AOI, município e identificador
+// Dados fixos da execução: área da AOI, município e identificador
 export function RunFactsStrip(props: { caseData: CaseDetailResponse; runId: string }) {
 	const { caseData } = props;
 	const municipalityText = caseData.primaryMunicipality

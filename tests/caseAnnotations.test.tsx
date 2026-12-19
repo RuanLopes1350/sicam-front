@@ -35,9 +35,9 @@ describe('Dano ambiental e ponto de referência', () => {
 			renderToStaticMarkup(
 				<CaseAnnotationsCard caseId="abc" aoi={AOI} annotations={annotations} canEdit={canEdit} onSaved={() => {}} />,
 			);
-		expect(render(true)).toContain('Desenhar polígono de dano');
+		expect(render(true)).toContain('Desenhar dano');
 		expect(render(true)).toContain('Remover polígono 1');
-		expect(render(false)).not.toContain('Desenhar polígono de dano');
+		expect(render(false)).not.toContain('Desenhar dano');
 		expect(render(false)).not.toContain('Remover polígono 1');
 		expect(render(false)).toContain('19,5');
 	});

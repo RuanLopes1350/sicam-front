@@ -3,9 +3,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { CasesCardItem } from '@/components/cases/CasesCardItem';
 import { CasesTableRow } from '@/components/cases/CasesTableRow';
-import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Spinner } from '@/components/ui/Spinner';
 import type { CaseListItem, CasesListResponse } from '@/types/api';
 
@@ -19,13 +17,13 @@ export interface CasesListTableProps {
 }
 
 const TABLE_COLUMNS = [
-	{ label: 'Protocolo / Ref.', alignRight: false },
-	{ label: 'Título do Caso', alignRight: false },
-	{ label: 'Município / UF', alignRight: false },
-	{ label: 'Área AOI', alignRight: false },
+	{ label: 'Protocolo', alignRight: false },
+	{ label: 'Título', alignRight: false },
+	{ label: 'Município', alignRight: false },
+	{ label: 'Área', alignRight: false },
 	{ label: 'Execuções', alignRight: false },
-	{ label: 'Responsável / Data', alignRight: false },
-	{ label: 'Ações', alignRight: true },
+	{ label: 'Criado por', alignRight: false },
+	{ label: '', alignRight: true },
 ];
 
 // Rodapé com "Página X de Y" e os botões Anterior e Próxima
@@ -35,9 +33,9 @@ function CasesPagination({
 	onPageChange,
 }: Pick<CasesListTableProps, 'pagination' | 'isLoading' | 'onPageChange'>) {
 	return (
-		<div className="flex flex-wrap items-center justify-between gap-3 border-t border-surface-border bg-surface-subtle/70 px-4 py-3 sm:px-5 text-xs text-slate-600">
+		<div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-surface-border bg-white px-4 py-2.5 text-xs text-slate-600">
 			<span>
-				Página <strong>{pagination.page}</strong> de <strong>{Math.max(1, pagination.totalPages)}</strong>
+				<strong>{pagination.total}</strong> casos · página <strong>{pagination.page}</strong> de <strong>{Math.max(1, pagination.totalPages)}</strong>
 			</span>
 
 			<div className="flex items-center gap-2">
@@ -90,9 +88,9 @@ function CasesListBody({
 
 	return (
 		<>
-			<div className="scroll-x hidden lg:block">
+			<div className="hidden lg:block">
 				<table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-					<thead className="bg-surface-subtle text-[11px] font-bold uppercase tracking-wider text-slate-600">
+					<thead className="sticky top-0 z-10 bg-surface-subtle text-[11px] font-semibold uppercase tracking-wider text-slate-500">
 						<tr>
 							{TABLE_COLUMNS.map((column) => (
 								<th
@@ -141,27 +139,16 @@ export function CasesListTable({
 	onFocusCase,
 }: CasesListTableProps) {
 	return (
-		<Card>
-			<CardHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0">
-				<div className="space-y-1">
-					<CardTitle>Acervo de Casos de Análise Multitemporal</CardTitle>
-					<CardDescription>
-						Áreas de Interesse (AOIs) protocoladas em SIRGAS 2000 UTM com histórico de execuções versionadas.
-					</CardDescription>
-				</div>
-
-				<Badge variant="neutral">Total registrado: {pagination.total}</Badge>
-			</CardHeader>
-
-			<CardContent className="p-0">
+		<div className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-surface-border bg-white">
+			<div className="min-h-0 flex-1 overflow-auto">
 				<CasesListBody
 					items={items}
 					selectedCaseId={selectedCaseId}
 					isLoading={isLoading}
 					onFocusCase={onFocusCase}
 				/>
-				<CasesPagination pagination={pagination} isLoading={isLoading} onPageChange={onPageChange} />
-			</CardContent>
-		</Card>
+			</div>
+			<CasesPagination pagination={pagination} isLoading={isLoading} onPageChange={onPageChange} />
+		</div>
 	);
 }

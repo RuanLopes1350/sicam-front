@@ -100,16 +100,24 @@ describe('formulário de criação do caso', () => {
 		fireEvent.change(screen.getByLabelText(label), { target: { value } });
 	}
 
-	it('sem AOI válida o botão fica desligado', () => {
-		render(<CreateCaseForm aoi={null} evaluation={emptyEvaluation} isSubmitting={false} onSubmitCase={vi.fn()} />);
-		expect(screen.getByRole('button', { name: /Protocolar Caso/ })).toHaveProperty('disabled', true);
+	// O botão de enviar fica fora do formulário (no rodapé do painel da tela): aqui o envio é feito pelo próprio formulário
+	const submitForm = (container: HTMLElement) => fireEvent.submit(container.querySelector('form')!);
+
+	it('sem AOI válida o envio é recusado com aviso, e a tela é avisada', () => {
+		const onInvalid = vi.fn();
+		const { container } = render(<CreateCaseForm aoi={null} evaluation={{ ...emptyEvaluation, issues: [] }} isSubmitting={false} onSubmitCase={vi.fn()} onInvalid={onInvalid} />);
+		typeInto(/^Título/, 'Lote Sul');
+		submitForm(container);
+
+		expect(screen.getByText(/Delimite uma área de interesse válida/)).toBeTruthy();
+		expect(onInvalid).toHaveBeenCalledTimes(1);
 	});
 
 	it('título curto demais é recusado', () => {
 		const onSubmitCase = vi.fn();
-		render(<CreateCaseForm aoi={SQUARE} evaluation={validEvaluation} isSubmitting={false} onSubmitCase={onSubmitCase} />);
-		typeInto(/Título do caso/, 'ab');
-		fireEvent.click(screen.getByRole('button', { name: /Protocolar Caso/ }));
+		const { container } = render(<CreateCaseForm aoi={SQUARE} evaluation={validEvaluation} isSubmitting={false} onSubmitCase={onSubmitCase} />);
+		typeInto(/^Título/, 'ab');
+		submitForm(container);
 
 		expect(screen.getByText(/no mínimo 3 caracteres/)).toBeTruthy();
 		expect(onSubmitCase).not.toHaveBeenCalled();
@@ -117,20 +125,20 @@ describe('formulário de criação do caso', () => {
 
 	it('AOI inválida mostra o primeiro problema, ou um texto padrão quando não há nenhum', () => {
 		const { container, rerender } = render(<CreateCaseForm aoi={SQUARE} evaluation={{ ...validEvaluation, isValid: false, issues: ['Área pequena demais.'] }} isSubmitting={false} onSubmitCase={vi.fn()} />);
-		typeInto(/Título do caso/, 'Lote Sul');
+		typeInto(/^Título/, 'Lote Sul');
 		fireEvent.submit(container.querySelector('form')!);
 		expect(screen.getByText('Área pequena demais.')).toBeTruthy();
 
 		rerender(<CreateCaseForm aoi={null} evaluation={{ ...emptyEvaluation, issues: [] }} isSubmitting={false} onSubmitCase={vi.fn()} />);
 		fireEvent.submit(container.querySelector('form')!);
-		expect(screen.getByText(/Delimite uma Área de Interesse/)).toBeTruthy();
+		expect(screen.getByText(/Delimite uma área de interesse/)).toBeTruthy();
 	});
 
 	it('envia os dados limpos, com vazios como nulo', () => {
 		const onSubmitCase = vi.fn();
-		render(<CreateCaseForm aoi={SQUARE} evaluation={validEvaluation} isSubmitting={false} onSubmitCase={onSubmitCase} />);
-		typeInto(/Título do caso/, '  Lote Sul  ');
-		fireEvent.click(screen.getByRole('button', { name: /Protocolar Caso/ }));
+		const { container } = render(<CreateCaseForm aoi={SQUARE} evaluation={validEvaluation} isSubmitting={false} onSubmitCase={onSubmitCase} />);
+		typeInto(/^Título/, '  Lote Sul  ');
+		submitForm(container);
 
 		expect(onSubmitCase).toHaveBeenCalledWith({
 			title: 'Lote Sul',
@@ -145,14 +153,14 @@ describe('formulário de criação do caso', () => {
 
 	it('envia também referência, descrição e responsável quando preenchidos', () => {
 		const onSubmitCase = vi.fn();
-		render(<CreateCaseForm aoi={SQUARE} evaluation={validEvaluation} isSubmitting={false} onSubmitCase={onSubmitCase} />);
-		typeInto(/Título do caso/, 'Lote Sul');
+		const { container } = render(<CreateCaseForm aoi={SQUARE} evaluation={validEvaluation} isSubmitting={false} onSubmitCase={onSubmitCase} />);
+		typeInto(/^Título/, 'Lote Sul');
 		typeInto(/Referência externa/, ' SEI 1 ');
-		typeInto(/Descrição e observações/, ' texto ');
+		typeInto(/Observações/, ' texto ');
 		typeInto('Nome', ' Fulano Fictício ');
 		typeInto(/CPF/, '000.000.000-00');
 		typeInto(/Município do responsável/, 'Vilhena');
-		fireEvent.click(screen.getByRole('button', { name: /Protocolar Caso/ }));
+		submitForm(container);
 
 		expect(onSubmitCase.mock.calls[0]![0]).toMatchObject({ externalRef: 'SEI 1', description: 'texto', responsibleName: 'Fulano Fictício', responsibleDocument: '000.000.000-00', responsibleMunicipality: 'Vilhena' });
 	});

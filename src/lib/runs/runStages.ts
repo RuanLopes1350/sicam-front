@@ -174,6 +174,7 @@ export function deriveExportIdempotencyFingerprint(
 	observations: string,
 	t0WaybackReleaseNum?: number | null,
 	t1WaybackReleaseNum?: number | null,
+	acknowledgeUnreviewed = false,
 ): string {
 	return JSON.stringify({
 		runId,
@@ -181,5 +182,6 @@ export function deriveExportIdempotencyFingerprint(
 		observations: observations.trim(),
 		t0WaybackReleaseNum: t0WaybackReleaseNum ?? null,
 		t1WaybackReleaseNum: t1WaybackReleaseNum ?? null,
+		acknowledgeUnreviewed,
 	});
 }

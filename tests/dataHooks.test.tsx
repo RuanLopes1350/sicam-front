@@ -99,15 +99,15 @@ describe('histórico em alta resolução (Wayback)', () => {
 		expect(fetchRunWaybackTimeline).not.toHaveBeenCalled();
 	});
 
-	it('escolhe a safra mais antiga e a mais recente quando a API não indica', async () => {
+	it('quando a API não indica safra, nenhuma é escolhida: não troca por a mais antiga nem a mais nova', async () => {
 		vi.mocked(fetchRunWaybackTimeline).mockResolvedValue(TIMELINE);
 		const { result } = renderHook(() => useRunWayback('r1'));
 
 		await waitFor(() => expect(result.current.vintages).toHaveLength(2));
 		expect(result.current.maxZoom).toBe(18);
-		expect(result.current.selectedT0ReleaseNum).toBe(10);
-		expect(result.current.selectedT1ReleaseNum).toBe(30);
-		expect(result.current.selectedT0Vintage?.label).toBe('B');
+		expect(result.current.selectedT0ReleaseNum).toBeNull();
+		expect(result.current.selectedT1ReleaseNum).toBeNull();
+		expect(result.current.selectedT0Vintage).toBeUndefined();
 	});
 
 	it('usa as safras indicadas pela API e deixa trocar', async () => {

@@ -185,3 +185,20 @@ export function triggerBrowserBlobDownload(blob: Blob, fileName: string): void {
 // O dano ambiental é opcional: sem ele, a carta destaca o desmatamento detectado por satélite (indicativo).
 export const EMISSION_REQUIREMENT_TEXT =
 	'O dano ambiental é opcional. Sem ele, a carta destaca o desmatamento detectado por satélite (indicativo).';
+
+// Passo de revisão antes de emitir: o sistema marca, uma pessoa confirma. Emitir sem revisar é possível, mas fica registrado.
+export const UNREVIEWED_FEATURES_TITLE = 'Detecção automática não revisada';
+export const UNREVIEW_ACKNOWLEDGE_LABEL =
+	'Emitir sem revisar: a carta sairá com o aviso "Detecção automática não revisada" e o aceite ficará registrado na auditoria.';
+
+// Botão do painel da série: o próprio clique é o aceite e já gera o pacote (a explicação fica no texto ao lado)
+export const GENERATE_WITHOUT_REVIEW_LABEL = 'Gerar sem revisão humana';
+export const GENERATE_WITHOUT_REVIEW_NOTICE =
+	'Sem revisão, a carta sai com o aviso "Detecção automática não revisada" e o aceite fica registrado na auditoria.';
+
+export function unreviewedFeaturesMessage(count: number): string {
+	return `${count} marcação(ões) automática(s) ainda não foram confirmadas nem descartadas. Confirme todas, revise uma a uma ou escolha emitir sem revisar.`;
+}
+
+// O servidor recusa a emissão com este motivo quando há marcação sem revisão e o aceite não veio
+export const FEATURES_NOT_REVIEWED_REASON = 'FEATURES_NOT_REVIEWED';

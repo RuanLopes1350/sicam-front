@@ -6,9 +6,7 @@ import RootLayout, { metadata } from '@/app/layout';
 import { AoiMetricsPanel } from '@/components/cases/AoiMetricsPanel';
 import { ForbiddenRoleView } from '@/components/auth/ForbiddenRoleView';
 import { IntegrityResultCard } from '@/components/integrity/IntegrityResultCard';
-import { AnchorNav } from '@/components/layout/AnchorNav';
 import { AuthenticatedShell } from '@/components/layout/AuthenticatedShell';
-import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { RunVersionSelectorBar } from '@/components/runs/RunVersionSelectorBar';
 import { AlertBanner } from '@/components/ui/AlertBanner';
@@ -45,35 +43,35 @@ describe('painel de telemetria da AOI', () => {
 	it('sem geometria mostra traços e usa os limites padrão', () => {
 		render(<AoiMetricsPanel evaluation={evaluation({ areaHa: 0, perimeterM: 0, utmSrid: null, utmZoneLabel: null })} aoiCapabilities={null} hasGeometry={false} />);
 
-		expect(screen.getByText('Aguardando delimitação')).toBeTruthy();
-		expect(screen.getByText(/Calculado automaticamente/)).toBeTruthy();
-		expect(screen.getByText(/Análise territorial livre/)).toBeTruthy();
+		expect(screen.getByText('Nada desenhado')).toBeTruthy();
+		expect(screen.getByText('Automática')).toBeTruthy();
+		expect(screen.getByText(/Use as ferramentas no mapa/)).toBeTruthy();
 	});
 
 	it('geometria válida mostra confirmação, projeção e perímetro', () => {
 		render(<AoiMetricsPanel evaluation={evaluation()} aoiCapabilities={null} hasGeometry />);
 
-		expect(screen.getByText('Topologia e área válidas')).toBeTruthy();
+		expect(screen.getByText('Válida')).toBeTruthy();
 		expect(screen.getByText('EPSG:31982')).toBeTruthy();
 		expect(screen.getByText(/5,40 km/)).toBeTruthy();
-		expect(screen.getByText(/Geometria simples sem buracos/)).toBeTruthy();
+		expect(screen.getByText(/Geometria válida/)).toBeTruthy();
 	});
 
 	it('geometria inválida lista os problemas e destaca excesso de vértices', () => {
 		const capabilities = { minAreaHa: 1, maxAreaHa: 100, maxVertices: 5, enforceLoadedUfs: true, loadedUfs: [] } as never;
 		render(<AoiMetricsPanel evaluation={evaluation({ isValid: false, distinctVertices: 9, issues: ['Auto-interseção'] })} aoiCapabilities={capabilities} hasGeometry />);
 
-		expect(screen.getByText('Ajuste necessário na geometria')).toBeTruthy();
+		expect(screen.getByText('Precisa de ajuste')).toBeTruthy();
 		expect(screen.getByText('Auto-interseção')).toBeTruthy();
 		expect(screen.getByText('9 / 5')).toBeTruthy();
-		expect(screen.getByText(/Nenhuma UF importada/)).toBeTruthy();
 	});
 
-	it('lista as UFs habilitadas quando a base exige', () => {
-		const capabilities = { minAreaHa: 1, maxAreaHa: 100, maxVertices: 50, enforceLoadedUfs: true, loadedUfs: [{ ufCode: 'RO' }, { ufCode: 'AC' }] } as never;
+	it('usa os limites informados pelo servidor', () => {
+		const capabilities = { minAreaHa: 1, maxAreaHa: 100, maxVertices: 50, enforceLoadedUfs: true, loadedUfs: [{ ufCode: 'RO' }] } as never;
 		render(<AoiMetricsPanel evaluation={evaluation()} aoiCapabilities={capabilities} hasGeometry />);
 
-		expect(screen.getByText('RO, AC')).toBeTruthy();
+		expect(screen.getByText(/1,0 ha a 100 ha/)).toBeTruthy();
+		expect(screen.getByText(/\/ 50$/)).toBeTruthy();
 	});
 });
 
@@ -214,17 +212,15 @@ describe('peças pequenas da tela', () => {
 		expect(container.querySelectorAll('p')).toHaveLength(1);
 	});
 
-	it('PageHeader sem meta não cria a faixa de informações', () => {
-		const { container, rerender } = render(<PageHeader title="Título" />);
-		expect(container.querySelectorAll('.pt-0\\.5')).toHaveLength(0);
-		rerender(<PageHeader title="Título" meta={<span>info</span>} />);
+	it('PageHeader mostra caminho, selos e ações quando existem', () => {
+		const { rerender } = render(<PageHeader title="Título" />);
+		expect(screen.getByRole('heading', { name: 'Título' })).toBeTruthy();
+		expect(screen.queryByRole('link')).toBeNull();
+
+		rerender(<PageHeader title="Título" parents={[{ label: 'Casos', href: '/cases' }]} meta={<span>info</span>} actions={<button type="button">agir</button>} />);
+		expect(screen.getByRole('link', { name: 'Casos' }).getAttribute('href')).toBe('/cases');
 		expect(screen.getByText('info')).toBeTruthy();
-	});
-
-	it('AnchorNav sem itens não escolhe seção ativa', () => {
-		render(<AnchorNav items={[]} />);
-
-		expect(screen.getByRole('navigation')).toBeTruthy();
+		expect(screen.getByRole('button', { name: 'agir' })).toBeTruthy();
 	});
 
 	it('RunVersionSelectorBar sem execuções não mostra nada', () => {
@@ -233,11 +229,8 @@ describe('peças pequenas da tela', () => {
 		expect(container.textContent).toBe('');
 	});
 
-	it('migalhas e menu sem caminho conhecido caem no padrão', () => {
+	it('menu sem caminho conhecido cai no padrão', () => {
 		navigationState.pathname = null as never;
-		const { container } = render(<Breadcrumbs />);
-		expect(container.textContent).toBe('');
-		cleanup();
 
 		renderAs('analyst', <AuthenticatedShell><p>miolo</p></AuthenticatedShell>);
 		expect(screen.getByText('miolo')).toBeTruthy();

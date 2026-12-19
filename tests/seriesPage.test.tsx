@@ -52,12 +52,17 @@ afterEach(() => {
 	vi.resetAllMocks();
 });
 
+// As seções da série são abas: só a aberta fica na tela
+const openTab = (name: RegExp) => fireEvent.click(screen.getByRole('tab', { name }));
+
 describe('página da série - casos de borda', () => {
 	it('comparações do mesmo ano inicial são ordenadas pelo ano final', async () => {
 		vi.mocked(getSeries).mockResolvedValue({ ...SERIES, comparisons: [comparison({ runId: 'ra', fromYear: 2020, toYear: 2023 }), comparison({ runId: 'rb', fromYear: 2020, toYear: 2021 })] } as never);
 		renderAs('analyst', <SeriesPage />);
 
-		const first = await screen.findByText(/2020 → 2021/);
+		await screen.findByText(/Série #3/);
+		openTab(/Comparações/);
+		const first = screen.getByText(/2020 → 2021/);
 		const second = screen.getByText(/2020 → 2023/);
 		expect(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 	});
@@ -83,16 +88,24 @@ describe('página da série', () => {
 
 		expect(await screen.findByText(/Série #3/)).toBeTruthy();
 		expect(screen.getByText('Nota do plano.')).toBeTruthy();
-		expect(screen.getByText('sem cena utilizável')).toBeTruthy();
-		expect(screen.getByText(/2020 → 2022/)).toBeTruthy();
-		expect(screen.getByText(/pedir=true liberada=true/)).toBeTruthy();
 		expect(screen.getByRole('progressbar')).toBeTruthy();
+		openTab(/Épocas/);
+		expect(screen.getByText('sem cena utilizável')).toBeTruthy();
+		openTab(/Comparações/);
+		expect(screen.getByText(/2020 → 2022/)).toBeTruthy();
+		openTab(/Exportação/);
+		expect(screen.getByText(/pedir=true liberada=true/)).toBeTruthy();
 	});
 
 	it('com comparação ainda em andamento não libera a exportação; auditor não pede', async () => {
 		renderAs('auditor', <SeriesPage />);
 
-		expect(await screen.findByText(/pedir=false liberada=false/)).toBeTruthy();
+		await screen.findByText(/Série #3/);
+		openTab(/Comparações/);
+		// Situação que a tela não conhece aparece com o próprio código
+		expect(screen.getByText('processing_ndvi')).toBeTruthy();
+		openTab(/Exportação/);
+		expect(screen.getByText(/pedir=false liberada=false/)).toBeTruthy();
 	});
 
 	it('série em andamento mostra o indicador e atualiza sozinha', async () => {
@@ -122,9 +135,10 @@ describe('página da série', () => {
 		expect(screen.getByText(/neutraliza o viés de sensor/)).toBeTruthy();
 		expect(screen.getByText('resumo-temporal-falso')).toBeTruthy();
 		expect(screen.getByText(/Referência histórica 1998/)).toBeTruthy();
-		expect(screen.getByText('Ainda não há comparações.')).toBeTruthy();
 		expect(screen.getByText(/História anual/)).toBeTruthy();
 		expect(screen.queryByRole('progressbar')).toBeNull();
+		openTab(/Comparações/);
+		expect(screen.getByText('Ainda não há comparações.')).toBeTruthy();
 		cleanup();
 
 		vi.mocked(getSeries).mockResolvedValue({ ...SERIES, strategy: 'fixed_years', planSummary: { outcome: 'ok', notes: [], anchor: { ...ANCHOR, paired: false } } } as never);
@@ -144,15 +158,15 @@ describe('página da série', () => {
 		vi.mocked(downloadSeriesCsv).mockResolvedValueOnce({ blob: new Blob(['a']), fileName: 'serie.csv', sha256: null });
 		renderAs('analyst', <SeriesPage />);
 
-		fireEvent.click(await screen.findByRole('button', { name: /Consolidado CSV/ }));
+		fireEvent.click(await screen.findByRole('button', { name: /Baixar CSV/ }));
 		await waitFor(() => expect(triggerBrowserBlobDownload).toHaveBeenCalledWith(expect.any(Blob), 'serie.csv'));
 
 		vi.mocked(downloadSeriesCsv).mockRejectedValueOnce(new ApiProblemError({ type: 'x', title: 'Erro', status: 500, code: 'ERR_X', detail: 'CSV indisponível.' } as never));
-		fireEvent.click(screen.getByRole('button', { name: /Consolidado CSV/ }));
+		fireEvent.click(screen.getByRole('button', { name: /Baixar CSV/ }));
 		expect(await screen.findByText('CSV indisponível.')).toBeTruthy();
 
 		vi.mocked(downloadSeriesCsv).mockRejectedValueOnce(new Error('rede'));
-		fireEvent.click(screen.getByRole('button', { name: /Consolidado CSV/ }));
+		fireEvent.click(screen.getByRole('button', { name: /Baixar CSV/ }));
 		expect(await screen.findByText('Falha ao baixar o CSV.')).toBeTruthy();
 	});
 

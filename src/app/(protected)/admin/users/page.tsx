@@ -94,11 +94,8 @@ function AdminUsersContent() {
 	}
 
 	return (
-		<div className="space-y-6">
-			<PageHeader
-				title="Operadores e perfis de acesso"
-				description="Cadastro com política de senha forte (mín. 12 caracteres), matrículas únicas e revogação imediata de acessos."
-			/>
+		<div className="flex min-h-0 flex-1 flex-col gap-3">
+			<PageHeader title="Usuários" />
 
 			{problem ? <AlertBanner problem={problem} /> : null}
 			{genericError ? (
@@ -126,20 +123,22 @@ function AdminUsersContent() {
 				}}
 			/>
 
-			<UsersTable
-				users={filteredUsers}
-				totalCountBeforeSearch={users.length}
-				currentUserId={currentUserId}
-				isLoading={isLoading}
-				onEdit={(target) => {
-					setSuccessMessage(null);
-					setEditingUser(target);
-				}}
-				onToggleStatus={(target) => {
-					setSuccessMessage(null);
-					setStatusModalUser(target);
-				}}
-			/>
+			<div className="min-h-0 flex-1 overflow-y-auto">
+				<UsersTable
+					users={filteredUsers}
+					totalCountBeforeSearch={users.length}
+					currentUserId={currentUserId}
+					isLoading={isLoading}
+					onEdit={(target) => {
+						setSuccessMessage(null);
+						setEditingUser(target);
+					}}
+					onToggleStatus={(target) => {
+						setSuccessMessage(null);
+						setStatusModalUser(target);
+					}}
+				/>
+			</div>
 
 			<CreateUserModal
 				open={createModalOpen}

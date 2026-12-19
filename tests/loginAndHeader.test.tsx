@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from '@t
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import LoginPage from '@/app/login/page';
 import { LoginForm } from '@/components/auth/LoginForm';
-import { InstitutionalHeader } from '@/components/layout/InstitutionalHeader';
+import { BrandMark } from '@/components/layout/BrandMark';
 import { useSystemCapabilities } from '@/hooks/useSystemCapabilities';
 import { apiClient } from '@/lib/api/client';
 import { ApiProblemError } from '@/lib/api/problemDetails';
@@ -12,7 +12,7 @@ import { authValue, navigationState, operator, renderAs, resetNavigation, router
 vi.mock('next/navigation', async () => (await import('./helpers/pageTestKit')).navigationModule);
 
 const fillForm = (email: string, password: string) => {
-	fireEvent.change(screen.getByLabelText(/E-mail funcional/), { target: { value: email } });
+	fireEvent.change(screen.getByLabelText(/^E-mail/), { target: { value: email } });
 	fireEvent.change(screen.getByLabelText(/^Senha/), { target: { value: password } });
 };
 const submit = () => fireEvent.click(screen.getByRole('button', { name: /Entrar|Acessar|Autenticar/ }));
@@ -29,7 +29,7 @@ describe('formulário de login', () => {
 
 		fillForm('sem-arroba', '12345678');
 		submit();
-		expect(screen.getByText('Informe um e-mail funcional válido.')).toBeTruthy();
+		expect(screen.getByText('Informe um e-mail válido.')).toBeTruthy();
 
 		fillForm('a@b.c', 'curta');
 		submit();
@@ -80,7 +80,7 @@ describe('formulário de login', () => {
 		const { value } = renderAs({ status: 'unauthenticated', user: null, sessionExpiredNotice: 'Sua sessão expirou.' }, <LoginForm />);
 
 		expect(screen.getByText('Sua sessão expirou.')).toBeTruthy();
-		fireEvent.change(screen.getByLabelText(/E-mail funcional/), { target: { value: 'a' } });
+		fireEvent.change(screen.getByLabelText(/^E-mail/), { target: { value: 'a' } });
 		fireEvent.change(screen.getByLabelText(/^Senha/), { target: { value: 'b' } });
 
 		expect(value.dismissExpiredNotice).toHaveBeenCalledTimes(2);
@@ -90,11 +90,11 @@ describe('formulário de login', () => {
 describe('página de login', () => {
 	it('mostra o formulário para quem não está logado e a tela de espera nos outros casos', () => {
 		renderAs({ status: 'unauthenticated', user: null }, <LoginPage />);
-		expect(screen.getByText('Acesso Institucional ao SICAM')).toBeTruthy();
+		expect(screen.getByRole('heading', { name: 'Entrar' })).toBeTruthy();
 		cleanup();
 
 		renderAs({ status: 'initializing', user: null }, <LoginPage />);
-		expect(screen.queryByText('Acesso Institucional ao SICAM')).toBeNull();
+		expect(screen.queryByRole('heading', { name: 'Entrar' })).toBeNull();
 	});
 
 	it('quem já está logado vai direto para a rota pedida ou a padrão', async () => {
@@ -113,16 +113,14 @@ describe('página de login', () => {
 	});
 });
 
-describe('cabeçalho institucional', () => {
-	it('mostra a marca como texto, como link e com espaços laterais', () => {
-		const { rerender } = render(<InstitutionalHeader />);
+describe('marca do sistema', () => {
+	it('mostra a marca como texto ou como link para a página inicial', () => {
+		const { rerender } = render(<BrandMark />);
 		expect(screen.getByText('SICAM')).toBeTruthy();
 		expect(screen.queryByRole('link')).toBeNull();
 
-		rerender(<InstitutionalHeader brandHref="/cases" sticky leftSlot={<span>esq</span>} rightSlot={<span>dir</span>} />);
+		rerender(<BrandMark href="/cases" />);
 		expect(screen.getByRole('link', { name: /página inicial/ }).getAttribute('href')).toBe('/cases');
-		expect(screen.getByText('esq')).toBeTruthy();
-		expect(screen.getByText('dir')).toBeTruthy();
 	});
 });
 

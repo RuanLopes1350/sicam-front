@@ -1,21 +1,23 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import { FilePlus2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { RequireAuth } from '@/components/auth/RequireAuth';
 import { AoiDrawingMap } from '@/components/cases/AoiDrawingMap';
 import { AoiMetricsPanel } from '@/components/cases/AoiMetricsPanel';
-import { CreateCaseForm } from '@/components/cases/CreateCaseForm';
+import { CREATE_CASE_FORM_ID, CreateCaseForm } from '@/components/cases/CreateCaseForm';
 import { GeoFileImportModal } from '@/components/cases/GeoFileImportModal';
 import { MunicipalitySearchBox } from '@/components/cases/MunicipalitySearchBox';
-import { AnchorNav } from '@/components/layout/AnchorNav';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { AlertBanner } from '@/components/ui/AlertBanner';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
+import { Button } from '@/components/ui/Button';
+import { Tabs } from '@/components/ui/Tabs';
 import { useSystemCapabilities } from '@/hooks/useSystemCapabilities';
 import { useTerritoryFocus } from '@/hooks/useTerritoryFocus';
 import { type ApiProblemError, isApiProblemError } from '@/lib/api/problemDetails';
 import { createCase } from '@/lib/cases/caseService';
+import { formatAreaHa } from '@/lib/utils/formatters';
 import {
 	computePolygonBbox,
 	evaluateAoiAgainstCapabilities,
@@ -29,6 +31,7 @@ function NewCaseWorkspaceContent() {
 	const territory = useTerritoryFocus();
 	const [aoi, setAoi] = useState<AoiPolygonGeoJson | null>(null);
 	const [geoJsonModalOpen, setGeoJsonModalOpen] = useState(false);
+	const [tab, setTab] = useState('local');
 
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [problem, setProblem] = useState<ApiProblemError | null>(null);
@@ -59,83 +62,96 @@ function NewCaseWorkspaceContent() {
 	}
 
 	return (
-		<div className="space-y-5">
-			<PageHeader
-				title="Novo caso de análise e delimitação de AOI"
-				description="Localize o município na malha IBGE, desenhe o quadrante ou polígono da AOI e valide a área em SIRGAS 2000 UTM antes de protocolar."
-			/>
+		<div className="flex min-h-0 flex-1 flex-col gap-3">
+			<PageHeader title="Novo caso" parents={[{ label: 'Casos', href: '/cases' }]} />
 
 			{problem ? <AlertBanner problem={problem} /> : null}
-			{genericError ? (
-				<AlertBanner variant="error" title="Falha ao protocolar" message={genericError} />
-			) : null}
+			{genericError ? <AlertBanner variant="error" title="Não foi possível criar o caso" message={genericError} /> : null}
 
-			<AnchorNav
-				items={[
-					{ id: 'localizacao', label: 'Localização IBGE' },
-					{ id: 'delimitacao', label: 'Delimitação da AOI' },
-					{ id: 'telemetria', label: 'Telemetria' },
-					{ id: 'identificacao', label: 'Identificação do caso' },
-				]}
-			/>
-
-			<div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-				<div className="min-w-0 space-y-4 lg:col-span-8">
-					<Card id="localizacao" className="anchor-target">
-						<CardHeader className="pb-3">
-							<CardTitle>Localização Territorial IBGE</CardTitle>
-							<CardDescription>
-								Selecione a UF e pesquise um município para enquadrar automaticamente sua extensão no mapa.
-							</CardDescription>
-						</CardHeader>
-						<CardContent>
-							<MunicipalitySearchBox
-								selectedUf={territory.selectedUf}
-								onSelectUf={territory.selectUf}
-								selectedMunicipality={territory.selectedMunicipality}
-								onSelectMunicipality={territory.setSelectedMunicipality}
-								onFocusMunicipality={(mun) => territory.focusOnBounds(mun.bbox)}
-							/>
-						</CardContent>
-					</Card>
-
-					<div id="delimitacao" className="anchor-target">
-						<AoiDrawingMap
-							aoi={aoi}
-							isValidAoi={evaluation.isValid}
-							municipalityBbox={territory.municipalityShape ? null : (territory.selectedMunicipality?.bbox ?? null)}
-							municipalityShape={territory.municipalityShape}
-							stateShape={territory.stateShape}
-							countryShape={territory.countryShape}
-							focusBounds={territory.focusBounds}
-							focusSequence={territory.focusSequence}
-							onChangeAoi={(next) => {
-								setAoi(next);
-								setProblem(null);
-							}}
-							onOpenGeoJsonModal={() => setGeoJsonModalOpen(true)}
-						/>
-					</div>
+			<div className="flex min-h-0 flex-1 flex-col gap-3 lg:flex-row">
+				<div className="order-1 h-[42dvh] shrink-0 lg:h-auto lg:min-w-0 lg:flex-1">
+					<AoiDrawingMap
+						aoi={aoi}
+						isValidAoi={evaluation.isValid}
+						municipalityBbox={territory.municipalityShape ? null : (territory.selectedMunicipality?.bbox ?? null)}
+						municipalityShape={territory.municipalityShape}
+						stateShape={territory.stateShape}
+						countryShape={territory.countryShape}
+						focusBounds={territory.focusBounds}
+						focusSequence={territory.focusSequence}
+						onChangeAoi={(next) => {
+							setAoi(next);
+							setProblem(null);
+						}}
+						onOpenGeoJsonModal={() => setGeoJsonModalOpen(true)}
+					/>
 				</div>
 
-				<div className="min-w-0 space-y-4 lg:col-span-4">
-					<div id="telemetria" className="anchor-target">
-						<AoiMetricsPanel
-							evaluation={evaluation}
-							aoiCapabilities={capabilities?.aoi ?? null}
-							hasGeometry={aoi !== null}
-						/>
-					</div>
+				<aside className="order-2 flex min-h-0 flex-1 flex-col rounded-xl border border-surface-border bg-white lg:w-[400px] lg:flex-none">
+					<Tabs
+						className="flex-1"
+						panelClassName="overflow-y-auto p-4"
+						keepMounted
+						value={tab}
+						onChange={setTab}
+						label="Etapas do novo caso"
+						tabs={[
+							{
+								id: 'local',
+								label: 'Local',
+								content: (
+									<MunicipalitySearchBox
+										selectedUf={territory.selectedUf}
+										onSelectUf={territory.selectUf}
+										selectedMunicipality={territory.selectedMunicipality}
+										onSelectMunicipality={territory.setSelectedMunicipality}
+										onFocusMunicipality={(mun) => territory.focusOnBounds(mun.bbox)}
+									/>
+								),
+							},
+							{
+								id: 'area',
+								label: 'Área',
+								content: (
+									<AoiMetricsPanel
+										evaluation={evaluation}
+										aoiCapabilities={capabilities?.aoi ?? null}
+										hasGeometry={aoi !== null}
+									/>
+								),
+							},
+							{
+								id: 'caso',
+								label: 'Caso',
+								content: (
+									<CreateCaseForm
+										aoi={aoi}
+										evaluation={evaluation}
+										isSubmitting={isSubmitting}
+										onSubmitCase={(payload) => void handleSubmitCase(payload)}
+										onInvalid={() => setTab('caso')}
+									/>
+								),
+							},
+						]}
+					/>
 
-					<div id="identificacao" className="anchor-target">
-						<CreateCaseForm
-							aoi={aoi}
-							evaluation={evaluation}
-							isSubmitting={isSubmitting}
-							onSubmitCase={(payload) => void handleSubmitCase(payload)}
-						/>
+					<div className="flex shrink-0 items-center justify-between gap-3 border-t border-surface-border p-3">
+						<div className="min-w-0 text-xs text-slate-500">
+							{aoi !== null ? (
+								<span className={evaluation.isValid ? 'font-semibold text-emerald-700' : 'font-semibold text-red-700'}>
+									{formatAreaHa(evaluation.areaHa, 2)}
+								</span>
+							) : (
+								'Desenhe a área no mapa'
+							)}
+						</div>
+						<Button type="submit" form={CREATE_CASE_FORM_ID} isLoading={isSubmitting} disabled={!aoi || !evaluation.isValid}>
+							<FilePlus2 className="h-4 w-4" aria-hidden="true" />
+							Criar caso
+						</Button>
 					</div>
-				</div>
+				</aside>
 			</div>
 
 			<GeoFileImportModal

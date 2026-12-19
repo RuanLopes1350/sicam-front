@@ -43,19 +43,19 @@ export const FEATURE_CLASS_META: Record<
 	}
 > = {
 	deforestation: {
-		label: 'Desmatamento / Supressão',
+		label: 'Desmatamento',
 		badgeVariant: 'danger',
 		strokeHex: '#ef4444',
 		fillHex: '#ef4444',
 	},
 	degradation: {
-		label: 'Degradação Florestal',
+		label: 'Degradação',
 		badgeVariant: 'warning',
 		strokeHex: '#f59e0b',
 		fillHex: '#f59e0b',
 	},
 	regrowth: {
-		label: 'Regeneração Vegetal',
+		label: 'Rebrota',
 		badgeVariant: 'success',
 		strokeHex: '#10b981',
 		fillHex: '#10b981',
@@ -70,7 +70,7 @@ export const REVIEW_STATUS_META: Record<
 	}
 > = {
 	auto_detected: {
-		label: 'Auto-detectado',
+		label: 'Automático',
 		badgeVariant: 'info',
 	},
 	confirmed: {
@@ -78,7 +78,7 @@ export const REVIEW_STATUS_META: Record<
 		badgeVariant: 'success',
 	},
 	dismissed_noise: {
-		label: 'Descartado (Ruído)',
+		label: 'Descartado',
 		badgeVariant: 'neutral',
 	},
 };
@@ -86,7 +86,7 @@ export const REVIEW_STATUS_META: Record<
 export type SpectralCompositionMode = 'rgb' | 'false_color';
 export type SwipeVisualMode = 'hires_wayback' | SpectralCompositionMode;
 
-export const WAYBACK_VISUAL_MODE_LABEL = 'Alta Resolução (Linha do Tempo)';
+export const WAYBACK_VISUAL_MODE_LABEL = 'Alta resolução';
 
 export const SPECTRAL_MODE_ASSETS: Record<
 	SpectralCompositionMode,
@@ -97,12 +97,12 @@ export const SPECTRAL_MODE_ASSETS: Record<
 	}
 > = {
 	rgb: {
-		label: 'RGB Cor Natural',
+		label: 'Cor natural',
 		t0Asset: 't0_rgb',
 		t1Asset: 't1_rgb',
 	},
 	false_color: {
-		label: 'Falsa-Cor Infravermelho (NIR)',
+		label: 'Infravermelho',
 		t0Asset: 't0_false_color',
 		t1Asset: 't1_false_color',
 	},

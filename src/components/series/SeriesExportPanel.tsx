@@ -7,8 +7,16 @@ import { AlertBanner } from '@/components/ui/AlertBanner';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
-import { messageFromError } from '@/lib/api/problemDetails';
-import { EMISSION_REQUIREMENT_TEXT, triggerBrowserBlobDownload } from '@/lib/exports/exportService';
+import { isApiProblemError, messageFromError } from '@/lib/api/problemDetails';
+import {
+	EMISSION_REQUIREMENT_TEXT,
+	FEATURES_NOT_REVIEWED_REASON,
+	triggerBrowserBlobDownload,
+	GENERATE_WITHOUT_REVIEW_LABEL,
+	GENERATE_WITHOUT_REVIEW_NOTICE,
+	UNREVIEWED_FEATURES_TITLE,
+} from '@/lib/exports/exportService';
+import { confirmAllFeaturesOfRuns } from '@/lib/runs/curationService';
 import {
 	downloadSeriesExportArtifact,
 	listSeriesExports,
@@ -38,10 +46,13 @@ export function SeriesExportPanel({
 	seriesId,
 	canExport,
 	canRequest,
+	reviewableRunIds = [],
 }: {
 	seriesId: string;
 	canExport: boolean;
 	canRequest: boolean;
+	// Comparações ainda abertas para revisão (as já emitidas ficam congeladas e não aceitam confirmação)
+	reviewableRunIds?: readonly string[];
 }) {
 	const [items, setItems] = useState<SeriesExportItem[]>([]);
 	const [upscale, setUpscale] = useState<1 | 2 | 4>(4);
@@ -49,6 +60,8 @@ export function SeriesExportPanel({
 	const [mainImage, setMainImage] = useState('auto');
 	const [busy, setBusy] = useState(false);
 	const [error, setError] = useState<string | null>(null);
+	// Texto do servidor quando ele recusa por haver marcação sem revisão; vazio enquanto não houve recusa
+	const [unreviewedMessage, setUnreviewedMessage] = useState<string | null>(null);
 
 	const load = useCallback(async () => {
 		try {
@@ -69,18 +82,39 @@ export function SeriesExportPanel({
 		return () => clearInterval(t);
 	}, [active, load]);
 
-	async function handleRequest() {
+	// Pede o pacote. acknowledgeUnreviewed vale só para este pedido: é o clique em "Gerar sem revisão humana".
+	async function requestPackage(acknowledgeUnreviewed: boolean): Promise<void> {
 		setBusy(true);
 		setError(null);
 		try {
-			const body: RequestSeriesExportBodyLocal = { upscale, focus, mainImage };
+			const body: RequestSeriesExportBodyLocal = { upscale, focus, mainImage, acknowledgeUnreviewed };
 			await requestSeriesExport(seriesId, body);
+			setUnreviewedMessage(null);
 			await load();
 		} catch (err) {
-			setError(messageFromError(err, 'Falha ao solicitar a exportação.'));
+			if (isApiProblemError(err) && err.invalidParams?.some((item) => item.reason === FEATURES_NOT_REVIEWED_REASON)) {
+				setUnreviewedMessage(err.message);
+			} else {
+				setError(messageFromError(err, 'Falha ao solicitar a exportação.'));
+			}
 		} finally {
 			setBusy(false);
 		}
+	}
+
+	// Confirma as marcações de todas as comparações abertas e já pede o pacote, sem exigir outro clique
+	async function handleConfirmAllAndRequest() {
+		setBusy(true);
+		setError(null);
+		try {
+			await confirmAllFeaturesOfRuns(reviewableRunIds);
+		} catch (err) {
+			setError(messageFromError(err, 'Falha ao confirmar as marcações.'));
+			setBusy(false);
+			return;
+		}
+		// requestPackage liga e desliga o estado de ocupado por conta própria
+		await requestPackage(false);
 	}
 
 	async function handleDownload(id: string, artifact: 'pdf' | 'zip') {
@@ -93,7 +127,7 @@ export function SeriesExportPanel({
 	}
 
 	return (
-		<Card id="exportacao" className="anchor-target">
+		<Card>
 			<CardHeader>
 				<CardTitle>Exportação (PDF + imagens PNG)</CardTitle>
 				<CardDescription>
@@ -131,7 +165,7 @@ export function SeriesExportPanel({
 								<option value="contexto">Cena inteira (contexto, pesado)</option>
 							</select>
 						</label>
-						<Button size="sm" onClick={() => void handleRequest()} isLoading={busy} disabled={!canExport || active}>
+						<Button size="sm" onClick={() => void requestPackage(false)} isLoading={busy} disabled={!canExport || active}>
 							<Package className="h-3.5 w-3.5" aria-hidden="true" />
 							Gerar pacote
 						</Button>
@@ -139,6 +173,33 @@ export function SeriesExportPanel({
 				) : null}
 				{canRequest ? <MainImagePicker seriesId={seriesId} value={mainImage} onChange={setMainImage} /> : null}
 				{canRequest ? <p className="text-slate-500">{EMISSION_REQUIREMENT_TEXT}</p> : null}
+				{canRequest && unreviewedMessage ? (
+					<div className="space-y-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-amber-900">
+						<p className="font-semibold">{UNREVIEWED_FEATURES_TITLE}</p>
+						<p>{unreviewedMessage}</p>
+						<p>{GENERATE_WITHOUT_REVIEW_NOTICE}</p>
+						<div className="flex flex-wrap gap-2">
+							<Button
+								type="button"
+								size="sm"
+								onClick={() => void handleConfirmAllAndRequest()}
+								isLoading={busy}
+								disabled={reviewableRunIds.length === 0}
+							>
+								Confirmar todas e gerar o pacote
+							</Button>
+							<Button
+								type="button"
+								size="sm"
+								variant="outline"
+								onClick={() => void requestPackage(true)}
+								disabled={busy}
+							>
+								{GENERATE_WITHOUT_REVIEW_LABEL}
+							</Button>
+						</div>
+					</div>
+				) : null}
 				{canRequest && !canExport ? (
 					<p className="text-slate-500">O pacote só pode ser gerado quando TODAS as comparações da série estiverem concluídas. Aguarde a análise terminar.</p>
 				) : null}
@@ -189,4 +250,9 @@ export function SeriesExportPanel({
 	);
 }
 
-type RequestSeriesExportBodyLocal = { upscale: 1 | 2 | 4; focus: 'aoi' | 'contexto'; mainImage: string };
+type RequestSeriesExportBodyLocal = {
+	upscale: 1 | 2 | 4;
+	focus: 'aoi' | 'contexto';
+	mainImage: string;
+	acknowledgeUnreviewed: boolean;
+};

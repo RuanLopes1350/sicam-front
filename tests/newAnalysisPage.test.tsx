@@ -88,11 +88,11 @@ afterEach(() => {
 describe('página de nova análise', () => {
 	it('só analista entra; mostra os dados do caso', async () => {
 		renderAs('auditor', <NewCaseAnalysisPage />);
-		expect(screen.queryByText('Nova análise multitemporal')).toBeNull();
+		expect(screen.queryByText('Nova análise')).toBeNull();
 		cleanup();
 
 		renderAs('analyst', <NewCaseAnalysisPage />);
-		expect(await screen.findByText('Nova análise multitemporal')).toBeTruthy();
+		expect(await screen.findByText('Nova análise')).toBeTruthy();
 		expect(screen.getByText('Vilhena - RO')).toBeTruthy();
 		expect(screen.getByText('EPSG:31980')).toBeTruthy();
 	});
@@ -113,14 +113,14 @@ describe('página de nova análise', () => {
 		vi.mocked(getCaseById).mockRejectedValueOnce(new Error('rede'));
 		renderAs('analyst', <NewCaseAnalysisPage />);
 		expect(await screen.findByText('Não foi possível carregar os dados do caso.')).toBeTruthy();
-		expect(screen.getByRole('link', { name: /Voltar ao acervo/ })).toBeTruthy();
+		expect(screen.getByRole('link', { name: /Voltar aos casos/ })).toBeTruthy();
 	});
 
 	it('sem identificador na rota não consulta o caso', async () => {
 		navigationState.params = {};
 		renderAs('analyst', <NewCaseAnalysisPage />);
 
-		expect(await screen.findByRole('link', { name: /Voltar ao acervo/ })).toBeTruthy();
+		expect(await screen.findByRole('link', { name: /Voltar aos casos/ })).toBeTruthy();
 		expect(getCaseById).not.toHaveBeenCalled();
 	});
 

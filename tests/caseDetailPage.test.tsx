@@ -62,16 +62,20 @@ afterEach(() => {
 	vi.resetAllMocks();
 });
 
+// As seções do caso são abas: só a aberta fica na tela
+const openTab = (name: RegExp) => fireEvent.click(screen.getByRole('tab', { name }));
+
 describe('página do caso', () => {
 	it('analista vê dossiê completo, ações e histórico de execuções', async () => {
 		renderAs('analyst', <CaseDetailPage />);
 
 		expect(await screen.findByText('Lote Sul')).toBeTruthy();
 		expect(screen.getByText('Ref.: SEI-1')).toBeTruthy();
-		expect(screen.getByText('EPSG:31980')).toBeTruthy();
-		expect(screen.getByText(/Vilhena - RO \(IBGE 1100304\)/)).toBeTruthy();
-		expect(screen.getByText('Nova análise multitemporal').closest('a')!.getAttribute('href')).toBe('/cases/c1/analysis/new');
+		expect(screen.getAllByText(/Vilhena - RO/).length).toBeGreaterThan(0);
+		expect(screen.getByText('Nova análise').closest('a')!.getAttribute('href')).toBe('/cases/c1/analysis/new');
+		openTab(/Séries/);
 		expect(screen.getByText(/series-falsas criar=true/)).toBeTruthy();
+		openTab(/Execuções/);
 		expect(screen.getAllByRole('link', { name: /Abrir/ })[0]!.getAttribute('href')).toBe('/cases/c1/runs/r1');
 	});
 
@@ -79,7 +83,8 @@ describe('página do caso', () => {
 		renderAs('auditor', <CaseDetailPage />);
 
 		await screen.findByText('Lote Sul');
-		expect(screen.queryByText('Editar metadados')).toBeNull();
+		expect(screen.queryByRole('button', { name: 'Editar' })).toBeNull();
+		openTab(/Dano e referência/);
 		expect(screen.getByText(/anotacoes-falsas editar=false/)).toBeTruthy();
 	});
 
@@ -96,26 +101,30 @@ describe('página do caso', () => {
 		renderAs('analyst', <CaseDetailPage />);
 
 		expect(await screen.findAllByText('Não informado')).toHaveLength(2);
+		expect(screen.queryByText(/Municípios atravessados/)).toBeNull();
+		openTab(/Execuções/);
 		expect(screen.getAllByRole('link', { name: /Acompanhar/ })).not.toHaveLength(0);
-		expect(screen.queryByText(/Interseção Municipal/)).toBeNull();
 	});
 
 	it('sem execuções mostra a orientação para iniciar uma', async () => {
 		vi.mocked(getCaseById).mockResolvedValue({ ...CASE, runs: [] } as never);
 		renderAs('analyst', <CaseDetailPage />);
 
-		expect(await screen.findByText(/Nenhuma execução iniciada/)).toBeTruthy();
+		await screen.findByText('Lote Sul');
+		openTab(/Execuções/);
+		expect(screen.getByText(/Nenhuma execução iniciada/)).toBeTruthy();
 	});
 
 	it('edita os metadados e atualiza a tela; atualiza as anotações', async () => {
 		vi.mocked(updateCaseMetadata).mockResolvedValue({ title: 'Lote Norte', externalRef: 'SEI-2', description: 'Nova', responsible: CASE.responsible, updatedAt: '2026-06-01T00:00:00.000Z' } as never);
 		renderAs('analyst', <CaseDetailPage />);
 
-		fireEvent.click(await screen.findByText('Editar metadados'));
-		fireEvent.change(await screen.findByLabelText(/Título do caso/), { target: { value: 'Lote Norte' } });
+		fireEvent.click(await screen.findByRole('button', { name: 'Editar' }));
+		fireEvent.change(await screen.findByLabelText(/^Título/), { target: { value: 'Lote Norte' } });
 		fireEvent.click(screen.getByRole('button', { name: 'Salvar Metadados' }));
 		expect(await screen.findByRole('heading', { name: 'Lote Norte' })).toBeTruthy();
 
+		openTab(/Dano e referência/);
 		fireEvent.click(screen.getByText(/anotacoes-falsas/));
 	});
 
@@ -123,7 +132,7 @@ describe('página do caso', () => {
 		vi.mocked(getCaseById).mockRejectedValueOnce(new ApiProblemError({ type: 'x', title: 'Erro', status: 404, code: 'ERR_X', detail: 'Caso não existe.' } as never));
 		renderAs('analyst', <CaseDetailPage />);
 		expect(await screen.findByText('Caso não existe.')).toBeTruthy();
-		expect(screen.getByRole('link', { name: /Voltar ao acervo/ }).getAttribute('href')).toBe('/cases');
+		expect(screen.getByRole('link', { name: /Voltar aos casos/ }).getAttribute('href')).toBe('/cases');
 		cleanup();
 
 		vi.mocked(getCaseById).mockRejectedValueOnce(new Error('rede'));
@@ -135,7 +144,7 @@ describe('página do caso', () => {
 		navigationState.params = {};
 		renderAs('analyst', <CaseDetailPage />);
 
-		await waitFor(() => expect(screen.getByRole('link', { name: /Voltar ao acervo/ })).toBeTruthy());
+		await waitFor(() => expect(screen.getByRole('link', { name: /Voltar aos casos/ })).toBeTruthy());
 		expect(getCaseById).not.toHaveBeenCalled();
 	});
 });

@@ -37,7 +37,7 @@ export function UsersFilterBar({
 					<div className="md:col-span-5">
 						<Input
 							label="Buscar operador"
-							placeholder="Nome, matrícula ou e-mail institucional..."
+							placeholder="Nome, matrícula ou e-mail..."
 							value={searchTerm}
 							onChange={(event) => onSearchTermChange(event.target.value)}
 							leftIcon={<Search className="h-4 w-4" />}

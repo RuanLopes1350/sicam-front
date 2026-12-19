@@ -19,10 +19,7 @@ export interface ResponsibleFieldsProps {
 // Campos opcionais: o que ficar vazio sai como linha em branco na carta, para preenchimento à mão.
 export function ResponsibleFields({ values, onChange, disabled }: ResponsibleFieldsProps) {
 	return (
-		<fieldset className="space-y-4 rounded-lg border border-slate-200 p-3">
-			<legend className="px-1 text-xs font-bold text-slate-800">
-				Identificação do responsável (opcional)
-			</legend>
+		<div className="space-y-3">
 			<Input
 				label="Nome"
 				value={values.name}
@@ -48,6 +45,6 @@ export function ResponsibleFields({ values, onChange, disabled }: ResponsibleFie
 				disabled={disabled}
 				autoComplete="off"
 			/>
-		</fieldset>
+		</div>
 	);
 }

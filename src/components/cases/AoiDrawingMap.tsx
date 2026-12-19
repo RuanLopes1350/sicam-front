@@ -1,14 +1,12 @@
 'use client';
 
 import type { Feature, FeatureCollection } from 'geojson';
-import { Layers } from 'lucide-react';
 import type { GeoJSONSource, Map as MapLibreMapInstance } from 'maplibre-gl';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { type AoiMapLiveState, useAoiMapInstance } from '@/hooks/useAoiMapInstance';
 import { BasemapSwitcher } from '@/components/geo/BasemapSwitcher';
 import { AoiGotoForm, AoiStatusBar, AoiToolbar } from '@/components/cases/AoiDrawingControls';
 import { AlertBanner } from '@/components/ui/AlertBanner';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import {
 	type AoiOverlayToolMode,
 	buildAoiOverlayFeatureCollection,
@@ -255,63 +253,53 @@ export function AoiDrawingMap({
 		);
 	}
 
+	// O mapa ocupa todo o espaço que a tela der. Ferramentas, busca de coordenada e mapa-base flutuam por cima dele.
 	return (
-		<Card className="overflow-hidden">
-			<CardHeader className="space-y-3 bg-slate-50/80 pb-3">
-				<div className="flex flex-wrap items-center justify-between gap-2">
-					<CardTitle className="flex items-center gap-2">
-						<Layers className="h-4 w-4 text-brand-600" aria-hidden="true" />
-						Carta WebGL de Delimitação da Área de Interesse (AOI)
-					</CardTitle>
+		<div className="relative h-full min-h-[18rem] w-full overflow-hidden rounded-xl border border-surface-border bg-slate-900">
+			<div ref={containerRef} className="absolute inset-0" />
 
-					<BasemapSwitcher basemap={basemap} onChange={setBasemap} />
-				</div>
-
-				<AoiToolbar
-					toolMode={toolMode}
-					draftVertexCount={draftVertices.length}
-					hasAoi={aoi !== null}
-					hasRectStart={rectStart !== null}
-					onSelectTool={handleSelectTool}
-					onOpenGeoJsonModal={onOpenGeoJsonModal}
-					onUndoVertex={() => setDraftVertices((previous) => previous.slice(0, -1))}
-					onFinishPolygon={handleFinishPolygon}
-					onFitAoi={handleFitCurrentAoi}
-					onClearAll={handleClearAll}
-				/>
-
-				<AoiGotoForm
-					text={gotoText}
-					onTextChange={setGotoText}
-					error={gotoError}
-					hasPoint={gotoPoint !== null}
-					onSubmit={handleGoto}
-					onClear={handleClearGoto}
-				/>
-			</CardHeader>
-
-			<CardContent className="p-0">
-				{webglError ? (
-					<div className="p-4">
-						<AlertBanner
-							variant="warning"
-							title="Modo sem aceleração WebGL"
-							message={webglError}
-						/>
-					</div>
-				) : null}
-
-				<div className="relative h-[480px] w-full bg-slate-900">
-					<div ref={containerRef} className="h-full w-full" />
-
-					<AoiStatusBar
-						cursorCoord={cursorCoord}
+			<div className="pointer-events-none absolute inset-x-3 top-3 z-10 flex flex-col items-start gap-2 pr-12">
+				<div className="pointer-events-auto max-w-full space-y-2 rounded-xl bg-white/95 p-2 shadow-md backdrop-blur">
+					<AoiToolbar
 						toolMode={toolMode}
-						hasRectStart={rectStart !== null}
 						draftVertexCount={draftVertices.length}
+						hasAoi={aoi !== null}
+						hasRectStart={rectStart !== null}
+						onSelectTool={handleSelectTool}
+						onOpenGeoJsonModal={onOpenGeoJsonModal}
+						onUndoVertex={() => setDraftVertices((previous) => previous.slice(0, -1))}
+						onFinishPolygon={handleFinishPolygon}
+						onFitAoi={handleFitCurrentAoi}
+						onClearAll={handleClearAll}
+					/>
+
+					<AoiGotoForm
+						text={gotoText}
+						onTextChange={setGotoText}
+						error={gotoError}
+						hasPoint={gotoPoint !== null}
+						onSubmit={handleGoto}
+						onClear={handleClearGoto}
 					/>
 				</div>
-			</CardContent>
-		</Card>
+
+				{webglError ? (
+					<div className="pointer-events-auto max-w-md">
+						<AlertBanner variant="warning" title="Modo sem aceleração WebGL" message={webglError} />
+					</div>
+				) : null}
+			</div>
+
+			<div className="absolute bottom-8 right-3 z-10">
+				<BasemapSwitcher basemap={basemap} onChange={setBasemap} />
+			</div>
+
+			<AoiStatusBar
+				cursorCoord={cursorCoord}
+				toolMode={toolMode}
+				hasRectStart={rectStart !== null}
+				draftVertexCount={draftVertices.length}
+			/>
+		</div>
 	);
 }

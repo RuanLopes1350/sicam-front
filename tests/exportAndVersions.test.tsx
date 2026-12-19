@@ -120,6 +120,8 @@ describe('WEB-08 - Emissão Cartográfica A4/A3, Download Autenticado, Selo FROZ
 		const fpA4 = deriveExportIdempotencyFingerprint(RUN_ID, 'A4', 'Nota pericial');
 		expect(fp1).toBe(fp2);
 		expect(fp1).not.toBe(fpA4);
+		// O aceite de emitir sem revisar muda o pedido, então precisa de outra chave de idempotência
+		expect(deriveExportIdempotencyFingerprint(RUN_ID, 'A3', 'Nota pericial', null, null, true)).not.toBe(fp2);
 
 		expect(
 			parseContentDispositionFilename('attachment; filename="CARTA_IMAGEM_SICAM-2026-00042_v2.pdf"'),

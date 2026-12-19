@@ -95,10 +95,10 @@ export function MunicipalitySearchBox({
 
 	return (
 		<div className="space-y-2.5">
-			<div className="grid grid-cols-1 gap-2.5 sm:grid-cols-12">
-				<div className="sm:col-span-4">
+			<div className="space-y-3">
+				<div>
 					<Select
-						label="UF (IBGE)"
+						label="Estado"
 						value={selectedUf}
 						onChange={(event) => {
 							onSelectUf(event.target.value);
@@ -114,10 +114,10 @@ export function MunicipalitySearchBox({
 					</Select>
 				</div>
 
-				<div className="relative sm:col-span-8">
+				<div className="relative">
 					<Input
-						label="Navegação rápida por Município"
-						placeholder="Digite o nome do município (ex.: Porto Velho, Ji-Paraná)..."
+						label="Município"
+						placeholder="Digite o nome (ex.: Porto Velho)"
 						value={queryText}
 						onFocus={() => setDropdownOpen(true)}
 						onChange={(event) => {

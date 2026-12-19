@@ -7,7 +7,6 @@ import {
 	LogOut,
 	Menu,
 	ScrollText,
-	ShieldCheck,
 	Users,
 	X,
 	type LucideIcon,
@@ -15,18 +14,11 @@ import {
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { type ReactNode, useEffect, useState } from 'react';
-import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
-import { InstitutionalHeader } from '@/components/layout/InstitutionalHeader';
-import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
+import { BrandMark } from '@/components/layout/BrandMark';
 import { useAuth } from '@/hooks/useAuth';
-import {
-	getVisibleNavigationItems,
-	type NavigationItem,
-	ROLE_BADGE_VARIANTS,
-	ROLE_LABELS,
-} from '@/lib/auth/rbac';
+import { getVisibleNavigationItems, type NavigationItem, ROLE_LABELS } from '@/lib/auth/rbac';
 import { cn } from '@/lib/utils/cn';
+import type { OperatorRole } from '@/types/api';
 
 const NAV_ICONS: Record<NavigationItem['id'], LucideIcon> = {
 	cases: FolderOpen,
@@ -68,22 +60,57 @@ function NavList({
 							onClick={onNavigate}
 							aria-current={isActive ? 'page' : undefined}
 							className={cn(
-								'flex items-start gap-3 rounded-lg border-l-4 px-3 py-2.5 transition-colors',
+								'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
 								isActive
-									? 'border-l-brand-600 bg-brand-50 text-brand-800'
-									: 'border-l-transparent text-slate-700 hover:bg-surface-muted',
+									? 'bg-brand-50 text-brand-800'
+									: 'text-slate-600 hover:bg-surface-muted hover:text-slate-900',
 							)}
 						>
-							<Icon className={cn('mt-0.5 h-4 w-4 shrink-0', isActive ? 'text-brand-600' : 'text-slate-500')} aria-hidden="true" />
-							<span className="min-w-0">
-								<span className="block text-sm font-semibold leading-tight">{item.label}</span>
-								<span className="mt-0.5 block text-[11px] leading-snug text-slate-500">{item.description}</span>
-							</span>
+							<Icon className={cn('h-[18px] w-[18px] shrink-0', isActive ? 'text-brand-600' : 'text-slate-400')} aria-hidden="true" />
+							{item.label}
 						</Link>
 					</li>
 				);
 			})}
 		</ul>
+	);
+}
+
+// Quem está logado: iniciais, nome, perfil e o botão de sair
+function UserCard({
+	fullName,
+	role,
+	isLoggingOut,
+	onLogout,
+}: {
+	fullName: string;
+	role: OperatorRole;
+	isLoggingOut: boolean;
+	onLogout: () => void;
+}) {
+	return (
+		<div className="flex items-center gap-3 border-t border-surface-border p-3">
+			<span
+				aria-hidden="true"
+				className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-100 text-xs font-bold text-brand-800"
+			>
+				{initialsOf(fullName)}
+			</span>
+			<div className="min-w-0 flex-1">
+				<p className="truncate text-sm font-semibold text-slate-900">{fullName}</p>
+				<p className="text-xs text-slate-500">{ROLE_LABELS[role]}</p>
+			</div>
+			<button
+				type="button"
+				onClick={onLogout}
+				disabled={isLoggingOut}
+				aria-label="Sair"
+				title="Sair"
+				className="rounded-lg p-2 text-slate-500 hover:bg-surface-muted hover:text-slate-900 disabled:opacity-50"
+			>
+				<LogOut className="h-4 w-4" aria-hidden="true" />
+			</button>
+		</div>
 	);
 }
 
@@ -129,96 +156,58 @@ export function AuthenticatedShell({ children }: { children: ReactNode }) {
 		}
 	}
 
+	const userCard = (
+		<UserCard fullName={user.fullName} role={user.role} isLoggingOut={isLoggingOut} onLogout={() => void handleLogout()} />
+	);
+
 	return (
-		<div className="flex min-h-screen flex-col bg-surface-subtle">
+		<div className="h-dvh bg-surface-subtle lg:flex">
 			<a
 				href="#conteudo-principal"
-				className="sr-only z-[100] rounded bg-gov-yellow px-4 py-2 text-sm font-bold text-brand-900 focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
+				className="sr-only z-[100] rounded bg-brand-700 px-4 py-2 text-sm font-semibold text-white focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
 			>
-				Ir para o conteúdo principal
+				Ir para o conteúdo
 			</a>
 
-			<InstitutionalHeader
-				sticky
-				brandHref="/cases"
-				leftSlot={
-					<button
-						type="button"
-						onClick={() => setDrawerOpen(true)}
-						aria-label="Abrir menu de navegação"
-						aria-expanded={drawerOpen}
-						className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-white hover:bg-white/10 lg:hidden"
-					>
-						<Menu className="h-5 w-5" aria-hidden="true" />
-					</button>
-				}
-				rightSlot={
-					<>
-						<span className="hidden items-center gap-1.5 text-[11px] text-sky-100/90 xl:inline-flex">
-							<ShieldCheck className="h-4 w-4 text-emerald-300" aria-hidden="true" />
-							SIRGAS 2000 · Zero Trust
-						</span>
-						<div className="hidden text-right md:block">
-							<p className="max-w-[16rem] truncate text-xs font-semibold text-white">{user.fullName}</p>
-							<p className="font-mono text-[11px] text-sky-100/80">{user.registrationCode}</p>
-						</div>
-						<span
-							aria-hidden="true"
-							className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-xs font-bold text-white md:hidden"
-						>
-							{initialsOf(user.fullName)}
-						</span>
-						<Badge variant={ROLE_BADGE_VARIANTS[user.role]} className="hidden sm:inline-flex">
-							{ROLE_LABELS[user.role]}
-						</Badge>
-						<Button
-							variant="outline"
-							size="sm"
-							isLoading={isLoggingOut}
-							onClick={() => void handleLogout()}
-							aria-label="Sair do sistema"
-							className="border-white/40 bg-transparent text-white hover:bg-white/10"
-						>
-							<LogOut className="h-4 w-4" aria-hidden="true" />
-							<span className="hidden sm:inline">Sair</span>
-						</Button>
-					</>
-				}
-			/>
-
-			<div className="mx-auto flex w-full max-w-[1600px] flex-1">
-				<aside className="hidden w-64 shrink-0 border-r border-surface-border bg-white lg:block">
-					<nav
-						aria-label="Navegação principal"
-						className="sticky top-[var(--header-h)] max-h-[calc(100dvh-var(--header-h))] overflow-y-auto p-3"
-					>
-						<p className="px-3 pb-2 pt-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-							Menu
-						</p>
-						<NavList items={navItems} pathname={pathname} />
-					</nav>
-				</aside>
-
-				<div className="flex min-w-0 flex-1 flex-col">
-					<main
-						id="conteudo-principal"
-						tabIndex={-1}
-						className="min-w-0 flex-1 px-3 py-4 outline-none sm:px-6 sm:py-6"
-					>
-						<Breadcrumbs />
-						{children}
-					</main>
-
-					<footer className="border-t border-surface-border bg-white px-3 py-4 text-[11px] leading-relaxed text-slate-600 sm:px-6">
-						<div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
-							<p>
-								<strong className="text-slate-800">SICAM</strong> - Sistema de Carta-Imagem e Análise
-								Multitemporal · Uso restrito a operadores autorizados.
-							</p>
-							<p className="font-mono">Referência geodésica: SIRGAS 2000 (EPSG:4674) · UTM</p>
-						</div>
-					</footer>
+			<aside className="hidden w-60 shrink-0 border-r border-surface-border bg-white lg:flex lg:h-full lg:flex-col">
+				<div className="px-5 py-5">
+					<BrandMark href="/cases" />
 				</div>
+				<nav aria-label="Navegação principal" className="flex-1 overflow-y-auto px-3 py-1">
+					<NavList items={navItems} pathname={pathname} />
+				</nav>
+				{userCard}
+			</aside>
+
+			<div className="flex h-full min-w-0 flex-1 flex-col">
+				<header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-2 border-b border-surface-border bg-white px-3 lg:hidden">
+					<div className="flex items-center gap-1">
+						<button
+							type="button"
+							onClick={() => setDrawerOpen(true)}
+							aria-label="Abrir menu de navegação"
+							aria-expanded={drawerOpen}
+							className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-700 hover:bg-surface-muted"
+						>
+							<Menu className="h-5 w-5" aria-hidden="true" />
+						</button>
+						<BrandMark href="/cases" />
+					</div>
+					<span
+						aria-hidden="true"
+						className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-100 text-xs font-bold text-brand-800"
+					>
+						{initialsOf(user.fullName)}
+					</span>
+				</header>
+
+				<main
+					id="conteudo-principal"
+					tabIndex={-1}
+					className="flex min-h-0 w-full min-w-0 flex-1 flex-col gap-3 overflow-y-auto px-4 py-3 outline-none sm:px-5"
+				>
+					{children}
+				</main>
 			</div>
 
 			{drawerOpen ? (
@@ -227,28 +216,24 @@ export function AuthenticatedShell({ children }: { children: ReactNode }) {
 						type="button"
 						aria-label="Fechar menu"
 						onClick={() => setDrawerOpen(false)}
-						className="absolute inset-0 bg-brand-900/70"
+						className="absolute inset-0 bg-slate-900/50"
 					/>
-					<div className="absolute inset-y-0 left-0 flex w-[min(20rem,88vw)] flex-col bg-white shadow-2xl">
-						<div className="flex items-center justify-between border-b border-surface-border bg-brand-900 px-4 py-3 text-white">
-							<div className="min-w-0">
-								<p className="truncate text-sm font-bold">{user.fullName}</p>
-								<p className="font-mono text-[11px] text-sky-100/80">
-									{user.registrationCode} · {ROLE_LABELS[user.role]}
-								</p>
-							</div>
+					<div className="absolute inset-y-0 left-0 flex w-[min(18rem,88vw)] flex-col bg-white shadow-2xl">
+						<div className="flex items-center justify-between px-4 py-4">
+							<BrandMark />
 							<button
 								type="button"
 								onClick={() => setDrawerOpen(false)}
 								aria-label="Fechar menu"
-								className="rounded-lg p-2 hover:bg-white/10"
+								className="rounded-lg p-2 text-slate-600 hover:bg-surface-muted"
 							>
 								<X className="h-5 w-5" aria-hidden="true" />
 							</button>
 						</div>
-						<nav aria-label="Navegação principal (móvel)" className="flex-1 overflow-y-auto p-3">
+						<nav aria-label="Navegação principal (móvel)" className="flex-1 overflow-y-auto px-3 py-1">
 							<NavList items={navItems} pathname={pathname} onNavigate={() => setDrawerOpen(false)} />
 						</nav>
+						{userCard}
 					</div>
 				</div>
 			) : null}

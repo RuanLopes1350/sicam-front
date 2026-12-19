@@ -402,11 +402,11 @@ describe('WEB-07 - Mesa Swipe T0×T1, Rasters S3 Autenticados e Curadoria Audit�
 				onSelectFeature={() => undefined}
 			/>,
 		);
-		expect(swipeHtml).toContain('Alta Resolução (Linha do Tempo)');
-		expect(swipeHtml).toContain('RGB Cor Natural');
-		expect(swipeHtml).toContain('Falsa-Cor Infravermelho (NIR)');
-		expect(swipeHtml).toContain('Território Marcado (AOI)');
-		expect(swipeHtml).toContain('Marcar mudanças detectadas (ΔNDVI + SCL)');
+		expect(swipeHtml).toContain('Alta resolução');
+		expect(swipeHtml).toContain('Cor natural');
+		expect(swipeHtml).toContain('Infravermelho');
+		expect(swipeHtml).toContain('Limite da área');
+		expect(swipeHtml).toContain('Mudanças');
 		expect(swipeHtml).toContain('Posição da cortina comparativa T0 versus T1');
 		expect(swipeHtml).toContain('Alta Resolução Esri World Imagery (Detecção Sentinel-2 10m)');
 		expect(swipeHtml).not.toContain('Defasagem temporal entre Wayback e Sentinel-2');
@@ -499,7 +499,7 @@ describe('WEB-07 - Mesa Swipe T0×T1, Rasters S3 Autenticados e Curadoria Audit�
 		);
 		expect(tableWritableHtml).toContain('P1');
 		expect(tableWritableHtml).toContain('18,75 ha');
-		expect(tableWritableHtml).toContain('Descartar Ruído');
+		expect(tableWritableHtml).toContain('Descartar');
 
 		const tableReadOnlyHtml = renderToStaticMarkup(
 			<FeaturesCurationTable
@@ -514,7 +514,7 @@ describe('WEB-07 - Mesa Swipe T0×T1, Rasters S3 Autenticados e Curadoria Audit�
 			/>,
 		);
 		expect(tableReadOnlyHtml).toContain('Modo somente leitura');
-		expect(tableReadOnlyHtml).not.toContain('Descartar Ruído');
+		expect(tableReadOnlyHtml).not.toContain('Descartar');
 
 		const modalHtml = renderToStaticMarkup(
 			<DismissFeatureModal

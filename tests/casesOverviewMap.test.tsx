@@ -92,7 +92,7 @@ describe('mapa geral dos casos', () => {
 	it('mostra aviso quando o mapa não pode ser criado e remove o mapa ao sair', async () => {
 		vi.mocked(loadMapLibreGl).mockRejectedValueOnce(new Error('sem WebGL'));
 		await renderMap();
-		expect(screen.getByText(/WebGL indisponível/)).toBeTruthy();
+		expect(screen.getByText(/indisponível/)).toBeTruthy();
 		cleanup();
 
 		await renderMap();

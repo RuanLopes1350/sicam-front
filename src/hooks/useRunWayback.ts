@@ -39,12 +39,10 @@ export function useRunWayback(runId: string, enabled = true): UseRunWaybackResul
 				if (cancelled) return;
 				setVintages(res.vintages);
 				setMaxZoom(res.maxZoom);
-				setSelectedT0ReleaseNum(
-					res.selectedT0?.releaseNum ?? res.vintages.at(-1)?.releaseNum ?? null,
-				);
-				setSelectedT1ReleaseNum(
-					res.selectedT1?.releaseNum ?? res.vintages[0]?.releaseNum ?? null,
-				);
+				// Sem foto do ano da comparação o servidor devolve vazio, e vazio fica: nunca se troca por a mais
+				// antiga ou a mais nova da lista, porque isso mostraria um ano diferente do que está sendo revisado
+				setSelectedT0ReleaseNum(res.selectedT0?.releaseNum ?? null);
+				setSelectedT1ReleaseNum(res.selectedT1?.releaseNum ?? null);
 			})
 			.catch(() => {
 				if (cancelled) return;

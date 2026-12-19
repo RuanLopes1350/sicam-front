@@ -1,5 +1,4 @@
-import { MapPin } from 'lucide-react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { formatAreaHa, formatDateTimePtBr } from '@/lib/utils/formatters';
 import type { CaseDetailResponse } from '@/types/api';
 
@@ -8,25 +7,19 @@ export function CaseAttributesCard({ caseData }: { caseData: CaseDetailResponse 
 	return (
 		<Card>
 			<CardHeader>
-				<CardTitle className="flex items-center gap-2">
-					<MapPin className="h-4 w-4 text-brand-600" aria-hidden="true" />
-					Atributos Geodésicos e Territoriais
-				</CardTitle>
-				<CardDescription>
-					Calculados pelo PostGIS em projeção UTM oficial no momento do protocolo.
-				</CardDescription>
+				<CardTitle>Dados do caso</CardTitle>
 			</CardHeader>
 			<CardContent className="space-y-4 text-xs">
 				<dl className="grid grid-cols-2 gap-3">
 					<div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-						<dt className="font-semibold text-slate-500">Área Oficial (AOI)</dt>
+						<dt className="font-semibold text-slate-500">Área</dt>
 						<dd className="mt-1 font-mono text-sm font-bold text-slate-900">
 							{formatAreaHa(caseData.aoiAreaHa, 4)}
 						</dd>
 					</div>
 
 					<div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-						<dt className="font-semibold text-slate-500">Perímetro Oficial</dt>
+						<dt className="font-semibold text-slate-500">Perímetro</dt>
 						<dd className="mt-1 font-mono text-sm font-bold text-slate-900">
 							{(caseData.aoiPerimeterM / 1000).toLocaleString('pt-BR', {
 								minimumFractionDigits: 2,
@@ -37,18 +30,18 @@ export function CaseAttributesCard({ caseData }: { caseData: CaseDetailResponse 
 					</div>
 
 					<div>
-						<dt className="font-semibold text-slate-500">Município Dominante</dt>
+						<dt className="font-semibold text-slate-500">Município</dt>
 						<dd className="mt-0.5 font-medium text-slate-900">
 							{caseData.primaryMunicipality
-								? `${caseData.primaryMunicipality.name} - ${caseData.primaryMunicipality.ufCode} (IBGE ${caseData.primaryMunicipality.ibgeCode})`
+								? `${caseData.primaryMunicipality.name} - ${caseData.primaryMunicipality.ufCode}`
 								: caseData.stateUf ?? '-'}
 						</dd>
 					</div>
 
 					<div>
-						<dt className="font-semibold text-slate-500">Autor do Protocolo</dt>
+						<dt className="font-semibold text-slate-500">Criado por</dt>
 						<dd className="mt-0.5 font-medium text-slate-900">
-							{caseData.createdBy.fullName} ({caseData.createdBy.registrationCode})
+							{caseData.createdBy.fullName}
 						</dd>
 					</div>
 
@@ -68,9 +61,9 @@ export function CaseAttributesCard({ caseData }: { caseData: CaseDetailResponse 
 					</div>
 
 					<div className="col-span-2">
-						<dt className="font-semibold text-slate-500">Data de Criação (UTC)</dt>
+						<dt className="font-semibold text-slate-500">Criado em</dt>
 						<dd className="mt-0.5 font-mono text-slate-700">
-							{formatDateTimePtBr(caseData.createdAt)} UTC
+							{formatDateTimePtBr(caseData.createdAt)}
 						</dd>
 					</div>
 				</dl>
@@ -78,7 +71,7 @@ export function CaseAttributesCard({ caseData }: { caseData: CaseDetailResponse 
 				{caseData.intersectedMunicipalities.length > 0 ? (
 					<div>
 						<p className="mb-1.5 font-semibold text-slate-600">
-							Interseção Municipal IBGE ({caseData.intersectedMunicipalities.length})
+							Municípios atravessados ({caseData.intersectedMunicipalities.length})
 						</p>
 						<ul className="divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white">
 							{caseData.intersectedMunicipalities.map((mun) => (

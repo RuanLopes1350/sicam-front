@@ -106,6 +106,29 @@ export async function reviewRunFeature(
 	return unwrapApiResult(result);
 }
 
+// Confirma de uma vez todas as marcações automáticas ainda sem revisão de uma execução. Devolve quantas foram confirmadas.
+export async function confirmAllRunFeatures(
+	runId: string,
+	client: SicamApiClient = apiClient,
+): Promise<number> {
+	const result = await client.POST('/api/v1/runs/{runId}/features/confirm-all', {
+		params: { path: { runId } },
+	});
+	return unwrapApiResult(result).confirmedCount;
+}
+
+// Mesma confirmação para várias execuções (as comparações de uma série). Devolve o total confirmado.
+export async function confirmAllFeaturesOfRuns(
+	runIds: readonly string[],
+	client: SicamApiClient = apiClient,
+): Promise<number> {
+	let total = 0;
+	for (const runId of runIds) {
+		total += await confirmAllRunFeatures(runId, client);
+	}
+	return total;
+}
+
 // Troca os vértices de um polígono detectado. null volta ao contorno que o sistema detectou.
 export async function adjustRunFeatureGeometry(
 	runId: string,

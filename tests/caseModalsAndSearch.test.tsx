@@ -50,8 +50,8 @@ describe('busca de município', () => {
 		const handlers = renderBox({ selectedUf: 'RO' });
 		await settle();
 
-		fireEvent.focus(screen.getByLabelText(/Navegação rápida/));
-		fireEvent.change(screen.getByLabelText(/Navegação rápida/), { target: { value: ' Vil ' } });
+		fireEvent.focus(screen.getByLabelText('Município'));
+		fireEvent.change(screen.getByLabelText('Município'), { target: { value: ' Vil ' } });
 		await settle();
 
 		expect(searchMunicipalities).toHaveBeenLastCalledWith({ uf: 'RO', q: 'Vil', limit: 20 });
@@ -65,7 +65,7 @@ describe('busca de município', () => {
 		vi.mocked(searchMunicipalities).mockReturnValue(new Promise(() => undefined));
 		renderBox();
 
-		fireEvent.focus(screen.getByLabelText(/Navegação rápida/));
+		fireEvent.focus(screen.getByLabelText('Município'));
 		await settle();
 
 		expect(screen.getByText(/Pesquisando malha/)).toBeTruthy();
@@ -76,7 +76,7 @@ describe('busca de município', () => {
 		renderBox();
 		await settle();
 
-		fireEvent.change(screen.getByLabelText(/Navegação rápida/), { target: { value: 'xyz' } });
+		fireEvent.change(screen.getByLabelText('Município'), { target: { value: 'xyz' } });
 		await settle();
 		expect(await screen.findByText(/Nenhum município encontrado/)).toBeTruthy();
 
@@ -89,7 +89,7 @@ describe('busca de município', () => {
 		vi.mocked(searchMunicipalities).mockRejectedValue(new Error('sem rede'));
 		vi.mocked(listTerritoryStates).mockRejectedValue(new Error('sem rede'));
 		renderBox();
-		fireEvent.focus(screen.getByLabelText(/Navegação rápida/));
+		fireEvent.focus(screen.getByLabelText('Município'));
 		await settle();
 
 		expect(await screen.findByText(/Nenhum município encontrado/)).toBeTruthy();
@@ -99,7 +99,7 @@ describe('busca de município', () => {
 		const handlers = renderBox({ selectedMunicipality: VILHENA });
 		await settle();
 
-		fireEvent.change(screen.getByLabelText('UF (IBGE)'), { target: { value: 'AC' } });
+		fireEvent.change(screen.getByLabelText('Estado'), { target: { value: 'AC' } });
 		expect(handlers.onSelectUf).toHaveBeenCalledWith('AC');
 		expect(handlers.onSelectMunicipality).toHaveBeenCalledWith(null);
 
@@ -142,11 +142,11 @@ describe('edição de metadados do caso', () => {
 	it('exige título e fecha sem chamar a API quando nada mudou', () => {
 		const { onClose } = renderModal();
 
-		fireEvent.change(screen.getByLabelText(/Título do caso/), { target: { value: 'ab' } });
+		fireEvent.change(screen.getByLabelText(/^Título/), { target: { value: 'ab' } });
 		save();
 		expect(screen.getByText(/pelo menos 3 caracteres/)).toBeTruthy();
 
-		fireEvent.change(screen.getByLabelText(/Título do caso/), { target: { value: 'Lote Sul' } });
+		fireEvent.change(screen.getByLabelText(/^Título/), { target: { value: 'Lote Sul' } });
 		save();
 		expect(updateCaseMetadata).not.toHaveBeenCalled();
 		expect(onClose).toHaveBeenCalled();
@@ -156,7 +156,7 @@ describe('edição de metadados do caso', () => {
 		vi.mocked(updateCaseMetadata).mockResolvedValue({ id: 'c1' } as never);
 		const { onUpdated } = renderModal();
 
-		fireEvent.change(screen.getByLabelText(/Título do caso/), { target: { value: ' Lote Norte ' } });
+		fireEvent.change(screen.getByLabelText(/^Título/), { target: { value: ' Lote Norte ' } });
 		fireEvent.change(screen.getByLabelText(/Referência externa/), { target: { value: ' ' } });
 		fireEvent.change(screen.getByLabelText(/Descrição/), { target: { value: '' } });
 		fireEvent.change(screen.getByLabelText(/Nome do responsável|Nome/), { target: { value: '' } });
@@ -168,7 +168,7 @@ describe('edição de metadados do caso', () => {
 
 	it('mostra o motivo da API ou uma mensagem genérica', async () => {
 		renderModal();
-		fireEvent.change(screen.getByLabelText(/Título do caso/), { target: { value: 'Outro título' } });
+		fireEvent.change(screen.getByLabelText(/^Título/), { target: { value: 'Outro título' } });
 
 		vi.mocked(updateCaseMetadata).mockRejectedValue(new ApiProblemError({ type: 'x', title: 'Erro', status: 422, code: 'ERR_X', detail: 'Título repetido.' } as never));
 		save();

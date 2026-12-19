@@ -73,7 +73,7 @@ export function UsersTable({
 					</div>
 				) : (
 					<>
-					<div className="scroll-x hidden md:block">
+					<div className="hidden overflow-x-auto md:block">
 						<table className="min-w-full divide-y divide-slate-200 text-left text-sm">
 							<thead className="bg-surface-subtle text-[11px] font-bold uppercase tracking-wider text-slate-600">
 								<tr>

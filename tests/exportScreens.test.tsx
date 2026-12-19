@@ -5,6 +5,7 @@ import { RequestExportModal } from '@/components/runs/RequestExportModal';
 import { SeriesExportPanel } from '@/components/series/SeriesExportPanel';
 import { ApiProblemError } from '@/lib/api/problemDetails';
 import { EMISSION_REQUIREMENT_TEXT, requestRunExport, triggerBrowserBlobDownload } from '@/lib/exports/exportService';
+import { confirmAllFeaturesOfRuns } from '@/lib/runs/curationService';
 import { downloadSeriesExportArtifact, listMainImageOptions, listSeriesExports, requestSeriesExport } from '@/lib/series/seriesService';
 import type { SeriesExportItem } from '@/types/api';
 
@@ -14,6 +15,8 @@ vi.mock('@/lib/series/seriesService', () => ({
 	listSeriesExports: vi.fn(),
 	requestSeriesExport: vi.fn(),
 }));
+
+vi.mock('@/lib/runs/curationService', () => ({ confirmAllFeaturesOfRuns: vi.fn() }));
 
 vi.mock('@/lib/exports/exportService', async (importOriginal) => ({
 	...(await importOriginal<typeof import('@/lib/exports/exportService')>()),
@@ -27,6 +30,16 @@ const blockedProblem = new ApiProblemError({
 	status: 422,
 	code: 'ERR_EMISSION_BLOCKED',
 	detail: 'Antes de emitir a carta: o caso está sem município ou UF (importe a malha do IBGE e crie o caso de novo).',
+});
+
+// A API recusa a emissão assim quando ainda há marcação automática sem revisão
+const notReviewedProblem = new ApiProblemError({
+	type: 'https://api.sicam.local/problems/emission-blocked',
+	title: 'A carta ainda não pode ser emitida',
+	status: 422,
+	code: 'ERR_EMISSION_BLOCKED',
+	detail: 'Antes de emitir a carta: 3 marcação(ões) automática(s) ainda sem revisão.',
+	invalidParams: [{ field: 'acknowledgeUnreviewed', reason: 'FEATURES_NOT_REVIEWED', meta: { unreviewedCount: 3 } }],
 });
 
 function exportItem(changes: Partial<SeriesExportItem>): SeriesExportItem {
@@ -50,8 +63,10 @@ function exportItem(changes: Partial<SeriesExportItem>): SeriesExportItem {
 	};
 }
 
-function renderPanel(canExport = true, canRequest = true) {
-	return render(<SeriesExportPanel seriesId="series-1" canExport={canExport} canRequest={canRequest} />);
+function renderPanel(canExport = true, canRequest = true, reviewableRunIds: string[] = ['run-1', 'run-2']) {
+	return render(
+		<SeriesExportPanel seriesId="series-1" canExport={canExport} canRequest={canRequest} reviewableRunIds={reviewableRunIds} />,
+	);
 }
 
 beforeEach(() => {
@@ -75,7 +90,7 @@ describe('painel de exportação da série', () => {
 		fireEvent.change(framing!, { target: { value: 'contexto' } });
 		fireEvent.click(screen.getByRole('button', { name: 'Gerar pacote' }));
 
-		await waitFor(() => expect(requestSeriesExport).toHaveBeenCalledWith('series-1', { upscale: 2, focus: 'contexto', mainImage: 'auto' }));
+		await waitFor(() => expect(requestSeriesExport).toHaveBeenCalledWith('series-1', { upscale: 2, focus: 'contexto', mainImage: 'auto', acknowledgeUnreviewed: false }));
 	});
 
 	it('mostra o motivo quando a API bloqueia a emissão', async () => {
@@ -85,6 +100,57 @@ describe('painel de exportação da série', () => {
 		fireEvent.click(screen.getByRole('button', { name: 'Gerar pacote' }));
 
 		expect(await screen.findByText(blockedProblem.detail!)).toBeTruthy();
+	});
+
+	it('quando há marcação sem revisão, "Confirmar todas e gerar o pacote" confirma e já pede o pacote, sem segundo clique', async () => {
+		vi.mocked(requestSeriesExport).mockRejectedValueOnce(notReviewedProblem);
+		vi.mocked(confirmAllFeaturesOfRuns).mockResolvedValue(5);
+		renderPanel();
+
+		fireEvent.click(screen.getByRole('button', { name: 'Gerar pacote' }));
+		expect(await screen.findByText(notReviewedProblem.detail!)).toBeTruthy();
+		expect(screen.getByText('Detecção automática não revisada')).toBeTruthy();
+
+		fireEvent.click(screen.getByRole('button', { name: 'Confirmar todas e gerar o pacote' }));
+		await waitFor(() => expect(confirmAllFeaturesOfRuns).toHaveBeenCalledWith(['run-1', 'run-2']));
+		await waitFor(() => expect(requestSeriesExport).toHaveBeenCalledTimes(2));
+		expect(vi.mocked(requestSeriesExport).mock.calls[1]![1]).toMatchObject({ acknowledgeUnreviewed: false });
+		await waitFor(() => expect(screen.queryByText('Detecção automática não revisada')).toBeNull());
+	});
+
+	it('"Gerar sem revisão humana" já pede o pacote com o aceite no mesmo clique e some com o aviso', async () => {
+		vi.mocked(requestSeriesExport).mockRejectedValueOnce(notReviewedProblem);
+		renderPanel();
+
+		fireEvent.click(screen.getByRole('button', { name: 'Gerar pacote' }));
+		await screen.findByText('Detecção automática não revisada');
+		expect(screen.queryByRole('checkbox')).toBeNull();
+		fireEvent.click(screen.getByRole('button', { name: 'Gerar sem revisão humana' }));
+
+		await waitFor(() => expect(requestSeriesExport).toHaveBeenCalledTimes(2));
+		expect(vi.mocked(requestSeriesExport).mock.calls[1]![1]).toMatchObject({ acknowledgeUnreviewed: true });
+		await waitFor(() => expect(screen.queryByText('Detecção automática não revisada')).toBeNull());
+	});
+
+	it('sem comparação aberta para revisar, confirmar fica desligado e gerar sem revisão continua possível; falha ao confirmar não pede o pacote', async () => {
+		vi.mocked(requestSeriesExport).mockRejectedValue(notReviewedProblem);
+		const { unmount } = renderPanel(true, true, []);
+		fireEvent.click(screen.getByRole('button', { name: 'Gerar pacote' }));
+		await screen.findByText('Detecção automática não revisada');
+		expect((screen.getByRole('button', { name: 'Confirmar todas e gerar o pacote' }) as HTMLButtonElement).disabled).toBe(true);
+		expect((screen.getByRole('button', { name: 'Gerar sem revisão humana' }) as HTMLButtonElement).disabled).toBe(false);
+		unmount();
+
+		vi.mocked(requestSeriesExport).mockClear();
+		vi.mocked(confirmAllFeaturesOfRuns).mockRejectedValue(new Error('rede'));
+		renderPanel();
+		fireEvent.click(screen.getByRole('button', { name: 'Gerar pacote' }));
+		await screen.findByText('Detecção automática não revisada');
+		fireEvent.click(screen.getByRole('button', { name: 'Confirmar todas e gerar o pacote' }));
+
+		expect(await screen.findByText('Falha ao confirmar as marcações.')).toBeTruthy();
+		// Só o primeiro pedido (o que foi recusado): a falha ao confirmar não gera o pacote
+		expect(requestSeriesExport).toHaveBeenCalledTimes(1);
 	});
 
 	it('usa mensagens próprias quando o erro não vem da API', async () => {
@@ -190,7 +256,7 @@ describe('janela de emissão da carta', () => {
 	const onClose = vi.fn();
 	const onExportRequested = vi.fn();
 
-	function renderModal() {
+	function renderModal(extra: { unreviewedFeatureCount?: number; onConfirmAllFeatures?: () => Promise<void> } = {}) {
 		return render(
 			<RequestExportModal
 				open
@@ -200,6 +266,7 @@ describe('janela de emissão da carta', () => {
 				dismissedFeatureCount={0}
 				onClose={onClose}
 				onExportRequested={onExportRequested}
+				{...extra}
 			/>,
 		);
 	}
@@ -244,5 +311,63 @@ describe('janela de emissão da carta', () => {
 
 		expect(await screen.findByText(/não podem exceder/)).toBeTruthy();
 		expect(requestRunExport).not.toHaveBeenCalled();
+	});
+
+	describe('marcações sem revisão', () => {
+		const submitButton = () => screen.getByRole('button', { name: /Emitir Carta-Imagem/ }) as HTMLButtonElement;
+
+		it('sem marcação pendente não mostra o aviso e o botão de emitir fica livre', () => {
+			renderModal();
+
+			expect(screen.queryByText('Detecção automática não revisada')).toBeNull();
+			expect(submitButton().disabled).toBe(false);
+		});
+
+		it('com marcação pendente trava o botão até confirmar tudo ou aceitar emitir sem revisar', () => {
+			renderModal({ unreviewedFeatureCount: 4, onConfirmAllFeatures: vi.fn() });
+
+			expect(screen.getByText('Detecção automática não revisada')).toBeTruthy();
+			expect(submitButton().disabled).toBe(true);
+			fireEvent.click(screen.getByRole('checkbox'));
+			expect(submitButton().disabled).toBe(false);
+		});
+
+		it('emitir sem revisar envia o aceite para a API', async () => {
+			renderModal({ unreviewedFeatureCount: 4 });
+			fireEvent.click(screen.getByRole('checkbox'));
+			submit();
+
+			await waitFor(() => expect(onExportRequested).toHaveBeenCalled());
+			expect(vi.mocked(requestRunExport).mock.calls[0]![1]).toMatchObject({ acknowledgeUnreviewed: true });
+		});
+
+		it('sem marcação pendente o aceite nunca é enviado', async () => {
+			renderModal();
+			submit();
+
+			await waitFor(() => expect(requestRunExport).toHaveBeenCalled());
+			expect(vi.mocked(requestRunExport).mock.calls[0]![1]).toMatchObject({ acknowledgeUnreviewed: false });
+		});
+
+		it('o botão confirmar todas chama quem abriu a janela, e mostra o motivo se falhar', async () => {
+			const confirmAll = vi.fn().mockResolvedValueOnce(undefined).mockRejectedValueOnce(blockedProblem).mockRejectedValue(new Error('rede'));
+			renderModal({ unreviewedFeatureCount: 2, onConfirmAllFeatures: confirmAll });
+			const confirmButton = () => screen.getByRole('button', { name: 'Confirmar todas (2)' });
+
+			fireEvent.click(confirmButton());
+			await waitFor(() => expect(confirmAll).toHaveBeenCalledTimes(1));
+
+			fireEvent.click(confirmButton());
+			expect(await screen.findByText(blockedProblem.detail!)).toBeTruthy();
+
+			fireEvent.click(confirmButton());
+			expect(await screen.findByText('Não foi possível confirmar as marcações automáticas.')).toBeTruthy();
+		});
+
+		it('sem quem confirme, o botão confirmar todas nem aparece', () => {
+			renderModal({ unreviewedFeatureCount: 2 });
+
+			expect(screen.queryByRole('button', { name: /Confirmar todas/ })).toBeNull();
+		});
 	});
 });

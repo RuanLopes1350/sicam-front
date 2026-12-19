@@ -12,7 +12,7 @@ import type { SeriesDetailResponse } from '@/types/api';
 export function SeriesPlanCard({ series, inProgress }: { series: SeriesDetailResponse; inProgress: boolean }) {
 	const { progress } = series;
 	return (
-		<Card id="plano" className="anchor-target">
+		<Card>
 			<CardHeader>
 				<CardTitle>Plano e andamento</CardTitle>
 				<CardDescription>

@@ -87,11 +87,8 @@ function AuditLogsContent() {
 	}
 
 	return (
-		<div className="space-y-6">
-			<PageHeader
-				title="Trilha de auditoria"
-				description="Consulta cronológica e imutável de autenticação, gestão de operadores, execuções e custódia criptográfica."
-			/>
+		<div className="flex min-h-0 flex-1 flex-col gap-3">
+			<PageHeader title="Auditoria" />
 
 			{problem ? <AlertBanner problem={problem} /> : null}
 			{genericError ? (
@@ -104,14 +101,16 @@ function AuditLogsContent() {
 				onResetFilters={handleResetFilters}
 			/>
 
-			<AuditLogsTable
-				items={items}
-				nextCursorSeqId={nextCursorSeqId}
-				hasCursorActive={hasCursorActive}
-				isLoading={isLoading}
-				onLoadOlder={handleLoadOlder}
-				onResetToLatest={handleResetToLatest}
-			/>
+			<div className="min-h-0 flex-1 overflow-y-auto">
+				<AuditLogsTable
+					items={items}
+					nextCursorSeqId={nextCursorSeqId}
+					hasCursorActive={hasCursorActive}
+					isLoading={isLoading}
+					onLoadOlder={handleLoadOlder}
+					onResetToLatest={handleResetToLatest}
+				/>
+			</div>
 		</div>
 	);
 }

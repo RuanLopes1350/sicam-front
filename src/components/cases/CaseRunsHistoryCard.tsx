@@ -1,7 +1,7 @@
 import { CalendarClock, ExternalLink, Layers } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/Badge';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { CASE_STATUS_META } from '@/lib/cases/caseService';
 import { isTerminalAnalysisStatus } from '@/lib/runs/runStages';
 import { formatAreaHa, formatDateTimePtBr } from '@/lib/utils/formatters';
@@ -12,16 +12,15 @@ type Run = CaseDetailResponse['runs'][number];
 // Tabela de execuções (telas largas)
 function RunsTable({ caseId, runs }: { caseId: string; runs: Run[] }) {
 	return (
-		<div className="scroll-x hidden md:block">
+		<div className="hidden md:block">
 			<table className="min-w-full divide-y divide-slate-200 text-left text-xs">
 				<thead className="bg-surface-subtle text-[11px] font-bold uppercase tracking-wider text-slate-600">
 					<tr>
 						<th className="px-3 py-2.5">Versão</th>
 						<th className="px-3 py-2.5">Status</th>
-						<th className="px-3 py-2.5">Preset</th>
-						<th className="px-3 py-2.5">Janela T0 → T1</th>
-						<th className="px-3 py-2.5">Supressão / Regeneração</th>
-						<th className="px-3 py-2.5 text-right">Ação</th>
+												<th className="px-3 py-2.5">Período</th>
+						<th className="px-3 py-2.5">Desmatamento / rebrota</th>
+						<th className="px-3 py-2.5 text-right" />
 					</tr>
 				</thead>
 				<tbody className="divide-y divide-slate-100 bg-white">
@@ -35,9 +34,6 @@ function RunsTable({ caseId, runs }: { caseId: string; runs: Run[] }) {
 								</td>
 								<td className="whitespace-nowrap px-3 py-2.5">
 									<Badge variant={statusMeta.badgeVariant}>{statusMeta.label}</Badge>
-								</td>
-								<td className="whitespace-nowrap px-3 py-2.5 font-mono text-slate-700">
-									{run.presetName}
 								</td>
 								<td className="whitespace-nowrap px-3 py-2.5 font-mono text-slate-600">
 									{formatDateTimePtBr(run.t0AcquiredAt)} →{' '}
@@ -115,17 +111,12 @@ function RunsCardList({ caseId, runs }: { caseId: string; runs: Run[] }) {
 // Histórico de execuções do caso: tabela em telas largas e lista de cartões no celular
 export function CaseRunsHistoryCard({ caseData }: { caseData: CaseDetailResponse }) {
 	return (
-		<Card id="execucoes" className="anchor-target">
-			<CardHeader className="flex-row flex-wrap items-center justify-between gap-2 space-y-0">
-				<div className="space-y-1">
-					<CardTitle className="flex items-center gap-2">
-						<Layers className="h-4 w-4 text-brand-600" aria-hidden="true" />
-						Histórico de Execuções Multitemporais ({caseData.runs.length})
-					</CardTitle>
-					<CardDescription>
-						Versões imutáveis processadas pelo motor científico Sentinel-2 L2A sobre esta AOI.
-					</CardDescription>
-				</div>
+		<Card>
+			<CardHeader>
+				<CardTitle className="flex items-center gap-2">
+					<Layers className="h-4 w-4 text-brand-600" aria-hidden="true" />
+					Execuções ({caseData.runs.length})
+				</CardTitle>
 			</CardHeader>
 
 			<CardContent className="space-y-4">

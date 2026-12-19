@@ -90,7 +90,7 @@ describe('marcação de dano sobre o lote', () => {
 
 	it('desenha um polígono clicando nos vértices e fechando pelo primeiro ponto', async () => {
 		const { map } = await renderCard();
-		fireEvent.click(screen.getByRole('button', { name: /Desenhar polígono de dano/ }));
+		fireEvent.click(screen.getByRole('button', { name: /Desenhar dano/ }));
 		expect(map.getCanvas().style.cursor).toBe('crosshair');
 		expect(map.doubleClickZoom.enabled).toBe(false);
 
@@ -110,12 +110,12 @@ describe('marcação de dano sobre o lote', () => {
 
 	it('fecha o polígono pelo botão e cancela o desenho', async () => {
 		const { map } = await renderCard();
-		fireEvent.click(screen.getByRole('button', { name: /Desenhar polígono de dano/ }));
+		fireEvent.click(screen.getByRole('button', { name: /Desenhar dano/ }));
 		for (const point of SQUARE_POINTS.slice(0, 3)) clickMap(map, ...point);
 		fireEvent.click(screen.getByRole('button', { name: /Fechar polígono/ }));
 		expect(await screen.findByText(/Polígono 1/)).toBeTruthy();
 
-		fireEvent.click(screen.getByRole('button', { name: /Desenhar polígono de dano/ }));
+		fireEvent.click(screen.getByRole('button', { name: /Desenhar dano/ }));
 		clickMap(map, ...SQUARE_POINTS[0]!);
 		fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
 		expect(screen.queryByRole('button', { name: 'Cancelar' })).toBeNull();
@@ -123,7 +123,7 @@ describe('marcação de dano sobre o lote', () => {
 
 	it('com menos de 3 pontos não fecha e linhas desfeitas voltam ao vazio', async () => {
 		const { map } = await renderCard();
-		fireEvent.click(screen.getByRole('button', { name: /Desenhar polígono de dano/ }));
+		fireEvent.click(screen.getByRole('button', { name: /Desenhar dano/ }));
 		clickMap(map, ...SQUARE_POINTS[0]!);
 		clickMap(map, ...SQUARE_POINTS[0]!);
 
@@ -140,7 +140,7 @@ describe('marcação de dano sobre o lote', () => {
 
 	it('marca o ponto de referência e permite remover', async () => {
 		const { map } = await renderCard();
-		fireEvent.click(screen.getByRole('button', { name: /Marcar ponto de referência/ }));
+		fireEvent.click(screen.getByRole('button', { name: /Ponto de referência/ }));
 		expect(screen.getByText('Clique no ponto de referência')).toBeTruthy();
 
 		clickMap(map, -63.9, -8.76);
@@ -165,15 +165,15 @@ describe('marcação de dano sobre o lote', () => {
 
 	it('importa arquivo e enquadra o mapa no que foi importado', async () => {
 		const { map } = await renderCard();
-		fireEvent.click(screen.getByRole('button', { name: /Importar arquivo/ }));
+		fireEvent.click(screen.getByRole('button', { name: /Importar/ }));
 		fireEvent.click(screen.getByRole('button', { name: 'importar-falso' }));
 
 		expect(await screen.findByText(/Polígono 1/)).toBeTruthy();
 		expect(map.lastBounds).not.toBeNull();
 		expect(screen.queryByRole('button', { name: 'importar-falso' })).toBeNull();
 
-		fireEvent.click(screen.getByRole('button', { name: /Importar arquivo/ }));
-		fireEvent.click(screen.getByRole('button', { name: /Importar arquivo/ }));
+		fireEvent.click(screen.getByRole('button', { name: /Importar/ }));
+		fireEvent.click(screen.getByRole('button', { name: /Importar/ }));
 	});
 
 	it('ajusta os vértices de um polígono e cancela o ajuste', async () => {
@@ -205,7 +205,7 @@ describe('marcação de dano sobre o lote', () => {
 		vi.mocked(updateCaseAnnotations).mockResolvedValue(WITH_DAMAGE as never);
 		await renderCard({ ...WITH_DAMAGE, referencePoint: null });
 
-		fireEvent.click(screen.getByRole('button', { name: /Marcar ponto de referência/ }));
+		fireEvent.click(screen.getByRole('button', { name: /Ponto de referência/ }));
 		clickMap(FakeMap.last(), -63.9, -8.76);
 		fireEvent.click(await screen.findByRole('button', { name: /Salvar marcações/ }));
 

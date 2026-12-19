@@ -3,9 +3,9 @@ import type { StyleSpecification } from 'maplibre-gl';
 export type BasemapVariant = 'satellite' | 'osm' | 'offline_dark';
 
 export const BASEMAP_LABELS: Record<BasemapVariant, string> = {
-	satellite: 'Satélite (Mosaico Óptico)',
-	osm: 'Cartográfico (OpenStreetMap)',
-	offline_dark: 'Grade Vetorial Offline',
+	satellite: 'Satélite',
+	osm: 'Mapa',
+	offline_dark: 'Grade',
 };
 
 // Centro padrão inicial focado em Rondônia (SIRGAS 2000 / Amazônia Ocidental)

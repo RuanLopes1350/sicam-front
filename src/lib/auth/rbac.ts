@@ -4,7 +4,6 @@ export interface NavigationItem {
 	id: 'cases' | 'integrity' | 'audit-logs' | 'admin-users' | 'admin-branding';
 	href: string;
 	label: string;
-	description: string;
 	allowedRoles: readonly OperatorRole[];
 }
 
@@ -24,36 +23,31 @@ export const NAVIGATION_ITEMS: readonly NavigationItem[] = [
 	{
 		id: 'cases',
 		href: '/cases',
-		label: 'Casos & Cartas-Imagem',
-		description: 'Gestão de AOIs, descoberta STAC e emissão cartográfica',
+		label: 'Casos',
 		allowedRoles: ['analyst', 'auditor', 'admin'],
 	},
 	{
 		id: 'integrity',
 		href: '/integrity',
-		label: 'Verificar Integridade',
-		description: 'Validação criptográfica SHA-256 de PDFs e pacotes ZIP',
+		label: 'Verificar arquivos',
 		allowedRoles: ['analyst', 'auditor', 'admin'],
 	},
 	{
 		id: 'audit-logs',
 		href: '/audit-logs',
-		label: 'Trilha de Auditoria',
-		description: 'Logs imutáveis append-only das ações do sistema',
+		label: 'Auditoria',
 		allowedRoles: ['admin', 'auditor'],
 	},
 	{
 		id: 'admin-users',
 		href: '/admin/users',
-		label: 'Operadores & Perfis',
-		description: 'Cadastro, perfis RBAC e revogação de acessos',
+		label: 'Usuários',
 		allowedRoles: ['admin'],
 	},
 	{
 		id: 'admin-branding',
 		href: '/admin/branding',
-		label: 'Identidade Visual',
-		description: 'Logo e nome da organização nos cabeçalhos dos PDFs',
+		label: 'Cabeçalho da carta',
 		allowedRoles: ['admin'],
 	},
 ] as const;

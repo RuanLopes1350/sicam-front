@@ -80,7 +80,7 @@ describe('cadastro de operador', () => {
 		expect(screen.getByText(/matrícula funcional com pelo menos 2/)).toBeTruthy();
 		typeInto(/Matrícula funcional/, 'A1');
 		submit();
-		expect(screen.getByText(/e-mail institucional válido/)).toBeTruthy();
+		expect(screen.getByText(/e-mail válido/)).toBeTruthy();
 		typeInto(/E-mail funcional/, 'a@b.co');
 		submit();
 		expect(screen.getByText(/no mínimo 12 caracteres/)).toBeTruthy();

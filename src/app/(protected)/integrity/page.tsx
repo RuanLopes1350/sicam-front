@@ -57,11 +57,8 @@ function IntegrityContent() {
 	}
 
 	return (
-		<div className="space-y-6">
-			<PageHeader
-				title="Verificação de integridade SHA-256"
-				description="Validação oficial de autenticidade para cartas-imagem em PDF e pacotes técnicos .zip emitidos pelo SICAM."
-			/>
+		<div className="flex min-h-0 flex-1 flex-col gap-3">
+			<PageHeader title="Verificar arquivos" />
 
 			{problem ? <AlertBanner problem={problem} /> : null}
 			{genericError ? (
@@ -72,13 +69,15 @@ function IntegrityContent() {
 				/>
 			) : null}
 
-			<IntegrityVerifierForm
-				isVerifying={isVerifying}
-				onVerifyFile={(file) => void handleVerifyFile(file)}
-				onVerifyHash={(sha256) => void handleVerifyHash(sha256)}
-			/>
+			<div className="min-h-0 flex-1 space-y-3 overflow-y-auto">
+				<IntegrityVerifierForm
+					isVerifying={isVerifying}
+					onVerifyFile={(file) => void handleVerifyFile(file)}
+					onVerifyHash={(sha256) => void handleVerifyHash(sha256)}
+				/>
 
-			{result ? <IntegrityResultCard result={result} /> : null}
+				{result ? <IntegrityResultCard result={result} /> : null}
+			</div>
 		</div>
 	);
 }

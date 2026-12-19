@@ -30,7 +30,7 @@ const vintage = (releaseNum: number, effectiveDate: string, resolutionM: number 
 	maxZoom: 19,
 	tileUrlTemplate: `https://tiles.test/${releaseNum}/{z}/{x}/{y}`,
 });
-// A lista vem da mais nova para a mais antiga: T0 usa a última, T1 usa a primeira
+// A lista vem da mais nova para a mais antiga. Quem escolhe o lado é o servidor (ou quem revisa): a tela não adivinha.
 const VINTAGES = [vintage(30, '2025-06-01'), vintage(20, '2024-06-01', null), vintage(10, '2020-06-01')] as never[];
 const feature = (id: string) => ({ type: 'Feature', id, geometry: AOI, properties: { id, featureClass: 'deforestation', reviewStatus: 'auto_detected' } }) as never;
 
@@ -42,6 +42,8 @@ function baseProps(overrides: Partial<MultitemporalSwipeMapProps> = {}): Multite
 		rasters: RASTERS,
 		isLoadingRasters: false,
 		waybackVintages: VINTAGES,
+		selectedT0ReleaseNum: 10,
+		selectedT1ReleaseNum: 30,
 		features: [feature('f1'), feature('f2')],
 		selectedFeatureId: null,
 		focusTargetBounds: null,
@@ -120,7 +122,7 @@ describe('mesa de inspeção: criação e camadas', () => {
 		let release: (value: unknown) => void = () => {};
 		vi.mocked(loadMapLibreGl).mockImplementationOnce(() => new Promise((resolve) => { release = resolve; }) as never);
 		render(<MultitemporalSwipeMap {...baseProps()} />);
-		fireEvent.click(modeButton(/RGB Cor Natural/));
+		fireEvent.click(modeButton(/Cor natural/));
 		const { fakeMapLibre } = await import('./helpers/fakeMapLibre');
 		await act(async () => release(fakeMapLibre));
 
@@ -167,26 +169,26 @@ describe('mesa de inspeção: criação e camadas', () => {
 		mapT1.style = null;
 		rerender(<MultitemporalSwipeMap {...props} showMaskPlaceholder={undefined as never} />);
 
-		expect(screen.getByText(/Mesa de Inspeção Multitemporal/)).toBeTruthy();
+		expect(screen.getByRole('button', { name: 'Satélite' })).toBeTruthy();
 	});
 
 	it('eventos de estilo reaplicam as camadas depois de trocar o mapa base', async () => {
 		const { mapT0, mapT1 } = await renderSwipe();
-		fireEvent.click(screen.getByRole('button', { name: 'Cartográfico (OpenStreetMap)' }));
+		fireEvent.click(screen.getByRole('button', { name: 'Mapa' }));
 		expect(mapT1.getLayer('sicam-case-aoi-fill')).toBeUndefined();
 
 		act(() => { mapT0.fire('style.load'); mapT1.fire('styledata'); mapT1.fire('load'); });
 		expect(mapT0.getLayer('sicam-case-aoi-fill')).toBeTruthy();
 		expect(mapT1.getLayer('sicam-case-aoi-fill')).toBeTruthy();
 
-		fireEvent.click(screen.getByRole('button', { name: 'Cartográfico (OpenStreetMap)' }));
+		fireEvent.click(screen.getByRole('button', { name: 'Mapa' }));
 	});
 });
 
 describe('mesa de inspeção: modos de imagem', () => {
 	it('RGB mostra as composições Sentinel e esconde as safras Wayback', async () => {
 		const { mapT0, mapT1 } = await renderSwipe();
-		fireEvent.click(modeButton(/RGB Cor Natural/));
+		fireEvent.click(modeButton(/Cor natural/));
 
 		expect(mapT0.getSource('sicam-scene-raster')!.spec.url).toBe('blob:t0rgb');
 		expect(mapT1.getSource('sicam-scene-raster')!.spec.url).toBe('blob:t1rgb');
@@ -196,8 +198,8 @@ describe('mesa de inspeção: modos de imagem', () => {
 
 	it('falsa-cor troca os arquivos e atualiza a imagem já existente', async () => {
 		const { mapT0, mapT1 } = await renderSwipe();
-		fireEvent.click(modeButton(/RGB Cor Natural/));
-		fireEvent.click(modeButton(/Falsa/));
+		fireEvent.click(modeButton(/Cor natural/));
+		fireEvent.click(modeButton(/Infravermelho/));
 
 		expect(mapT0.getSource('sicam-scene-raster')!.spec.url).toBe('blob:t0fc');
 		expect(mapT1.getSource('sicam-scene-raster')!.spec.url).toBe('blob:t1fc');
@@ -205,7 +207,7 @@ describe('mesa de inspeção: modos de imagem', () => {
 
 	it('imagem ausente esconde a camada que já existia', async () => {
 		const { mapT0, rerender, props } = await renderSwipe();
-		fireEvent.click(modeButton(/RGB Cor Natural/));
+		fireEvent.click(modeButton(/Cor natural/));
 		rerender(<MultitemporalSwipeMap {...props} rasters={{}} />);
 
 		expect(visibility(mapT0, 'sicam-scene-raster-layer')).toBe('none');
@@ -213,8 +215,8 @@ describe('mesa de inspeção: modos de imagem', () => {
 
 	it('voltar para alta resolução esconde a imagem e mostra a safra de novo', async () => {
 		const { mapT1 } = await renderSwipe();
-		fireEvent.click(modeButton(/RGB Cor Natural/));
-		fireEvent.click(modeButton(/Alta Resolução/));
+		fireEvent.click(modeButton(/Cor natural/));
+		fireEvent.click(modeButton(/Alta resolução/));
 
 		expect(visibility(mapT1, 'sicam-wayback-hires-layer')).toBe('visible');
 	});
@@ -222,22 +224,22 @@ describe('mesa de inspeção: modos de imagem', () => {
 	it('amostragem: super-resolução ou pixel nativo e rótulos do selo', async () => {
 		const { mapT1 } = await renderSwipe();
 		expect(screen.queryByRole('group', { name: /Modo de exibição do pixel/ })).toBeNull();
-		fireEvent.click(modeButton(/RGB Cor Natural/));
+		fireEvent.click(modeButton(/Cor natural/));
 
 		expect(screen.getByText(/Super-resolução 4×/)).toBeTruthy();
-		fireEvent.click(screen.getByRole('button', { name: 'Pixel Nativo 10m' }));
+		fireEvent.click(screen.getByRole('button', { name: 'Pixel 10 m' }));
 		expect(screen.getByText(/\(Pixel Nativo\)/)).toBeTruthy();
 		expect((mapT1.getLayer('sicam-scene-raster-layer')!.paint as Record<string, unknown>)['raster-resampling']).toBe('nearest');
-		fireEvent.click(screen.getByRole('button', { name: 'Super-Resolução 4×' }));
+		fireEvent.click(screen.getByRole('button', { name: 'Suavizado' }));
 		expect((mapT1.getLayer('sicam-scene-raster-layer')!.paint as Record<string, unknown>)['raster-resampling']).toBe('linear');
 	});
 
 	it('máscara de mudanças aparece só no lado T1, com legenda e opacidade', async () => {
 		const { mapT0, mapT1 } = await renderSwipe();
-		fireEvent.click(modeButton(/RGB Cor Natural/));
-		fireEvent.click(screen.getByLabelText(/Marcar mudanças detectadas/));
+		fireEvent.click(modeButton(/Cor natural/));
+		fireEvent.click(screen.getByLabelText(/Mudanças/));
 
-		expect(screen.getByText(/Pinta só o que mudou/)).toBeTruthy();
+		expect(screen.getByText(/Cores no lado direito/)).toBeTruthy();
 		expect(visibility(mapT1, 'sicam-delta-mask-layer')).toBe('visible');
 		expect(mapT0.getLayer('sicam-delta-mask-layer')).toBeUndefined();
 		fireEvent.change(screen.getByLabelText('Opacidade da máscara Delta NDVI'), { target: { value: '80' } });
@@ -247,8 +249,8 @@ describe('mesa de inspeção: modos de imagem', () => {
 
 	it('AOI e polígonos podem ser escondidos', async () => {
 		const { mapT1 } = await renderSwipe();
-		fireEvent.click(screen.getByLabelText('Território Marcado (AOI)'));
-		fireEvent.click(screen.getByLabelText('Polígonos Vetorizados'));
+		fireEvent.click(screen.getByLabelText('Limite da área'));
+		fireEvent.click(screen.getByLabelText('Polígonos'));
 
 		expect(visibility(mapT1, 'sicam-case-aoi-fill')).toBe('none');
 		expect(visibility(mapT1, 'sicam-detected-features-fill')).toBe('none');
@@ -319,7 +321,7 @@ describe('mesa de inspeção: safras Wayback', () => {
 		cleanup();
 		FakeMap.reset();
 
-		await renderSwipe({ waybackVintages: [vintage(30, '2025-06-01', null)] as never[] });
+		await renderSwipe({ waybackVintages: [vintage(30, '2025-06-01', null)] as never[], selectedT0ReleaseNum: 30 });
 		expect(screen.getByText(/Alta Resolução Esri World Imagery/)).toBeTruthy();
 		cleanup();
 		FakeMap.reset();
@@ -329,17 +331,83 @@ describe('mesa de inspeção: safras Wayback', () => {
 	});
 });
 
+describe('mesa de inspeção: nunca mostra outro ano no lugar do pedido', () => {
+	it('sem foto do ano de um lado, abre na cena Sentinel-2, avisa o ano que falta e mostra a data analisada', async () => {
+		await renderSwipe({ selectedT0ReleaseNum: null });
+
+		expect(screen.getByText(/Sem foto de alta resolução de 2020 para esta área/)).toBeTruthy();
+		expect(screen.getByText(/A revisão mostra a cena Sentinel-2 da data analisada/)).toBeTruthy();
+		// Nada de safra de outro ano no lugar: a data mostrada é a da cena analisada
+		expect(screen.getByText(/T0 Base · 10\/06\/2020/)).toBeTruthy();
+		expect(screen.queryByText(/T0 Base · 2020-06-01/)).toBeNull();
+	});
+
+	it('quem revisa pode voltar ao modo de alta resolução: o aviso muda e a lista mostra "Sem foto"', async () => {
+		await renderSwipe({ selectedT0ReleaseNum: null });
+
+		fireEvent.click(modeButton(/Alta resolução/));
+
+		expect(screen.getByText(/O lado sem foto fica vazio/)).toBeTruthy();
+		const t0Select = screen.getByLabelText('Selecionar safra histórica T0') as HTMLSelectElement;
+		expect(t0Select.value).toBe('');
+		expect(screen.getByRole('option', { name: 'Sem foto de 2020' })).toBeTruthy();
+	});
+
+	it('sem foto só do lado T1, o aviso cita o ano do T1', async () => {
+		await renderSwipe({ selectedT1ReleaseNum: null });
+
+		expect(screen.getByText(/Sem foto de alta resolução de 2025 para esta área/)).toBeTruthy();
+	});
+
+	it('o aviso junta os anos quando os dois lados não têm foto, e escolher uma safra continua possível', async () => {
+		const { props } = await renderSwipe({ selectedT0ReleaseNum: null, selectedT1ReleaseNum: null });
+
+		expect(screen.getByText(/Sem foto de alta resolução de 2020 e 2025 para esta área/)).toBeTruthy();
+		fireEvent.click(modeButton(/Alta resolução/));
+		fireEvent.change(screen.getByLabelText('Selecionar safra histórica T1'), { target: { value: '20' } });
+		expect(props.onSelectT1Release).toHaveBeenCalledWith(20);
+	});
+
+	it('com o mesmo ano nos dois lados, o aviso não repete o ano', async () => {
+		await renderSwipe({
+			selectedT0ReleaseNum: null,
+			selectedT1ReleaseNum: null,
+			t0AcquiredAt: '2024-02-10T12:00:00.000Z',
+			t1AcquiredAt: '2024-09-10T12:00:00.000Z',
+		});
+
+		expect(screen.getByText(/Sem foto de alta resolução de 2024 para esta área/)).toBeTruthy();
+	});
+
+	it('com as duas safras do ano certo, abre em alta resolução e não mostra aviso de ano', async () => {
+		await renderSwipe();
+
+		expect(screen.queryByText(/Sem foto de alta resolução/)).toBeNull();
+		expect(screen.getByText(/T0 Base · 2020-06-01/)).toBeTruthy();
+	});
+
+	it('quem escolheu o modo antes do aviso não é trocado pelo sistema', async () => {
+		const { rerender, props } = await renderSwipe();
+		fireEvent.click(modeButton(/Cor natural/));
+		fireEvent.click(modeButton(/Alta resolução/));
+
+		rerender(<MultitemporalSwipeMap {...props} selectedT0ReleaseNum={null} />);
+
+		expect(screen.getByText(/O lado sem foto fica vazio/)).toBeTruthy();
+	});
+});
+
 describe('mesa de inspeção: enquadramento e câmera', () => {
 	it('enquadra a AOI ao abrir e pelo botão, com limite de zoom conforme o modo', async () => {
 		const { mapT0, mapT1 } = await renderSwipe();
 		expect(mapT1.lastBounds).toEqual([[-60.2, -12.7], [-60.1, -12.6]]);
 		expect((mapT1.lastFitOptions as { maxZoom: number }).maxZoom).toBe(16);
 
-		fireEvent.click(screen.getByRole('button', { name: 'Enquadrar AOI' }));
+		fireEvent.click(screen.getByRole('button', { name: 'Enquadrar' }));
 		expect((mapT0.lastFitOptions as { maxZoom: number }).maxZoom).toBe(16);
 
-		fireEvent.click(modeButton(/RGB Cor Natural/));
-		fireEvent.click(screen.getByRole('button', { name: 'Enquadrar AOI' }));
+		fireEvent.click(modeButton(/Cor natural/));
+		fireEvent.click(screen.getByRole('button', { name: 'Enquadrar' }));
 		expect((mapT0.lastFitOptions as { maxZoom: number }).maxZoom).toBe(14.2);
 	});
 
@@ -350,7 +418,7 @@ describe('mesa de inspeção: enquadramento e câmera', () => {
 		FakeMap.reset();
 
 		await renderSwipe({ aoiGeoJson: null, rasters: {} });
-		expect(screen.queryByRole('button', { name: 'Enquadrar AOI' })).toBeNull();
+		expect(screen.queryByRole('button', { name: 'Enquadrar' })).toBeNull();
 	});
 
 	it('foco em uma feição enquadra o mapa só com sequência positiva', async () => {
@@ -363,7 +431,7 @@ describe('mesa de inspeção: enquadramento e câmera', () => {
 		expect(mapT1.lastBounds).toEqual([[-60.18, -12.68], [-60.17, -12.67]]);
 		expect((mapT1.lastFitOptions as { maxZoom: number }).maxZoom).toBe(16);
 
-		fireEvent.click(modeButton(/RGB Cor Natural/));
+		fireEvent.click(modeButton(/Cor natural/));
 		rerender(<MultitemporalSwipeMap {...props} focusTargetBounds={[-60.18, -12.68, -60.17, -12.67]} focusSequence={2} />);
 		expect((mapT1.lastFitOptions as { maxZoom: number }).maxZoom).toBe(15.2);
 	});
@@ -404,18 +472,17 @@ describe('mesa de inspeção: enquadramento e câmera', () => {
 		act(() => { mapT1.camera.zoom = 15.6; mapT1.fire('zoom'); });
 		expect(screen.queryByText(/Zoom acima do detalhamento/)).toBeNull();
 
-		fireEvent.click(modeButton(/RGB Cor Natural/));
+		fireEvent.click(modeButton(/Cor natural/));
 		expect(screen.getByText(/Zoom acima do detalhamento/)).toBeTruthy();
 		act(() => { mapT1.fire('zoom'); });
 	});
 
 	it('o botão dentro do aviso de zoom enquadra a AOI', async () => {
 		const { mapT1 } = await renderSwipe();
-		fireEvent.click(modeButton(/RGB Cor Natural/));
+		fireEvent.click(modeButton(/Cor natural/));
 		act(() => { mapT1.camera.zoom = 15.6; mapT1.fire('zoom'); });
 		mapT1.lastBounds = null;
-		const buttons = screen.getAllByRole('button', { name: 'Enquadrar AOI' });
-		fireEvent.click(buttons[buttons.length - 1]!);
+		fireEvent.click(screen.getByRole('button', { name: 'Enquadrar AOI' }));
 
 		expect(mapT1.lastBounds).toBeTruthy();
 		act(() => { mapT1.camera.zoom = 10; mapT1.fire('zoom'); });

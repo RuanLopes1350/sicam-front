@@ -7,7 +7,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { SeriesCreateModal } from '@/components/series/SeriesCreateModal';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { listSeries, SERIES_STATUS_META } from '@/lib/series/seriesService';
 import { formatDateTimePtBr } from '@/lib/utils/formatters';
 import type { SeriesListItem } from '@/types/api';
@@ -30,17 +30,12 @@ export function SeriesSection({ caseId, canCreate }: { caseId: string; canCreate
 	}, [load]);
 
 	return (
-		<Card id="series" className="anchor-target">
+		<Card>
 			<CardHeader className="flex-row flex-wrap items-center justify-between gap-2 space-y-0">
-				<div className="space-y-1">
-					<CardTitle className="flex items-center gap-2">
-						<GitCompareArrows className="h-4 w-4 text-brand-600" aria-hidden="true" />
-						Séries multitemporais ({items?.length ?? 0})
-					</CardTitle>
-					<CardDescription>
-						Uma cena por ano comparada em sequência; a estratégia automática encontra o ano em que a área ainda tinha mata.
-					</CardDescription>
-				</div>
+				<CardTitle className="flex items-center gap-2">
+					<GitCompareArrows className="h-4 w-4 text-brand-600" aria-hidden="true" />
+					Séries ({items?.length ?? 0})
+				</CardTitle>
 				{canCreate ? (
 					<Button size="sm" onClick={() => setOpen(true)}>
 						Nova série

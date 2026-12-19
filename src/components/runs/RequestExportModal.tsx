@@ -11,6 +11,9 @@ import {
 	MAX_EXPORT_OBSERVATIONS_LENGTH,
 	PAPER_FORMAT_LABELS,
 	requestRunExport,
+	UNREVIEW_ACKNOWLEDGE_LABEL,
+	UNREVIEWED_FEATURES_TITLE,
+	unreviewedFeaturesMessage,
 } from '@/lib/exports/exportService';
 import { generateIdempotencyKey } from '@/lib/runs/runService';
 import { deriveExportIdempotencyFingerprint } from '@/lib/runs/runStages';
@@ -23,6 +26,10 @@ export interface RequestExportModalProps {
 	runVersion: number;
 	activeFeatureCount: number;
 	dismissedFeatureCount: number;
+	// Marcações automáticas que ninguém confirmou nem descartou. Maior que zero pede confirmar ou aceitar emitir assim.
+	unreviewedFeatureCount?: number;
+	// Confirma todas as marcações de uma vez; quem chama atualiza a contagem depois
+	onConfirmAllFeatures?: () => Promise<void>;
 	defaultPaperFormat?: PaperFormat;
 	supportedPaperFormats?: readonly PaperFormat[];
 	t0WaybackReleaseNum?: number | null;
@@ -39,6 +46,8 @@ export function RequestExportModal({
 	runVersion,
 	activeFeatureCount,
 	dismissedFeatureCount,
+	unreviewedFeatureCount = 0,
+	onConfirmAllFeatures,
 	defaultPaperFormat = 'A3',
 	supportedPaperFormats = ['A3', 'A4'],
 	t0WaybackReleaseNum = null,
@@ -53,6 +62,11 @@ export function RequestExportModal({
 	const [localError, setLocalError] = useState<string | null>(null);
 	const [problem, setProblem] = useState<ApiProblemError | null>(null);
 	const [isSubmitting, setIsSubmitting] = useState(false);
+	const [isConfirmingAll, setIsConfirmingAll] = useState(false);
+	// Aceite de emitir sem revisar: só vale enquanto houver marcação sem revisão
+	const [acknowledgeChecked, setAcknowledgeChecked] = useState(false);
+	const needsReview = unreviewedFeatureCount > 0;
+	const acknowledgeUnreviewed = needsReview && acknowledgeChecked;
 
 	const fingerprint = useMemo(
 		() =>
@@ -62,8 +76,9 @@ export function RequestExportModal({
 				observations,
 				t0WaybackReleaseNum,
 				t1WaybackReleaseNum,
+				acknowledgeUnreviewed,
 			),
-		[runId, paperFormat, observations, t0WaybackReleaseNum, t1WaybackReleaseNum],
+		[runId, paperFormat, observations, t0WaybackReleaseNum, t1WaybackReleaseNum, acknowledgeUnreviewed],
 	);
 	const [idempotencyKey, setIdempotencyKey] = useState<string>(() => generateIdempotencyKey());
 	const lastFingerprintRef = useRef(fingerprint);
@@ -74,9 +89,11 @@ export function RequestExportModal({
 		}
 		setPaperFormat(defaultPaperFormat);
 		setObservations('');
+		setAcknowledgeChecked(false);
 		setLocalError(null);
 		setProblem(null);
 		setIsSubmitting(false);
+		setIsConfirmingAll(false);
 	}, [open, defaultPaperFormat]);
 
 	useEffect(() => {
@@ -86,6 +103,24 @@ export function RequestExportModal({
 			setProblem(null);
 		}
 	}, [fingerprint]);
+
+	// Confirma todas as marcações e deixa a tela liberar a emissão (a contagem chega zerada pelas props)
+	async function handleConfirmAll(confirmAll: () => Promise<void>) {
+		setLocalError(null);
+		setProblem(null);
+		setIsConfirmingAll(true);
+		try {
+			await confirmAll();
+		} catch (err) {
+			if (isApiProblemError(err)) {
+				setProblem(err);
+			} else {
+				setLocalError('Não foi possível confirmar as marcações automáticas.');
+			}
+		} finally {
+			setIsConfirmingAll(false);
+		}
+	}
 
 	async function handleSubmit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
@@ -109,6 +144,7 @@ export function RequestExportModal({
 					observations: trimmedObs.length > 0 ? trimmedObs : null,
 					t0WaybackReleaseNum: t0WaybackReleaseNum ?? null,
 					t1WaybackReleaseNum: t1WaybackReleaseNum ?? null,
+					acknowledgeUnreviewed,
 				},
 				idempotencyKey,
 			);
@@ -138,7 +174,12 @@ export function RequestExportModal({
 					<Button variant="outline" onClick={onClose} disabled={isSubmitting}>
 						Cancelar
 					</Button>
-					<Button type="submit" form="request-export-form" isLoading={isSubmitting}>
+					<Button
+						type="submit"
+						form="request-export-form"
+						isLoading={isSubmitting}
+						disabled={needsReview && !acknowledgeChecked}
+					>
 						<FileOutput className="h-4 w-4" aria-hidden="true" />
 						Emitir Carta-Imagem &amp; Congelar Versão
 					</Button>
@@ -158,6 +199,35 @@ export function RequestExportModal({
 				/>
 
 				<p className="text-xs text-slate-600">{EMISSION_REQUIREMENT_TEXT}</p>
+
+				{needsReview ? (
+					<div className="space-y-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
+						<p className="font-semibold">{UNREVIEWED_FEATURES_TITLE}</p>
+						<p>{unreviewedFeaturesMessage(unreviewedFeatureCount)}</p>
+						{onConfirmAllFeatures ? (
+							<Button
+								type="button"
+								size="sm"
+								variant="outline"
+								onClick={() => void handleConfirmAll(onConfirmAllFeatures)}
+								isLoading={isConfirmingAll}
+								disabled={isSubmitting}
+							>
+								Confirmar todas ({unreviewedFeatureCount})
+							</Button>
+						) : null}
+						<label className="flex cursor-pointer items-start gap-2">
+							<input
+								type="checkbox"
+								checked={acknowledgeChecked}
+								disabled={isSubmitting}
+								onChange={(event) => setAcknowledgeChecked(event.target.checked)}
+								className="mt-0.5 h-4 w-4 rounded border-slate-300 text-brand-600"
+							/>
+							<span>{UNREVIEW_ACKNOWLEDGE_LABEL}</span>
+						</label>
+					</div>
+				) : null}
 
 				<div className="space-y-2">
 					<p className="text-xs font-semibold tracking-wide text-slate-700">

@@ -349,7 +349,7 @@ describe('tabela de curadoria', () => {
 		const handlers = renderTable([feature('f1', 'P1')]);
 
 		fireEvent.click(screen.getByRole('button', { name: /Zoom/ }));
-		fireEvent.click(screen.getByRole('button', { name: /Ajustar vértices/ }));
+		fireEvent.click(screen.getByRole('button', { name: /^Ajustar$/ }));
 		fireEvent.click(screen.getByRole('button', { name: /Confirmar/ }));
 		fireEvent.click(screen.getByRole('button', { name: /Descartar/ }));
 
@@ -371,7 +371,7 @@ describe('tabela de curadoria', () => {
 
 		expect(screen.getByText(/Sombra/)).toBeTruthy();
 		expect(screen.getByText(/Por Ana/)).toBeTruthy();
-		expect(screen.getByRole('button', { name: /Ajustar vértices/ })).toHaveProperty('disabled', true);
+		expect(screen.getByRole('button', { name: /^Ajustar$/ })).toHaveProperty('disabled', true);
 		fireEvent.click(screen.getByRole('button', { name: /Restaurar/ }));
 		expect(handlers.onConfirmFeature).toHaveBeenCalledTimes(1);
 	});
@@ -391,12 +391,12 @@ describe('tabela de curadoria', () => {
 
 	it('filtra por classe e por status e avisa quando nada sobra', () => {
 		renderTable([feature('f1', 'P1'), feature('f2', 'P2', { featureClass: 'regrowth', reviewStatus: 'confirmed', areaHa: 1 })]);
-		expect(screen.getByText('Exibindo 2 de 2')).toBeTruthy();
+		expect(screen.getByText('Polígonos (2)')).toBeTruthy();
 
-		fireEvent.change(screen.getByLabelText('Classe temática'), { target: { value: 'regrowth' } });
-		expect(screen.getByText('Exibindo 1 de 2')).toBeTruthy();
+		fireEvent.change(screen.getByLabelText('Classe'), { target: { value: 'regrowth' } });
+		expect(screen.getByText('Polígonos (1 de 2)')).toBeTruthy();
 
-		fireEvent.change(screen.getByLabelText('Status de curadoria'), { target: { value: 'dismissed_noise' } });
-		expect(screen.getByText(/Nenhuma feição encontrada/)).toBeTruthy();
+		fireEvent.change(screen.getByLabelText('Situação'), { target: { value: 'dismissed_noise' } });
+		expect(screen.getByText(/Nenhum polígono encontrado/)).toBeTruthy();
 	});
 });

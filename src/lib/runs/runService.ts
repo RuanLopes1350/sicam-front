@@ -3,6 +3,7 @@ import { ApiProblemError } from '@/lib/api/problemDetails';
 import { fetchWithSession, throwProblemFrom } from '@/lib/api/sessionFetch';
 import { createSseFrameParser, type ParsedRunSseEvent } from '@/lib/runs/sseParser';
 import type { CreateRunAcceptedResponse, CreateRunBody, RunDetailResponse } from '@/types/api';
+import { generateUuidV4 } from '@/lib/utils/uuid';
 
 const UUID_REGEX =
 	/^(?:[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}|00000000-0000-0000-0000-000000000000)$/i;
@@ -12,11 +13,7 @@ function isValidUuid(value: string): boolean {
 }
 
 export function generateIdempotencyKey(): string {
-	if (typeof globalThis.crypto?.randomUUID === 'function') {
-		return globalThis.crypto.randomUUID();
-	}
-	const hex = () => Math.floor((1 + Math.random()) * 0x10000).toString(16).slice(1);
-	return `${hex()}${hex()}-${hex()}-4${hex().slice(1)}-8${hex().slice(1)}-${hex()}${hex()}${hex()}`;
+	return generateUuidV4();
 }
 
 // Dispara execução analítica assíncrona com Idempotency-Key obrigatório (202 Accepted).

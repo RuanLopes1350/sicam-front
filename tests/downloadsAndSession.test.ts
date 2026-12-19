@@ -37,9 +37,11 @@ describe('sessionFetch', () => {
 		expect(await readBodySafely(new Response(''))).toBeNull();
 	});
 
-	it('usa identificador fixo quando o navegador não tem randomUUID', () => {
+	it('sem randomUUID (página em HTTP) ainda gera um identificador diferente a cada vez', () => {
 		vi.stubGlobal('crypto', {});
-		expect(generateRequestId()).toBe('00000000-0000-4000-8000-000000000000');
+		const first = generateRequestId();
+		expect(first).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+		expect(generateRequestId()).not.toBe(first);
 		vi.unstubAllGlobals();
 	});
 

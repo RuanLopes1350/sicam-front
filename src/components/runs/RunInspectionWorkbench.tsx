@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useState } from 'react';
 import { VertexEditor } from '@/components/geo/VertexEditor';
 import { DismissFeatureModal } from '@/components/runs/DismissFeatureModal';
 import { FeaturesCurationTable } from '@/components/runs/FeaturesCurationTable';
@@ -10,12 +10,18 @@ import { RunEmissionSection } from '@/components/runs/RunEmissionSection';
 import { RunSummaryOverview } from '@/components/runs/RunSummaryOverview';
 import { AlertBanner } from '@/components/ui/AlertBanner';
 import { Spinner } from '@/components/ui/Spinner';
+import { Tabs } from '@/components/ui/Tabs';
 import { useRunRasters } from '@/hooks/useRunRasters';
 import { useRunWayback } from '@/hooks/useRunWayback';
 import { type ApiProblemError, isApiProblemError } from '@/lib/api/problemDetails';
 import { computeFeaturePolygonBbox } from '@/lib/runs/curationLogic';
 import type { EditablePolygon } from '@/lib/geo/vertexEditing';
-import { adjustRunFeatureGeometry, listRunFeaturesGeoJson, reviewRunFeature } from '@/lib/runs/curationService';
+import {
+	adjustRunFeatureGeometry,
+	confirmAllRunFeatures,
+	listRunFeaturesGeoJson,
+	reviewRunFeature,
+} from '@/lib/runs/curationService';
 import type {
 	AoiPolygonGeoJson,
 	DetectedFeatureGeoJson,
@@ -33,6 +39,8 @@ export interface RunInspectionWorkbenchProps {
 	supportedPaperFormats?: readonly PaperFormat[];
 	onRunSummaryUpdated: (summary: RunAreaSummary) => void;
 	onExportStarted?: () => void;
+	// Conteúdo extra no topo da aba Resumo (dados do caso e versões)
+	summaryExtras?: ReactNode;
 }
 
 export function RunInspectionWorkbench({
@@ -43,6 +51,7 @@ export function RunInspectionWorkbench({
 	supportedPaperFormats = ['A3', 'A4'],
 	onRunSummaryUpdated,
 	onExportStarted,
+	summaryExtras,
 }: RunInspectionWorkbenchProps) {
 	const [features, setFeatures] = useState<DetectedFeatureGeoJson[]>([]);
 	const [isLoadingFeatures, setIsLoadingFeatures] = useState(true);
@@ -100,6 +109,18 @@ export function RunInspectionWorkbench({
 	useEffect(() => {
 		void loadFeatures();
 	}, [loadFeatures]);
+
+	// Marcações do sistema que ainda esperam confirmação ou descarte; a emissão pede resolver isso
+	const unreviewedFeatureCount = features.filter(
+		(feature) => feature.properties.reviewStatus === 'auto_detected',
+	).length;
+
+	// Confirma tudo de uma vez e recarrega a lista, que mudou de estado
+	async function handleConfirmAllFeatures() {
+		const confirmedCount = await confirmAllRunFeatures(run.id);
+		await loadFeatures();
+		setReviewSuccessMessage(`${confirmedCount} marcação(ões) confirmada(s) de uma vez.`);
+	}
 
 	const canCurate = userRole === 'analyst' && run.status === 'ready_for_review';
 	const readOnlyReason =
@@ -196,34 +217,30 @@ export function RunInspectionWorkbench({
 		}
 	}
 
-	return (
-		<div className="space-y-5">
-			<div id="resumo" className="anchor-target">
-				<RunSummaryOverview run={run} hideNextStepBanner />
-			</div>
-
+	const alerts = (
+		<>
 			{rasterError ? (
 				typeof rasterError === 'string' ? (
-					<AlertBanner variant="warning" title="Rasters PNG" message={rasterError} />
+					<AlertBanner variant="warning" title="Imagens" message={rasterError} />
 				) : (
 					<AlertBanner problem={rasterError} />
 				)
 			) : null}
 
 			{featuresProblem ? <AlertBanner problem={featuresProblem} /> : null}
-			{featuresError ? (
-				<AlertBanner variant="error" title="Feições indisponíveis" message={featuresError} />
-			) : null}
+			{featuresError ? <AlertBanner variant="error" title="Polígonos indisponíveis" message={featuresError} /> : null}
 			{reviewProblem && !dismissTarget ? <AlertBanner problem={reviewProblem} /> : null}
 			{reviewSuccessMessage ? (
-				<AlertBanner
-					variant="success"
-					title="Curadoria registrada"
-					message={reviewSuccessMessage}
-				/>
+				<AlertBanner variant="success" title="Revisão registrada" message={reviewSuccessMessage} />
 			) : null}
+		</>
+	);
 
-			<div id="comparador" className="anchor-target">
+	const reviewTab = (
+		<div className="flex h-full min-h-0 flex-col gap-3">
+			{alerts}
+
+			<div className="min-h-[18rem] flex-[3]">
 				<MultitemporalSwipeMap
 					aoiGeoJson={aoiGeoJson}
 					t0AcquiredAt={run.t0.acquiredAt}
@@ -259,11 +276,11 @@ export function RunInspectionWorkbench({
 				/>
 			) : null}
 
-			<div id="curadoria" className="anchor-target">
+			<div className="min-h-[12rem] flex-[2] overflow-y-auto">
 				{isLoadingFeatures ? (
 					<div className="flex items-center justify-center gap-2 py-8 text-xs text-slate-600">
 						<Spinner size="sm" />
-						<span>Carregando feições vetorizadas...</span>
+						<span>Carregando polígonos...</span>
 					</div>
 				) : (
 					<FeaturesCurationTable
@@ -286,6 +303,38 @@ export function RunInspectionWorkbench({
 					/>
 				)}
 			</div>
+		</div>
+	);
+
+	return (
+		<>
+			<Tabs
+				className="min-h-0 flex-1"
+				panelClassName="pt-3"
+				label="Etapas da análise"
+				tabs={[
+					{ id: 'revisar', label: 'Revisar', badge: run.summary.activeFeatureCount, content: reviewTab },
+					{
+						id: 'resumo',
+						label: 'Resumo',
+						content: (
+							<div className="h-full space-y-3 overflow-y-auto">
+								{summaryExtras}
+								<RunSummaryOverview run={run} hideNextStepBanner />
+							</div>
+						),
+					},
+					{
+						id: 'emissao',
+						label: 'Emissão',
+						content: (
+							<div className="h-full overflow-y-auto">
+								<RunEmissionSection run={run} userRole={userRole} onRequestExport={() => setExportModalOpen(true)} />
+							</div>
+						),
+					},
+				]}
+			/>
 
 			<DismissFeatureModal
 				open={dismissTarget !== null}
@@ -296,20 +345,14 @@ export function RunInspectionWorkbench({
 				onConfirmDismiss={(fid, reason) => void handleConfirmDismiss(fid, reason)}
 			/>
 
-			<div id="emissao" className="anchor-target">
-				<RunEmissionSection
-					run={run}
-					userRole={userRole}
-					onRequestExport={() => setExportModalOpen(true)}
-				/>
-			</div>
-
 			<RequestExportModal
 				open={exportModalOpen}
 				runId={run.id}
 				runVersion={run.version}
 				activeFeatureCount={run.summary.activeFeatureCount}
 				dismissedFeatureCount={run.summary.dismissedFeatureCount}
+				unreviewedFeatureCount={unreviewedFeatureCount}
+				onConfirmAllFeatures={handleConfirmAllFeatures}
 				defaultPaperFormat={defaultPaperFormat}
 				supportedPaperFormats={supportedPaperFormats}
 				t0WaybackReleaseNum={selectedT0ReleaseNum}
@@ -321,6 +364,6 @@ export function RunInspectionWorkbench({
 					onExportStarted?.();
 				}}
 			/>
-		</div>
+		</>
 	);
 }

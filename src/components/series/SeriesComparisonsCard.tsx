@@ -14,7 +14,7 @@ export interface SeriesComparisonsCardProps {
 // Tabela com uma linha por comparação entre dois anos; cada uma abre a análise completa
 export function SeriesComparisonsCard({ caseId, comparisons }: SeriesComparisonsCardProps) {
 	return (
-		<Card id="comparacoes" className="anchor-target">
+		<Card>
 			<CardHeader>
 				<CardTitle>Comparações</CardTitle>
 				<CardDescription>Cada linha é uma execução completa, com curadoria e exportação próprias.</CardDescription>
@@ -23,7 +23,7 @@ export function SeriesComparisonsCard({ caseId, comparisons }: SeriesComparisons
 				{comparisons.length === 0 ? (
 					<p className="text-xs text-slate-600">Ainda não há comparações.</p>
 				) : (
-					<div className="scroll-x">
+					<div className="overflow-x-auto">
 						<table className="w-full min-w-[680px] whitespace-nowrap divide-y divide-slate-200 text-left text-xs">
 							<thead className="bg-surface-subtle text-[11px] font-bold uppercase tracking-wider text-slate-600">
 								<tr>

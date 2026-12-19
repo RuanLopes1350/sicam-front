@@ -12,11 +12,11 @@ import { CaseRunsHistoryCard } from '@/components/cases/CaseRunsHistoryCard';
 import { CasesOverviewMap } from '@/components/cases/CasesOverviewMap';
 import { EditCaseMetadataModal } from '@/components/cases/EditCaseMetadataModal';
 import { AlertBanner } from '@/components/ui/AlertBanner';
-import { AnchorNav } from '@/components/layout/AnchorNav';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Spinner } from '@/components/ui/Spinner';
+import { Tabs } from '@/components/ui/Tabs';
 import { useAuth } from '@/hooks/useAuth';
 import { type ApiProblemError, isApiProblemError } from '@/lib/api/problemDetails';
 import { getCaseById } from '@/lib/cases/caseService';
@@ -77,7 +77,7 @@ function CaseDetailContent() {
 		return (
 			<div className="flex items-center justify-center gap-2 py-20 text-sm text-slate-600">
 				<Spinner size="md" />
-				<span>Carregando dossiê espacial do caso...</span>
+				<span>Carregando caso...</span>
 			</div>
 		);
 	}
@@ -90,7 +90,7 @@ function CaseDetailContent() {
 					className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-700 hover:underline"
 				>
 					<ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-					Voltar ao acervo de casos
+					Voltar aos casos
 				</Link>
 				{problem ? <AlertBanner problem={problem} /> : null}
 				{genericError ? (
@@ -103,83 +103,100 @@ function CaseDetailContent() {
 	const isAnalyst = user?.role === 'analyst';
 
 	return (
-		<div className="space-y-5">
+		<div className="flex min-h-0 flex-1 flex-col gap-3">
 			<PageHeader
-				eyebrow={
+				parents={[{ label: 'Casos', href: '/cases' }]}
+				title={caseData.title}
+				meta={
 					<>
-						<span className="rounded-md bg-brand-900 px-2.5 py-0.5 font-mono text-xs font-bold text-white">
+						<span className="rounded-md bg-slate-900 px-2 py-0.5 font-mono text-xs font-bold text-white">
 							{caseData.protocolCode}
 						</span>
-						{caseData.externalRef ? (
-							<Badge variant="neutral">Ref.: {caseData.externalRef}</Badge>
-						) : null}
-						<Badge variant="info">EPSG:{caseData.utmSrid}</Badge>
+						{caseData.externalRef ? <Badge variant="neutral">Ref.: {caseData.externalRef}</Badge> : null}
 					</>
 				}
-				title={caseData.title}
-				description={caseData.description}
 				actions={
 					isAnalyst ? (
 						<>
 							<Button variant="outline" size="sm" onClick={() => setEditModalOpen(true)}>
 								<Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
-								Editar metadados
+								Editar
 							</Button>
 							<Link
 								href={`/cases/${caseData.id}/analysis/new`}
 								className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-brand-600 px-3 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-brand-700 sm:min-h-8"
 							>
 								<Satellite className="h-3.5 w-3.5" aria-hidden="true" />
-								Nova análise multitemporal
+								Nova análise
 							</Link>
 						</>
 					) : null
 				}
 			/>
 
-			<AnchorNav
-				items={[
-					{ id: 'delimitacao', label: 'Delimitação da AOI' },
-					{ id: 'atributos', label: 'Atributos' },
-					{ id: 'dano', label: 'Dano e referência' },
-					{ id: 'series', label: 'Séries' },
-					{ id: 'execucoes', label: `Execuções (${caseData.runs.length})` },
+			<Tabs
+				className="min-h-0 flex-1"
+				panelClassName="pt-3"
+				label="Seções do caso"
+				tabs={[
+					{
+						id: 'resumo',
+						label: 'Resumo',
+						content: (
+							<div className="flex h-full min-h-0 flex-col gap-3 lg:flex-row">
+								<div className="h-[40dvh] shrink-0 lg:h-auto lg:min-w-0 lg:flex-1">
+									<CasesOverviewMap
+										cases={[
+											{
+												id: caseData.id,
+												protocolCode: caseData.protocolCode,
+												title: caseData.title,
+												aoiGeoJson: caseData.aoiGeoJson,
+											},
+										]}
+										selectedCaseId={caseData.id}
+									/>
+								</div>
+								<div className="min-h-0 overflow-y-auto lg:w-[380px] lg:flex-none">
+									<CaseAttributesCard caseData={caseData} />
+								</div>
+							</div>
+						),
+					},
+					{
+						id: 'dano',
+						label: 'Dano e referência',
+						content: (
+							<CaseAnnotationsCard
+								caseId={caseData.id}
+								aoi={caseData.aoiGeoJson}
+								annotations={caseData.annotations}
+								canEdit={isAnalyst}
+								onSaved={(annotations) => setCaseData({ ...caseData, annotations })}
+							/>
+						),
+					},
+					{
+						id: 'series',
+						label: 'Séries',
+						content: (
+							<div className="h-full overflow-y-auto">
+								<SeriesSection caseId={caseData.id} canCreate={user?.role === 'analyst'} />
+							</div>
+						),
+					},
+					{
+						id: 'execucoes',
+						label: 'Execuções',
+						badge: caseData.runs.length,
+						content: (
+							<div className="h-full overflow-y-auto">
+								<CaseRunsHistoryCard caseData={caseData} />
+							</div>
+						),
+					},
 				]}
 			/>
-
-			<div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-				<div id="delimitacao" className="anchor-target min-w-0 lg:col-span-7">
-					<CasesOverviewMap
-						cases={[
-							{
-								id: caseData.id,
-								protocolCode: caseData.protocolCode,
-								title: caseData.title,
-								aoiGeoJson: caseData.aoiGeoJson,
-							},
-						]}
-						selectedCaseId={caseData.id}
-						title="Delimitação Oficial Imutável da AOI (SIRGAS 2000)"
-						heightClassName="h-[360px]"
-					/>
-				</div>
-
-				<div id="atributos" className="anchor-target min-w-0 space-y-4 lg:col-span-5">
-					<CaseAttributesCard caseData={caseData} />
-				</div>
-			</div>
-
-			<CaseAnnotationsCard
-				caseId={caseData.id}
-				aoi={caseData.aoiGeoJson}
-				annotations={caseData.annotations}
-				canEdit={isAnalyst}
-				onSaved={(annotations) => setCaseData({ ...caseData, annotations })}
-			/>
-
-			<SeriesSection caseId={caseData.id} canCreate={user?.role === 'analyst'} />
-
-			<CaseRunsHistoryCard caseData={caseData} />
 
 			<EditCaseMetadataModal
 				open={editModalOpen}

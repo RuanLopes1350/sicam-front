@@ -79,17 +79,17 @@ export function SwipeMapToolbar({
 						onChange={(event) => onShowMaskChange(event.target.checked)}
 						className="h-4 w-4 rounded border-slate-300 text-brand-600"
 					/>
-					<span>Marcar mudanças detectadas (ΔNDVI + SCL)</span>
+					<span>Mudanças</span>
 				</label>
 
 				{showMask ? (
 					<span className="flex basis-full flex-wrap items-center gap-x-3 gap-y-1 rounded-md bg-slate-50 px-2.5 py-1.5 text-[11px] text-slate-600">
-						<span className="font-semibold text-slate-700">Pinta só o que mudou entre as duas datas, no lado direito (data mais recente):</span>
+						<span className="font-semibold text-slate-700">Cores no lado direito (data mais recente):</span>
 						<span className="inline-flex items-center gap-1"><i className="inline-block h-2.5 w-2.5 rounded-sm bg-[#E53935]" />desmatamento</span>
 						<span className="inline-flex items-center gap-1"><i className="inline-block h-2.5 w-2.5 rounded-sm bg-[#FB8C00]" />degradação</span>
 						<span className="inline-flex items-center gap-1"><i className="inline-block h-2.5 w-2.5 rounded-sm bg-[#00E676]" />regeneração</span>
 						<span className="inline-flex items-center gap-1"><i className="inline-block h-2.5 w-2.5 rounded-sm bg-[#9E9E9E]" />nuvem ou sombra (sem leitura)</span>
-						<span>Se nada aparecer, não houve mudança relevante nesta área. O controle ao lado só ajusta a transparência das cores.</span>
+						<span>Sem cor: nada mudou de forma relevante.</span>
 					</span>
 				) : null}
 
@@ -118,7 +118,7 @@ export function SwipeMapToolbar({
 						onChange={(event) => onShowAoiOverlayChange(event.target.checked)}
 						className="h-4 w-4 rounded border-slate-300 text-emerald-600"
 					/>
-					<span>Território Marcado (AOI)</span>
+					<span>Limite da área</span>
 				</label>
 
 				<label className="inline-flex cursor-pointer items-center gap-1.5 font-medium text-slate-700">
@@ -128,7 +128,7 @@ export function SwipeMapToolbar({
 						onChange={(event) => onShowVectorsChange(event.target.checked)}
 						className="h-4 w-4 rounded border-slate-300 text-brand-600"
 					/>
-					<span>Polígonos Vetorizados</span>
+					<span>Polígonos</span>
 				</label>
 
 				{!isHiResMode ? (
@@ -147,7 +147,7 @@ export function SwipeMapToolbar({
 									: 'text-slate-600 hover:bg-slate-100',
 							)}
 						>
-							Super-Resolução 4×
+							Suavizado
 						</button>
 						<button
 							type="button"
@@ -159,7 +159,7 @@ export function SwipeMapToolbar({
 									: 'text-slate-600 hover:bg-slate-100',
 							)}
 						>
-							Pixel Nativo 10m
+							Pixel 10 m
 						</button>
 					</div>
 				) : null}
@@ -171,7 +171,7 @@ export function SwipeMapToolbar({
 						onClick={onFitAoi}
 					>
 						<Crosshair className="h-3.5 w-3.5" aria-hidden="true" />
-						Enquadrar AOI
+						Enquadrar
 					</Button>
 				) : null}
 			</div>
@@ -185,6 +185,9 @@ export interface WaybackVintagePickerProps {
 	vintages: readonly WaybackVintageItem[];
 	t0Release: number | undefined;
 	t1Release: number | undefined;
+	// Anos das duas datas analisadas: aparecem na lista quando não há foto daquele ano
+	t0Year: string;
+	t1Year: string;
 	onSelectT0Release?: (releaseNum: number) => void;
 	onSelectT1Release?: (releaseNum: number) => void;
 }
@@ -196,6 +199,8 @@ export function WaybackVintagePicker({
 	vintages: waybackVintages,
 	t0Release,
 	t1Release,
+	t0Year,
+	t1Year,
 	onSelectT0Release,
 	onSelectT1Release,
 }: WaybackVintagePickerProps) {
@@ -205,10 +210,15 @@ export function WaybackVintagePicker({
 				<span className="text-[11px] font-semibold text-sky-700">Safra T0 (Antes):</span>
 				<select
 					aria-label="Selecionar safra histórica T0"
-					value={t0Release}
+					value={t0Release ?? ''}
 					onChange={(event) => onSelectT0Release?.(Number(event.target.value))}
 					className="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-medium text-slate-800 focus:border-brand-600 focus:outline-none"
 				>
+					{t0Release === undefined ? (
+						<option value="" disabled>
+							Sem foto de {t0Year}
+						</option>
+					) : null}
 					{waybackVintages.map((v) => (
 						<option key={v.releaseNum} value={v.releaseNum}>
 							{v.effectiveDate}
@@ -222,10 +232,15 @@ export function WaybackVintagePicker({
 				<span className="text-[11px] font-semibold text-amber-700">Safra T1 (Depois):</span>
 				<select
 					aria-label="Selecionar safra histórica T1"
-					value={t1Release}
+					value={t1Release ?? ''}
 					onChange={(event) => onSelectT1Release?.(Number(event.target.value))}
 					className="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-medium text-slate-800 focus:border-brand-600 focus:outline-none"
 				>
+					{t1Release === undefined ? (
+						<option value="" disabled>
+							Sem foto de {t1Year}
+						</option>
+					) : null}
 					{waybackVintages.map((v) => (
 						<option key={v.releaseNum} value={v.releaseNum}>
 							{v.effectiveDate}
@@ -270,6 +285,28 @@ export function WaybackGapWarning({
 				T0 {waybackT0?.effectiveDate} → T1 {waybackT1?.effectiveDate}
 			</span>
 			. Alterações ocorridas entre a safra Wayback e a cena Sentinel-2 podem aparecer nos polígonos sem constar na foto de alta resolução; alterne para <em>RGB Cor Natural</em> para conferir a data exata analisada.
+		</div>
+	);
+}
+
+// Aviso de que não existe foto de alta resolução do ano de um dos lados (a revisão não usa foto de outro ano no lugar)
+export function WaybackMissingYearNotice({
+	isHiResMode,
+	missingT0Year,
+	missingT1Year,
+}: {
+	isHiResMode: boolean;
+	missingT0Year: string | null;
+	missingT1Year: string | null;
+}) {
+	const missingYears = [missingT0Year, missingT1Year].filter((year): year is string => year !== null);
+	const yearsText = [...new Set(missingYears)].join(' e ');
+	return (
+		<div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] text-amber-950">
+			<strong>Sem foto de alta resolução de {yearsText} para esta área.</strong>{' '}
+			{isHiResMode
+				? 'O lado sem foto fica vazio. Escolha uma safra na lista (a data de cada lado aparece no mapa) ou use a cena Sentinel-2 da data analisada.'
+				: 'A revisão mostra a cena Sentinel-2 da data analisada. Para ver alta resolução mesmo assim, volte ao modo Alta Resolução e escolha uma safra na lista.'}
 		</div>
 	);
 }

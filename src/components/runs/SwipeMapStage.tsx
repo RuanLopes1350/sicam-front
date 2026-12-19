@@ -48,7 +48,7 @@ export function SwipeMapStage({
 	return (
 		<div
 			ref={stageRef}
-			className="relative h-[60dvh] min-h-[320px] w-full select-none overflow-hidden bg-slate-950 sm:h-[480px]"
+			className="relative min-h-[16rem] w-full flex-1 select-none overflow-hidden bg-slate-950"
 		>
 			{
 				// Os dois mapas são criados dentro destes dois contêineres

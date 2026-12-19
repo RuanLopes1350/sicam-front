@@ -10,6 +10,7 @@ import {
 	setAccessToken,
 	setAuthSession,
 } from './tokenStore';
+import { generateUuidV4 } from '@/lib/utils/uuid';
 
 export type SicamApiClient = Client<paths>;
 
@@ -23,10 +24,7 @@ export interface CreateSicamApiClientOptions {
 let refreshInFlight: Promise<string | null> | null = null;
 
 function generateRequestId(): string {
-	if (typeof globalThis.crypto?.randomUUID === 'function') {
-		return globalThis.crypto.randomUUID();
-	}
-	return '00000000-0000-4000-8000-000000000000';
+	return generateUuidV4();
 }
 
 function resolveDefaultFetch(): (input: Request) => Promise<Response> {

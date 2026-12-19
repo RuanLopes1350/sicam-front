@@ -44,7 +44,7 @@ afterEach(() => {
 describe('página de identidade visual', () => {
 	it('só o administrador entra', () => {
 		renderAs('analyst', <AdminBrandingPage />);
-		expect(screen.queryByText('Identidade visual')).toBeNull();
+		expect(screen.queryByText('Cabeçalho da carta')).toBeNull();
 	});
 
 	it('carrega o cadastro sem subtítulo', async () => {
@@ -79,13 +79,13 @@ describe('página de identidade visual', () => {
 	it('mostra o carregamento antes dos dados chegarem', () => {
 		vi.mocked(getBranding).mockReturnValue(new Promise(() => undefined));
 		renderAs('admin', <AdminBrandingPage />);
-		expect(screen.queryByText('Identidade visual')).toBeNull();
+		expect(screen.queryByText('Cabeçalho da carta')).toBeNull();
 	});
 
 	it('escolhe um logo válido, mostra a prévia e salva com a imagem', async () => {
 		vi.mocked(updateBranding).mockResolvedValue({} as never);
 		renderAs('admin', <AdminBrandingPage />);
-		await screen.findByText('Identidade visual');
+		await screen.findByText('Cabeçalho da carta');
 		fireEvent.click(screen.getByRole('button', { name: /Escolher logo/ }));
 
 		pick(logoFile());
@@ -101,7 +101,7 @@ describe('página de identidade visual', () => {
 
 	it('recusa arquivo que não é imagem legível e arquivo recusado pelo serviço', async () => {
 		renderAs('admin', <AdminBrandingPage />);
-		await screen.findByText('Identidade visual');
+		await screen.findByText('Cabeçalho da carta');
 
 		imageShouldLoad = false;
 		pick(logoFile());
@@ -135,7 +135,7 @@ describe('página de identidade visual', () => {
 
 	it('remove só o logo escolhido (ainda não enviado) e mostra erro ao salvar', async () => {
 		renderAs('admin', <AdminBrandingPage />);
-		await screen.findByText('Identidade visual');
+		await screen.findByText('Cabeçalho da carta');
 		pick(logoFile());
 		fireEvent.click(await screen.findByRole('button', { name: /Remover logo/ }));
 		expect(screen.queryByAltText('Pré-visualização do logo')).toBeNull();
@@ -155,7 +155,7 @@ describe('página de identidade visual', () => {
 
 	it('não deixa salvar com nome curto demais', async () => {
 		renderAs('admin', <AdminBrandingPage />);
-		await screen.findByText('Identidade visual');
+		await screen.findByText('Cabeçalho da carta');
 
 		fireEvent.change(screen.getByDisplayValue('Batalhão Ambiental'), { target: { value: 'A' } });
 

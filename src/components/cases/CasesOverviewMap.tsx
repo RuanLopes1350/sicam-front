@@ -1,11 +1,9 @@
 'use client';
 
 import type { FeatureCollection } from 'geojson';
-import { MapPinned } from 'lucide-react';
 import type { GeoJSONSource, Map as MapLibreMapInstance, MapLayerMouseEvent } from 'maplibre-gl';
 import { useEffect, useRef, useState } from 'react';
 import { BasemapSwitcher } from '@/components/geo/BasemapSwitcher';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { computePolygonBbox } from '@/lib/geo/aoiGeometry';
 import {
 	buildCasesFeatureCollection,
@@ -21,7 +19,6 @@ import {
 	buildBasemapStyle,
 	DEFAULT_RONDONIA_VIEW,
 } from '@/lib/geo/mapStyles';
-import { cn } from '@/lib/utils/cn';
 
 export type { CasesOverviewMapItem };
 
@@ -31,8 +28,6 @@ export interface CasesOverviewMapProps {
 	focusCaseId?: string | null;
 	focusTrigger?: number;
 	onSelectCase?: (caseId: string) => void;
-	title?: string;
-	heightClassName?: string;
 }
 
 export function CasesOverviewMap({
@@ -41,8 +36,6 @@ export function CasesOverviewMap({
 	focusCaseId = null,
 	focusTrigger = 0,
 	onSelectCase,
-	title = 'Distribuição Espacial das AOIs',
-	heightClassName = 'h-[340px]',
 }: CasesOverviewMapProps) {
 	const containerRef = useRef<HTMLDivElement | null>(null);
 	const mapRef = useRef<MapLibreMapInstance | null>(null);
@@ -173,25 +166,17 @@ export function CasesOverviewMap({
 	}, [cases, focusCaseId, focusTrigger, mapReady]);
 
 	return (
-		<Card className="overflow-hidden">
-			<CardHeader className="flex-row flex-wrap items-center justify-between gap-2 space-y-0 py-3">
-				<CardTitle className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-700">
-					<MapPinned className="h-4 w-4 text-brand-600" aria-hidden="true" />
-					{title}
-				</CardTitle>
-
+		<div className="relative h-full min-h-[18rem] w-full overflow-hidden rounded-xl border border-surface-border bg-slate-900">
+			{webglUnavailable ? (
+				<div className="flex h-full items-center justify-center px-6 py-10 text-xs text-slate-300">
+					Mapa indisponível neste dispositivo ({cases.length} área(s) carregada(s)).
+				</div>
+			) : (
+				<div ref={containerRef} className="absolute inset-0" />
+			)}
+			<div className="absolute bottom-8 right-3 z-10">
 				<BasemapSwitcher basemap={basemap} onChange={setBasemap} />
-			</CardHeader>
-
-			<CardContent className="p-0">
-				{webglUnavailable ? (
-					<div className="flex items-center justify-center bg-slate-900 px-6 py-10 text-xs text-slate-300">
-						Visualização cartográfica WebGL indisponível neste dispositivo ({cases.length} AOI(s) carregada(s)).
-					</div>
-				) : (
-					<div ref={containerRef} className={cn('w-full bg-slate-900', heightClassName)} />
-				)}
-			</CardContent>
-		</Card>
+			</div>
+		</div>
 	);
 }

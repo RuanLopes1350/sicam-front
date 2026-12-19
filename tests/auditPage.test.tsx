@@ -41,20 +41,20 @@ afterEach(() => {
 describe('página da trilha de auditoria', () => {
 	it('bloqueia analista e carrega os 50 eventos mais recentes para auditor', async () => {
 		renderAs('analyst', <AuditLogsPage />);
-		expect(screen.queryByText('Trilha de auditoria')).toBeNull();
+		expect(screen.queryByText('Auditoria')).toBeNull();
 		cleanup();
 
 		vi.mocked(listAuditLogs).mockResolvedValue({ items: [row(2), row(1)], nextCursorSeqId: null } as never);
 		renderAs('auditor', <AuditLogsPage />);
 
-		expect(await screen.findByText('Trilha de auditoria')).toBeTruthy();
+		expect(await screen.findByText('Auditoria')).toBeTruthy();
 		await waitFor(() => expect(listAuditLogs).toHaveBeenCalledWith({ limit: 50 }));
 	});
 
 	it('envia os filtros preenchidos já convertidos', async () => {
 		vi.mocked(listAuditLogs).mockResolvedValue({ items: [], nextCursorSeqId: null } as never);
 		renderAs('admin', <AuditLogsPage />);
-		await screen.findByText('Trilha de auditoria');
+		await screen.findByText('Auditoria');
 
 		typeInto(/Ação auditada/, 'case_created');
 		typeInto(/Tipo de entidade/, 'case');
@@ -75,7 +75,7 @@ describe('página da trilha de auditoria', () => {
 	it('explica cada filtro inválido sem consultar a API', async () => {
 		vi.mocked(listAuditLogs).mockResolvedValue({ items: [], nextCursorSeqId: null } as never);
 		renderAs('admin', <AuditLogsPage />);
-		await screen.findByText('Trilha de auditoria');
+		await screen.findByText('Auditoria');
 
 		typeInto(/ID do Operador/, 'x');
 		apply();
@@ -103,7 +103,7 @@ describe('página da trilha de auditoria', () => {
 	it('limpa os filtros e volta à consulta padrão', async () => {
 		vi.mocked(listAuditLogs).mockResolvedValue({ items: [], nextCursorSeqId: null } as never);
 		renderAs('admin', <AuditLogsPage />);
-		await screen.findByText('Trilha de auditoria');
+		await screen.findByText('Auditoria');
 
 		typeInto(/ID do Operador/, 'x');
 		apply();

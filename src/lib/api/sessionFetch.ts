@@ -2,13 +2,11 @@ import { clientEnv } from '@/config/env';
 import { type CreateSicamApiClientOptions, refreshSessionSingleFlight } from '@/lib/api/client';
 import { parseProblemResponse } from '@/lib/api/problemDetails';
 import { getAccessToken } from '@/lib/api/tokenStore';
+import { generateUuidV4 } from '@/lib/utils/uuid';
 
 // Identificador que acompanha cada requisição, para achar o mesmo pedido nos logs da API
 export function generateRequestId(): string {
-	if (typeof globalThis.crypto?.randomUUID === 'function') {
-		return globalThis.crypto.randomUUID();
-	}
-	return '00000000-0000-4000-8000-000000000000';
+	return generateUuidV4();
 }
 
 // Lê o corpo da resposta: JSON quando der, senão o texto puro, senão null (corpo vazio)

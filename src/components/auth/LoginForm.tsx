@@ -1,6 +1,6 @@
 'use client';
 
-import { Eye, EyeOff, KeyRound, Mail, ShieldCheck } from 'lucide-react';
+import { Eye, EyeOff, KeyRound, Mail } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { AlertBanner } from '@/components/ui/AlertBanner';
 import { Button } from '@/components/ui/Button';
@@ -32,7 +32,7 @@ export function LoginForm({ nextPath, onSuccessRedirect }: LoginFormProps) {
 
 		const cleanEmail = email.trim().toLowerCase();
 		if (!cleanEmail || !cleanEmail.includes('@')) {
-			setValidationMessage('Informe um e-mail funcional válido.');
+			setValidationMessage('Informe um e-mail válido.');
 			return;
 		}
 		if (password.length < 8) {
@@ -63,15 +63,10 @@ export function LoginForm({ nextPath, onSuccessRedirect }: LoginFormProps) {
 	}
 
 	return (
-		<Card className="w-full max-w-md shadow-md">
-			<CardHeader className="space-y-1.5">
-				<div className="flex items-center gap-2">
-					<ShieldCheck className="h-5 w-5 text-brand-600" aria-hidden="true" />
-					<CardTitle className="text-base">Acesso Institucional ao SICAM</CardTitle>
-				</div>
-				<CardDescription>
-					Autenticação Zero Trust com Access Token em memória e renovação segura via cookie HttpOnly.
-				</CardDescription>
+		<Card className="w-full max-w-sm shadow-md">
+			<CardHeader>
+				<CardTitle className="text-lg">Entrar</CardTitle>
+				<CardDescription>Use seu e-mail e senha para acessar.</CardDescription>
 			</CardHeader>
 
 			<CardContent className="space-y-4 pt-5">
@@ -94,8 +89,8 @@ export function LoginForm({ nextPath, onSuccessRedirect }: LoginFormProps) {
 						name="email"
 						type="email"
 						autoComplete="email"
-						label="E-mail funcional"
-						placeholder="operador@sicam.gov.br"
+						label="E-mail"
+						placeholder="voce@exemplo.com"
 						value={email}
 						onChange={(e) => {
 							setEmail(e.target.value);
@@ -141,7 +136,7 @@ export function LoginForm({ nextPath, onSuccessRedirect }: LoginFormProps) {
 						isLoading={isSubmitting}
 						className="w-full"
 					>
-						{isSubmitting ? 'Autenticando...' : 'Entrar no Sistema'}
+						{isSubmitting ? 'Entrando...' : 'Entrar'}
 					</Button>
 				</form>
 			</CardContent>

@@ -39,7 +39,8 @@ describe('renovação de sessão: casos de borda', () => {
 			},
 		});
 
-		expect(seen).toEqual(['00000000-0000-4000-8000-000000000000']);
+		expect(seen[0]).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+		expect(seen).toHaveLength(1);
 		expect(getAccessToken()).toBe('abc');
 		clearAccessToken();
 	});

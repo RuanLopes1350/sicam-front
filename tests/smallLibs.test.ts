@@ -181,14 +181,23 @@ describe('regras da curadoria', () => {
 });
 
 describe('serviços da série', () => {
-	it('pedir exportação manda a chave de idempotência; sem crypto usa uma chave fixa', async () => {
+	it('pedir exportação manda a chave de idempotência; sem crypto ela continua válida e diferente a cada pedido', async () => {
 		const { client, lastOptions } = fakeApiClient({ exportId: 'e1' });
 		await requestSeriesExport('s1', { paperFormat: 'A4' } as never, client);
 		expect((lastOptions().params as { header: Record<string, string> }).header['idempotency-key']).toMatch(/^[0-9a-f-]{36}$/);
 
+		const keyOf = () => (lastOptions().params as { header: Record<string, string> }).header['idempotency-key']!;
+		const withCrypto = keyOf();
+
+		// Página em HTTP (rede interna): sem crypto, a chave NÃO pode ser fixa, ou o segundo pedido com outros parâmetros é recusado
 		vi.stubGlobal('crypto', undefined);
 		await requestSeriesExport('s1', { paperFormat: 'A4' } as never, client);
-		expect((lastOptions().params as { header: Record<string, string> }).header['idempotency-key']).toBe('00000000-0000-4000-8000-000000000000');
+		const first = keyOf();
+		await requestSeriesExport('s1', { paperFormat: 'A3' } as never, client);
+		expect(first).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+		expect(keyOf()).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+		expect(keyOf()).not.toBe(first);
+		expect(first).not.toBe(withCrypto);
 	});
 
 	it('lista as exportações da série', async () => {

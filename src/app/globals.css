@@ -5,15 +5,22 @@
 :root {
 	--font-sans: 'Inter', 'Liberation Sans', 'DejaVu Sans', system-ui, -apple-system, sans-serif;
 	--font-mono: 'JetBrains Mono', 'Liberation Mono', 'DejaVu Sans Mono', ui-monospace, monospace;
-	--bg-page: #f3f5f9;
-	--text-primary: #1b2433;
-	--header-h: 4rem;
+	--bg-page: #f8fafc;
+	--text-primary: #0f172a;
+	/* Altura do topo fixo: só existe no celular (no computador o menu fica na lateral) */
+	--header-h: 3.5rem;
+}
+
+@media (min-width: 1024px) {
+	:root {
+		--header-h: 0rem;
+	}
 }
 
 @layer base {
 	html {
 		scroll-behavior: smooth;
-		scroll-padding-top: calc(var(--header-h) + 3.5rem);
+		scroll-padding-top: calc(var(--header-h) + 1rem);
 		-webkit-text-size-adjust: 100%;
 	}
 	html,
@@ -35,7 +42,7 @@
 		}
 	}
 	:focus-visible {
-		outline: 3px solid #ffcd07;
+		outline: 2px solid #0d9488;
 		outline-offset: 2px;
 		border-radius: 2px;
 	}
@@ -58,21 +65,6 @@
 	dt,
 	p {
 		overflow-wrap: anywhere;
-	}
-}
-
-@layer components {
-	.anchor-target {
-		scroll-margin-top: calc(var(--header-h) + 4rem);
-	}
-	.scroll-x {
-		overflow-x: auto;
-		-webkit-overflow-scrolling: touch;
-		background:
-			linear-gradient(to right, #fff 30%, rgba(255, 255, 255, 0)) left center / 24px 100% no-repeat local,
-			linear-gradient(to left, #fff 30%, rgba(255, 255, 255, 0)) right center / 24px 100% no-repeat local,
-			radial-gradient(farthest-side at 0 50%, rgba(7, 29, 65, 0.18), rgba(7, 29, 65, 0)) left center / 10px 100% no-repeat scroll,
-			radial-gradient(farthest-side at 100% 50%, rgba(7, 29, 65, 0.18), rgba(7, 29, 65, 0)) right center / 10px 100% no-repeat scroll;
 	}
 }
 

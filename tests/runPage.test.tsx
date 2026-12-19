@@ -26,8 +26,9 @@ vi.mock('@/components/runs/RunProgressTracker', () => ({
 	),
 }));
 vi.mock('@/components/runs/RunInspectionWorkbench', () => ({
-	RunInspectionWorkbench: (props: { run: { status: string }; defaultPaperFormat: string; supportedPaperFormats: string[]; onRunSummaryUpdated: (s: unknown) => void; onExportStarted: () => void }) => (
+	RunInspectionWorkbench: (props: { run: { status: string }; defaultPaperFormat: string; supportedPaperFormats: string[]; summaryExtras: React.ReactNode; onRunSummaryUpdated: (s: unknown) => void; onExportStarted: () => void }) => (
 		<div>
+			{props.summaryExtras}
 			<span>bancada status={props.run.status} papel={props.defaultPaperFormat} formatos={props.supportedPaperFormats.join(',')}</span>
 			<button type="button" onClick={() => props.onRunSummaryUpdated({ atualizado: true })}>atualizar-resumo</button>
 			<button type="button" onClick={props.onExportStarted}>iniciar-emissao</button>
@@ -81,6 +82,7 @@ afterEach(() => {
 
 describe('dados do município no cabeçalho', () => {
 	it('sem município mostra a UF; sem UF mostra traço', async () => {
+		vi.mocked(getRunById).mockResolvedValue({ ...RUN, status: 'ready_for_review' } as never);
 		vi.mocked(getCaseById).mockResolvedValue({ ...CASE, primaryMunicipality: null } as never);
 		renderAs('analyst', <CaseRunDetailPage />);
 		expect(await screen.findByText('RO')).toBeTruthy();
@@ -98,8 +100,6 @@ describe('página da execução', () => {
 
 		expect(await screen.findByText(/acompanhamento status=vectorizing falha=nenhuma tentar=true/)).toBeTruthy();
 		expect(screen.getByText('Execução v2')).toBeTruthy();
-		expect(screen.getByText('Vilhena - RO')).toBeTruthy();
-		expect(screen.getByText(/versoes analista=true/)).toBeTruthy();
 		expect(streamOptions.enabled).toBe(true);
 	});
 
@@ -108,7 +108,8 @@ describe('página da execução', () => {
 		renderAs('auditor', <CaseRunDetailPage />);
 
 		expect(await screen.findByText(/bancada status=ready_for_review papel=A4 formatos=A4/)).toBeTruthy();
-		expect(screen.getByRole('navigation', { name: 'Nesta página' })).toBeTruthy();
+		expect(screen.getByText('Vilhena - RO')).toBeTruthy();
+		expect(screen.getByText(/versoes analista=false/)).toBeTruthy();
 		expect(streamOptions.enabled).toBe(false);
 	});
 
@@ -175,7 +176,7 @@ describe('página da execução', () => {
 
 	it('o botão atualizar recarrega o caso e a execução', async () => {
 		renderAs('analyst', <CaseRunDetailPage />);
-		fireEvent.click(await screen.findByRole('button', { name: /Atualizar estado/ }));
+		fireEvent.click(await screen.findByRole('button', { name: /Atualizar/ }));
 
 		await waitFor(() => expect(getRunById).toHaveBeenCalledTimes(2));
 	});
@@ -185,12 +186,12 @@ describe('página da execução', () => {
 		await screen.findByText(/acompanhamento/);
 
 		vi.mocked(getRunById).mockRejectedValueOnce(new Error('rede'));
-		fireEvent.click(screen.getByRole('button', { name: /Atualizar estado/ }));
+		fireEvent.click(screen.getByRole('button', { name: /Atualizar/ }));
 		await waitFor(() => expect(getRunById).toHaveBeenCalledTimes(2));
 		expect(screen.getByText(/acompanhamento/)).toBeTruthy();
 
 		vi.mocked(getRunById).mockRejectedValueOnce(new ApiProblemError({ type: 'x', title: 'Erro', status: 500, code: 'ERR_X', detail: 'Falhou ao atualizar.' } as never));
-		fireEvent.click(screen.getByRole('button', { name: /Atualizar estado/ }));
+		fireEvent.click(screen.getByRole('button', { name: /Atualizar/ }));
 		expect(await screen.findByText('Falhou ao atualizar.')).toBeTruthy();
 	});
 

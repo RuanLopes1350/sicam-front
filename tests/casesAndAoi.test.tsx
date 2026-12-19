@@ -415,9 +415,9 @@ describe('WEB-04 - Geodésia AOI SIRGAS 2000, Territórios IBGE, Casos e MapLibr
 				hasGeometry={true}
 			/>,
 		);
-		expect(metricsHtml).toContain('Topologia e área válidas');
+		expect(metricsHtml).toContain('Válida');
 		expect(metricsHtml).toContain('EPSG:31980');
-		expect(metricsHtml).toContain('RO');
+		expect(metricsHtml).toContain('EPSG:');
 
 		const freeTerritoryMetricsHtml = renderToStaticMarkup(
 			<AoiMetricsPanel
@@ -432,7 +432,7 @@ describe('WEB-04 - Geodésia AOI SIRGAS 2000, Territórios IBGE, Casos e MapLibr
 				hasGeometry={true}
 			/>,
 		);
-		expect(freeTerritoryMetricsHtml).toContain('Análise territorial livre (SIRGAS 2000)');
+		expect(freeTerritoryMetricsHtml).toContain('Área desenhada');
 
 		const crossStateCase: CaseListItem = {
 			...SAMPLE_CASE_ITEM,
@@ -478,7 +478,7 @@ describe('WEB-04 - Geodésia AOI SIRGAS 2000, Territórios IBGE, Casos e MapLibr
 		expect(tableHtml).toContain('SICAM-2026-00042');
 		expect(tableHtml).toContain('Porto Velho - RO');
 		expect(tableHtml).toContain('RO · MT');
-		expect(tableHtml).toContain('Território livre (SIRGAS 2000)');
+		expect(tableHtml).toContain('Sem município');
 		expect(tableHtml).toContain('Pronto p/ curadoria');
 		expect(tableHtml).toContain(`href="/cases/${CASE_ID}"`);
 
@@ -490,7 +490,7 @@ describe('WEB-04 - Geodésia AOI SIRGAS 2000, Territórios IBGE, Casos e MapLibr
 				onSubmitCase={() => undefined}
 			/>,
 		);
-		expect(formHtml).toContain('Protocolar Caso e Gravar AOI (SIRGAS 2000)');
+		expect(formHtml).toContain('create-case-form');
 
 		const drawMapHtml = renderToStaticMarkup(
 			<AoiDrawingMap
@@ -503,9 +503,9 @@ describe('WEB-04 - Geodésia AOI SIRGAS 2000, Territórios IBGE, Casos e MapLibr
 				onOpenGeoJsonModal={() => undefined}
 			/>,
 		);
-		expect(drawMapHtml).toContain('Quadrante (2 cliques)');
-		expect(drawMapHtml).toContain('Polígono Livre');
-		expect(drawMapHtml).toContain('Importar arquivo');
+		expect(drawMapHtml).toContain('Quadrante');
+		expect(drawMapHtml).toContain('Polígono');
+		expect(drawMapHtml).toContain('Importar');
 
 		const overviewMapHtml = renderToStaticMarkup(
 			<CasesOverviewMap
@@ -520,7 +520,7 @@ describe('WEB-04 - Geodésia AOI SIRGAS 2000, Territórios IBGE, Casos e MapLibr
 				selectedCaseId={CASE_ID}
 			/>,
 		);
-		expect(overviewMapHtml).toContain('Distribuição Espacial das AOIs');
+		expect(overviewMapHtml).toContain('Satélite');
 	});
 
 	it('deve construir feições GeoJSON imediatas (linha elástica, aresta sólida e fechamento) ao desenhar AOI', () => {

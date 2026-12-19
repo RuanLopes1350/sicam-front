@@ -4402,6 +4402,152 @@ export interface paths {
         };
         trace?: never;
     };
+    "/api/v1/runs/{runId}/features/confirm-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        // Confirma de uma vez todas as marcações automáticas ainda sem revisão da execução
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    runId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                // @description Default Response
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            // Format: uuid
+                            runId: string;
+                            confirmedCount: number;
+                        };
+                    };
+                };
+                // @description Default Response
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            // Format: uri
+                            type: string;
+                            title: string;
+                            status: number;
+                            code: string;
+                            detail: string;
+                            instance: string;
+                            // Format: uuid
+                            correlationId: string;
+                            invalidParams?: {
+                                field: string;
+                                reason: string;
+                                meta?: {
+                                    [key: string]: unknown;
+                                };
+                            }[];
+                        };
+                    };
+                };
+                // @description Default Response
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            // Format: uri
+                            type: string;
+                            title: string;
+                            status: number;
+                            code: string;
+                            detail: string;
+                            instance: string;
+                            // Format: uuid
+                            correlationId: string;
+                            invalidParams?: {
+                                field: string;
+                                reason: string;
+                                meta?: {
+                                    [key: string]: unknown;
+                                };
+                            }[];
+                        };
+                    };
+                };
+                // @description Default Response
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            // Format: uri
+                            type: string;
+                            title: string;
+                            status: number;
+                            code: string;
+                            detail: string;
+                            instance: string;
+                            // Format: uuid
+                            correlationId: string;
+                            invalidParams?: {
+                                field: string;
+                                reason: string;
+                                meta?: {
+                                    [key: string]: unknown;
+                                };
+                            }[];
+                        };
+                    };
+                };
+                // @description Default Response
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            // Format: uri
+                            type: string;
+                            title: string;
+                            status: number;
+                            code: string;
+                            detail: string;
+                            instance: string;
+                            // Format: uuid
+                            correlationId: string;
+                            invalidParams?: {
+                                field: string;
+                                reason: string;
+                                meta?: {
+                                    [key: string]: unknown;
+                                };
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/runs/{runId}/features/{featureId}/geometry": {
         parameters: {
             query?: never;
@@ -5910,6 +6056,8 @@ export interface paths {
                         focus?: "aoi" | "contexto";
                         // @default auto
                         mainImage?: string;
+                        // @default false
+                        acknowledgeUnreviewed?: boolean;
                     };
                 };
             };
@@ -6567,6 +6715,8 @@ export interface paths {
                         observations?: string | null;
                         t0WaybackReleaseNum?: number | null;
                         t1WaybackReleaseNum?: number | null;
+                        // @default false
+                        acknowledgeUnreviewed?: boolean;
                     };
                 };
             };

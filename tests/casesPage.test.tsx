@@ -5,7 +5,6 @@ import CasesWorkspacePage from '@/app/(protected)/cases/page';
 import { ApiProblemError } from '@/lib/api/problemDetails';
 import { listCases } from '@/lib/cases/caseService';
 import { listTerritoryStates, searchMunicipalities } from '@/lib/territories/territoryService';
-import { apiClient } from '@/lib/api/client';
 import { renderAs, resetNavigation } from './helpers/pageTestKit';
 
 vi.mock('next/navigation', async () => (await import('./helpers/pageTestKit')).navigationModule);
@@ -39,14 +38,12 @@ const CASE = {
 	aoiGeoJson: { type: 'Polygon', coordinates: [] },
 };
 const PAGE = (page: number, totalPages = 3) => ({ items: [CASE], pagination: { page, limit: 15, total: 40, totalPages } }) as never;
-const CAPABILITIES = { aoi: { minAreaHa: 0.5, maxAreaHa: 50000, maxVertices: 500, loadedUfs: [{ ufCode: 'RO' }] }, analysis: { maxActiveRunsPerUser: 2 } };
 
 beforeEach(() => {
 	resetNavigation();
 	vi.mocked(listCases).mockResolvedValue(PAGE(1));
 	vi.mocked(listTerritoryStates).mockResolvedValue({ items: [{ ufCode: 'RO', name: 'Rondônia' }] } as never);
 	vi.mocked(searchMunicipalities).mockResolvedValue({ items: [{ ibgeCode: '1100304', name: 'Vilhena', ufCode: 'RO' }] } as never);
-	vi.spyOn(apiClient, 'GET').mockResolvedValue({ data: CAPABILITIES, response: new Response(null, { status: 200 }) } as never);
 });
 afterEach(() => {
 	cleanup();
@@ -54,32 +51,34 @@ afterEach(() => {
 	vi.resetAllMocks();
 });
 
+// Lista e mapa são abas: o mapa só aparece quando a aba Mapa está aberta
+const openTab = (name: RegExp) => fireEvent.click(screen.getByRole('tab', { name }));
+
 describe('lista de casos', () => {
-	it('analista vê o botão de novo caso e os parâmetros do sistema', async () => {
+	it('analista vê o botão de novo caso e a lista', async () => {
 		renderAs('analyst', <CasesWorkspacePage />);
 
-		expect(await screen.findByText('Novo caso e desenhar AOI')).toBeTruthy();
-		expect(await screen.findByText(/analises\/operador|análises\/operador/)).toBeTruthy();
+		expect(await screen.findByText('Novo caso')).toBeTruthy();
 		expect(await screen.findAllByText('Lote Sul')).not.toHaveLength(0);
 		expect(listCases).toHaveBeenCalledWith({ page: 1, limit: 15 });
 	});
 
-	it('auditor vê só a etiqueta de consulta', async () => {
+	it('auditor só consulta: sem o botão de novo caso', async () => {
 		renderAs('auditor', <CasesWorkspacePage />);
 
-		expect(await screen.findByText(/Consulta: .*REG-1/)).toBeTruthy();
-		expect(screen.queryByText('Novo caso e desenhar AOI')).toBeNull();
+		await screen.findAllByText('Lote Sul');
+		expect(screen.queryByText('Novo caso')).toBeNull();
 	});
 
 	it('filtra, volta à página 1 e limpa os filtros', async () => {
 		renderAs('analyst', <CasesWorkspacePage />);
 		await screen.findAllByText('Lote Sul');
 
-		fireEvent.change(screen.getByLabelText(/Protocolo, título/), { target: { value: ' Sul ' } });
-		fireEvent.change(screen.getByLabelText('UF'), { target: { value: 'RO' } });
+		fireEvent.change(screen.getByLabelText('Buscar'), { target: { value: ' Sul ' } });
+		fireEvent.change(screen.getByLabelText('Estado'), { target: { value: 'RO' } });
 		await waitFor(() => expect(searchMunicipalities).toHaveBeenLastCalledWith({ uf: 'RO', limit: 100 }));
-		fireEvent.change(await screen.findByLabelText(/Município IBGE/), { target: { value: '1100304' } });
-		fireEvent.change(screen.getByLabelText(/Status da última/), { target: { value: 'no_runs' } });
+		fireEvent.change(await screen.findByLabelText('Município'), { target: { value: '1100304' } });
+		fireEvent.change(screen.getByLabelText('Situação'), { target: { value: 'no_runs' } });
 		fireEvent.click(screen.getByRole('button', { name: /Filtrar/ }));
 
 		await waitFor(() => expect(listCases).toHaveBeenLastCalledWith({ q: 'Sul', stateUf: 'RO', municipalityIbge: '1100304', status: 'no_runs', page: 1, limit: 15 }));
@@ -98,9 +97,10 @@ describe('lista de casos', () => {
 		await waitFor(() => expect(listCases).toHaveBeenCalledTimes(2));
 	});
 
-	it('o botão Mapa da versão de celular também foca o caso', async () => {
+	it('o botão Ver no mapa da versão de celular abre a aba Mapa e foca o caso', async () => {
 		renderAs('analyst', <CasesWorkspacePage />);
-		await screen.findByRole('button', { name: /mapa-falso/ });
+		await screen.findAllByText('Lote Sul');
+		expect(screen.queryByRole('button', { name: /mapa-falso/ })).toBeNull();
 
 		fireEvent.click(screen.getByRole('button', { name: /Ver no mapa/ }));
 		expect(await screen.findByRole('button', { name: /mapa-falso foco=c1/ })).toBeTruthy();
@@ -108,49 +108,40 @@ describe('lista de casos', () => {
 
 	it('trocar de página pede a listagem da página escolhida', async () => {
 		renderAs('analyst', <CasesWorkspacePage />);
-		await screen.findByRole('button', { name: /mapa-falso/ });
+		await screen.findAllByText('Lote Sul');
 		vi.mocked(listCases).mockResolvedValue(PAGE(2));
 		fireEvent.click(screen.getByRole('button', { name: /Próxima/ }));
 
 		await waitFor(() => expect(vi.mocked(listCases).mock.calls.at(-1)![0]).toMatchObject({ page: 2 }));
 	});
 
-	it('o botão Mapa da linha abre o mapa geral e foca o caso', async () => {
+	it('o botão Mapa da linha abre a aba Mapa e foca o caso', async () => {
 		renderAs('analyst', <CasesWorkspacePage />);
-		fireEvent.click(await screen.findByRole('button', { name: /Ocultar mapa|Exibir mapa/ }));
-		expect(screen.queryByRole('button', { name: /mapa-falso/ })).toBeNull();
+		await screen.findAllByText('Lote Sul');
 
 		fireEvent.click(screen.getAllByRole('button', { name: 'Mapa' })[0]!);
 		expect(await screen.findByRole('button', { name: /mapa-falso foco=c1/ })).toBeTruthy();
 	});
 
-	it('mostra e esconde o mapa geral e liga o mapa à tabela', async () => {
+	it('alterna entre a lista e o mapa, e clicar no mapa seleciona o caso', async () => {
 		renderAs('analyst', <CasesWorkspacePage />);
-		const toggle = () => screen.getByRole('button', { name: /Ocultar mapa|Exibir mapa/ });
+		await screen.findAllByText('Lote Sul');
 
-		fireEvent.click(await screen.findByRole('button', { name: /mapa-falso/ }));
-		fireEvent.click(toggle());
-		expect(screen.queryByRole('button', { name: /mapa-falso/ })).toBeNull();
-		fireEvent.click(toggle());
-		expect(screen.getByRole('button', { name: /mapa-falso/ })).toBeTruthy();
+		openTab(/Mapa/);
+		fireEvent.click(screen.getByRole('button', { name: /mapa-falso/ }));
+		expect(screen.queryAllByText('Lote Sul')).toHaveLength(0);
+		openTab(/Lista/);
+		expect(screen.getAllByText('Lote Sul').length).toBeGreaterThan(0);
 	});
 
-	it('mostra erro da API e erro genérico na listagem e nos parâmetros', async () => {
+	it('mostra erro da API e erro genérico na listagem', async () => {
 		vi.mocked(listCases).mockRejectedValueOnce(new ApiProblemError({ type: 'x', title: 'Erro', status: 500, code: 'ERR_X', detail: 'Banco indisponível.' } as never));
-		vi.spyOn(apiClient, 'GET').mockRejectedValue(new Error('sem capacidades'));
 		renderAs('analyst', <CasesWorkspacePage />);
 		expect(await screen.findByText('Banco indisponível.')).toBeTruthy();
 
 		vi.mocked(listCases).mockRejectedValueOnce(new Error('rede'));
 		fireEvent.click(screen.getByRole('button', { name: /Filtrar/ }));
 		expect(await screen.findByText('Falha ao carregar o acervo de casos.')).toBeTruthy();
-	});
-
-	it('mostra "Nenhuma" quando não há UF carregada', async () => {
-		vi.spyOn(apiClient, 'GET').mockResolvedValue({ data: { ...CAPABILITIES, aoi: { ...CAPABILITIES.aoi, loadedUfs: [] } }, response: new Response(null, { status: 200 }) } as never);
-		renderAs('analyst', <CasesWorkspacePage />);
-
-		expect(await screen.findByText('Nenhuma')).toBeTruthy();
 	});
 });
 
@@ -195,5 +186,24 @@ describe('tabela de casos', () => {
 
 		fireEvent.click(screen.getAllByRole('button', { name: /mapa/i })[0]!);
 		expect(onFocusCase).toHaveBeenCalledWith(CASE);
+	});
+});
+
+describe('filtros no celular', () => {
+	it('os filtros extras começam escondidos no celular e o botão Filtros mostra e esconde', async () => {
+		renderAs('analyst', <CasesWorkspacePage />);
+		await screen.findAllByText('Lote Sul');
+		const toggle = screen.getByRole('button', { name: 'Filtros' });
+		const stateField = screen.getByLabelText('Estado').parentElement!.parentElement!;
+
+		expect(toggle.getAttribute('aria-expanded')).toBe('false');
+		expect(stateField.className).toContain('hidden');
+
+		fireEvent.click(toggle);
+		expect(toggle.getAttribute('aria-expanded')).toBe('true');
+		expect(stateField.className).not.toContain('hidden');
+
+		fireEvent.click(toggle);
+		expect(stateField.className).toContain('hidden');
 	});
 });

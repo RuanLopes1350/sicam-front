@@ -7,7 +7,7 @@ import { fetchCurrentProfile, loginWithCredentials, logoutSession, restoreSessio
 import { createCase, getCaseById, listCases, updateCaseAnnotations, updateCaseMetadata } from '@/lib/cases/caseService';
 import { requestRunExport, getRunExportMetadata, triggerBrowserBlobDownload } from '@/lib/exports/exportService';
 import { verifyIntegrityByFile, verifyIntegrityByHash } from '@/lib/integrity/integrityService';
-import { adjustRunFeatureGeometry, fetchRunRasterBlob, fetchRunWaybackTimeline, listRunFeaturesGeoJson, reviewRunFeature } from '@/lib/runs/curationService';
+import { adjustRunFeatureGeometry, confirmAllFeaturesOfRuns, confirmAllRunFeatures, fetchRunRasterBlob, fetchRunWaybackTimeline, listRunFeaturesGeoJson, reviewRunFeature } from '@/lib/runs/curationService';
 import { createRun, generateIdempotencyKey, getRunById, streamRunEvents } from '@/lib/runs/runService';
 import { getCountryOutline, getMunicipalityGeometry, getStateOutline, listTerritoryStates, searchMunicipalities } from '@/lib/territories/territoryService';
 import { createUser, listUsers, updateUser } from '@/lib/users/userService';
@@ -279,7 +279,7 @@ describe('execuções e curadoria', () => {
 
 	it('gera chave de idempotência sem randomUUID', () => {
 		vi.stubGlobal('crypto', {});
-		expect(generateIdempotencyKey()).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-8[0-9a-f]{3}-[0-9a-f]{12}$/);
+		expect(generateIdempotencyKey()).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
 		vi.unstubAllGlobals();
 	});
 
@@ -306,6 +306,15 @@ describe('execuções e curadoria', () => {
 
 		await adjustRunFeatureGeometry('r1', 'f1', null, client);
 		expect(lastOptions().body).toEqual({ geomGeoJson: null });
+	});
+
+	it('confirma todas as marcações de uma execução e soma as de várias', async () => {
+		const { client, lastOptions } = fakeApiClient({ runId: 'r1', confirmedCount: 3 });
+
+		expect(await confirmAllRunFeatures('r1', client)).toBe(3);
+		expect(lastOptions().params?.path).toEqual({ runId: 'r1' });
+		expect(await confirmAllFeaturesOfRuns(['r1', 'r2'], client)).toBe(6);
+		expect(await confirmAllFeaturesOfRuns([], client)).toBe(0);
 	});
 
 	it('baixa evidência PNG com ampliação limitada, renova sessão e propaga erro', async () => {

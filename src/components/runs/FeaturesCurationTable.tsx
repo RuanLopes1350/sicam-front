@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { AlertBanner } from '@/components/ui/AlertBanner';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Select } from '@/components/ui/Select';
 import {
 	FEATURE_CLASS_META,
@@ -53,71 +53,59 @@ export function FeaturesCurationTable({
 
 	return (
 		<Card>
-			<CardHeader className="space-y-3">
-				<div className="flex flex-wrap items-start justify-between gap-3">
-					<div className="space-y-1">
-						<CardTitle>
-							Curadoria de Polígonos Detectados ({features.length})
-						</CardTitle>
-						<CardDescription>
-							Ordenados por área decrescente (P1, P2...). Clique em Zoom para enquadrar no comparador T0 × T1.
-						</CardDescription>
-					</div>
+			<CardHeader className="space-y-2 py-2.5">
+				<div className="flex flex-wrap items-center justify-between gap-2">
+					<CardTitle>
+						Polígonos ({visibleFeatures.length === features.length ? features.length : `${visibleFeatures.length} de ${features.length}`})
+					</CardTitle>
 
-					<Badge variant="neutral">
-						Exibindo {visibleFeatures.length} de {features.length}
-					</Badge>
+					<div className="flex gap-2">
+						<Select
+							label="Classe"
+							value={classFilter}
+							onChange={(event) => setClassFilter(event.target.value as 'all' | FeatureClass)}
+						>
+							<option value="all">Todas</option>
+							<option value="deforestation">Desmatamento</option>
+							<option value="degradation">Degradação</option>
+							<option value="regrowth">Rebrota</option>
+						</Select>
+
+						<Select
+							label="Situação"
+							value={statusFilter}
+							onChange={(event) => setStatusFilter(event.target.value as 'all' | FeatureReviewStatus)}
+						>
+							<option value="all">Todas</option>
+							<option value="auto_detected">Automático</option>
+							<option value="confirmed">Confirmado</option>
+							<option value="dismissed_noise">Descartado</option>
+						</Select>
+					</div>
 				</div>
 
 				{!canCurate && readOnlyReason ? (
 					<AlertBanner variant="info" title="Modo somente leitura" message={readOnlyReason} />
 				) : null}
 
-				<div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:max-w-xl">
-					<Select
-						label="Classe temática"
-						value={classFilter}
-						onChange={(event) =>
-							setClassFilter(event.target.value as 'all' | FeatureClass)
-						}
-					>
-						<option value="all">Todas as classes</option>
-						<option value="deforestation">Desmatamento / Supressão</option>
-						<option value="degradation">Degradação Florestal</option>
-						<option value="regrowth">Regeneração Vegetal</option>
-					</Select>
-
-					<Select
-						label="Status de curadoria"
-						value={statusFilter}
-						onChange={(event) =>
-							setStatusFilter(event.target.value as 'all' | FeatureReviewStatus)
-						}
-					>
-						<option value="all">Todos os status</option>
-						<option value="auto_detected">Auto-detectado</option>
-						<option value="confirmed">Confirmado</option>
-						<option value="dismissed_noise">Descartado (Ruído)</option>
-					</Select>
-				</div>
 			</CardHeader>
 
 			<CardContent className="p-0">
 				{visibleFeatures.length === 0 ? (
 					<div className="px-6 py-10 text-center text-sm text-slate-500">
-						Nenhuma feição encontrada para os filtros selecionados.
+						Nenhum polígono encontrado.
 					</div>
 				) : (
-					<div className="scroll-x">
+					<div>
 						<table className="min-w-full divide-y divide-slate-200 text-left text-xs">
 							<thead className="bg-slate-50 font-semibold uppercase tracking-wider text-slate-600">
 								<tr>
 									<th className="px-4 py-3">Polígono</th>
 									<th className="px-4 py-3">Classe</th>
-									<th className="px-4 py-3">Área SIRGAS 2000</th>
-									<th className="px-4 py-3">Métricas ΔNDVI</th>
-									<th className="px-4 py-3">Curadoria / Auditoria</th>
-									<th className="px-4 py-3 text-right">Ações</th>
+									<th className="px-4 py-3">Área</th>
+									<th className="px-4 py-3">NDVI</th>
+									<th className="px-4 py-3">Situação</th>
+									<th className="px-4 py-3 text-right" />
 								</tr>
 							</thead>
 							<tbody className="divide-y divide-slate-100 bg-white">
@@ -183,8 +171,7 @@ export function FeaturesCurationTable({
 													</Badge>
 													{props.reviewedBy ? (
 														<p className="text-[11px] text-slate-500">
-															Por {props.reviewedBy.fullName} (
-															{props.reviewedBy.registrationCode})
+															Por {props.reviewedBy.fullName}
 														</p>
 													) : null}
 													{isDismissed && props.dismissalReason ? (
@@ -218,7 +205,7 @@ export function FeaturesCurationTable({
 																onClick={() => onAdjustVertices(feature)}
 															>
 																<Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-																Ajustar vértices
+																Ajustar
 															</Button>
 
 															<Button
@@ -259,7 +246,7 @@ export function FeaturesCurationTable({
 																	className="h-3.5 w-3.5"
 																	aria-hidden="true"
 																/>
-																Descartar Ruído
+																Descartar
 															</Button>
 														</>
 													) : null}

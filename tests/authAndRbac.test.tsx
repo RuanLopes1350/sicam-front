@@ -213,8 +213,8 @@ describe('WEB-02 - Autenticação em Memória, RBAC, Anti-Open-Redirect e Render
 				<LoginForm nextPath="/cases" />
 			</AuthProvider>,
 		);
-		expect(loginHtml).toContain('Acesso Institucional ao SICAM');
-		expect(loginHtml).toContain('E-mail funcional');
-		expect(loginHtml).toContain('Entrar no Sistema');
+		expect(loginHtml).toContain('Entrar');
+		expect(loginHtml).toContain('E-mail');
+		expect(loginHtml).not.toContain('Institucional');
 	});
 });

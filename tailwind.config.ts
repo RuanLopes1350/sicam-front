@@ -5,39 +5,35 @@ const config: Config = {
 	theme: {
 		extend: {
 			borderRadius: {
-				md: '3px',
-				lg: '4px',
-				xl: '6px',
-				'2xl': '8px',
+				md: '6px',
+				lg: '8px',
+				xl: '12px',
+				'2xl': '16px',
 			},
 			boxShadow: {
-				sm: '0 1px 2px rgba(7, 29, 65, 0.08)',
-				md: '0 2px 6px rgba(7, 29, 65, 0.12)',
+				sm: '0 1px 2px rgba(15, 23, 42, 0.05)',
+				md: '0 4px 12px rgba(15, 23, 42, 0.08)',
 			},
 			fontFamily: {
 				sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
 				mono: ['var(--font-mono)', 'ui-monospace', 'monospace'],
 			},
 			colors: {
-				// Azul institucional (padrão visual de portais de governo)
+				// Cor de destaque do sistema (verde-água). Todas as telas usam estes nomes.
 				brand: {
-					50: '#eef4fc',
-					100: '#d9e6f8',
-					500: '#2670e8',
-					600: '#1351b4',
-					700: '#0c3b87',
-					800: '#0a2f6b',
-					900: '#071d41',
-				},
-				gov: {
-					yellow: '#ffcd07',
-					green: '#168821',
+					50: '#f0fdfa',
+					100: '#ccfbf1',
+					500: '#14b8a6',
+					600: '#0d9488',
+					700: '#0f766e',
+					800: '#115e59',
+					900: '#134e4a',
 				},
 				surface: {
 					DEFAULT: '#ffffff',
-					subtle: '#f3f5f9',
-					muted: '#e9edf4',
-					border: '#d5dbe6',
+					subtle: '#f8fafc',
+					muted: '#f1f5f9',
+					border: '#e2e8f0',
 				},
 				deforestation: '#D32F2F',
 				degradation: '#F57C00',

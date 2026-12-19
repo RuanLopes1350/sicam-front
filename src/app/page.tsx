@@ -3,7 +3,6 @@
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { SessionLoadingScreen } from '@/components/auth/SessionLoadingScreen';
-import { InstitutionalHeader } from '@/components/layout/InstitutionalHeader';
 import { useAuth } from '@/hooks/useAuth';
 import { getDefaultLandingRoute } from '@/lib/auth/rbac';
 
@@ -21,8 +20,7 @@ export default function HomePage() {
 
 	return (
 		<main className="min-h-screen bg-surface-subtle">
-			<InstitutionalHeader />
-			<SessionLoadingScreen label="Inicializando sessão segura..." />
+			<SessionLoadingScreen label="Carregando..." />
 		</main>
 	);
 }

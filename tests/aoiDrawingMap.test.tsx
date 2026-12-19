@@ -67,7 +67,7 @@ describe('mapa de desenho da AOI', () => {
 		expect(map.controls).toHaveLength(2);
 		expect(map.getLayer('sicam-aoi-fill')).toBeTruthy();
 		expect(map.getLayer('sicam-goto-point')).toBeTruthy();
-		expect(container.textContent).toContain('Mova o cursor sobre a carta');
+		expect(container.textContent).toContain('Mova o cursor sobre o mapa');
 		const resize = vi.spyOn(map, 'resize');
 		act(() => resizeCallbacks[0]!());
 		expect(resize).toHaveBeenCalled();
@@ -103,7 +103,7 @@ describe('mapa de desenho da AOI', () => {
 		vi.mocked(loadMapLibreGl).mockImplementationOnce(() => new Promise((resolve) => { release = resolve; }) as never);
 		render(<AoiDrawingMap {...baseProps()} />);
 		chooseTool(/Quadrante/);
-		fireEvent.click(screen.getByRole('button', { name: 'Cartográfico (OpenStreetMap)' }));
+		fireEvent.click(screen.getByRole('button', { name: 'Mapa' }));
 		const { fakeMapLibre } = await import('./helpers/fakeMapLibre');
 		await act(async () => release(fakeMapLibre));
 
@@ -192,7 +192,7 @@ describe('ferramenta de quadrante', () => {
 		expect(screen.getByText(/Clique no canto oposto/)).toBeTruthy();
 
 		act(() => map.fire('mousemove', { lngLat: { lng: -60.15, lat: -12.65 } }));
-		expect(screen.getByText(/SIRGAS 2000: -12.65000°, -60.15000°/)).toBeTruthy();
+		expect(screen.getByText(/-12.65000°, -60.15000°/)).toBeTruthy();
 
 		clickAt(map, -60.1, -12.6);
 		expect(props.onChangeAoi).toHaveBeenLastCalledWith(expect.objectContaining({ type: 'Polygon' }));
@@ -215,7 +215,7 @@ describe('ferramenta de quadrante', () => {
 		chooseTool(/Quadrante/);
 		act(() => map.fire('mousemove', { lngLat: { lng: -60.2, lat: -12.7 } }));
 
-		expect(screen.getByText(/SIRGAS 2000/)).toBeTruthy();
+		expect(screen.getByText(/-12.70000°, -60.20000°/)).toBeTruthy();
 	});
 
 	it('navegar cancela um quadrante começado', async () => {
@@ -230,7 +230,7 @@ describe('ferramenta de quadrante', () => {
 
 describe('ferramenta de polígono livre', () => {
 	function startPolygon(map: FakeMap, points: Array<[number, number]>) {
-		chooseTool(/Polígono Livre/);
+		chooseTool(/Polígono/);
 		for (const [lon, lat] of points) clickAt(map, lon, lat);
 	}
 	const TRIANGLE: Array<[number, number]> = [[-60.2, -12.7], [-60.1, -12.7], [-60.15, -12.6]];
@@ -304,10 +304,10 @@ describe('ferramenta de polígono livre', () => {
 		const { map, props } = await renderMap();
 		startPolygon(map, TRIANGLE);
 
-		fireEvent.click(screen.getByRole('button', { name: /Desfazer vértice/ }));
+		fireEvent.click(screen.getByRole('button', { name: /Desfazer/ }));
 		expect(screen.getByText(/2 adicionados/)).toBeTruthy();
 		clickAt(map, -60.15, -12.6);
-		fireEvent.click(screen.getByRole('button', { name: /Fechar Polígono \(3 pts\)/ }));
+		fireEvent.click(screen.getByRole('button', { name: /Fechar \(3\)/ }));
 		expect(props.onChangeAoi).toHaveBeenLastCalledWith(expect.objectContaining({ type: 'Polygon' }));
 	});
 
@@ -315,7 +315,7 @@ describe('ferramenta de polígono livre', () => {
 		const { map, props } = await renderMap();
 		startPolygon(map, [[-60.2, -12.7], [-60.2, -12.7], [-60.2, -12.7]]);
 		(props.onChangeAoi as ReturnType<typeof vi.fn>).mockClear();
-		fireEvent.click(screen.getByRole('button', { name: /Fechar Polígono/ }));
+		fireEvent.click(screen.getByRole('button', { name: /Fechar/ }));
 
 		expect(props.onChangeAoi).not.toHaveBeenCalled();
 	});
@@ -334,31 +334,31 @@ describe('barra de ferramentas e navegação', () => {
 	it('trocar o mapa base muda o estilo', async () => {
 		const { map } = await renderMap();
 		const before = map.lastStyle;
-		fireEvent.click(screen.getByRole('button', { name: 'Cartográfico (OpenStreetMap)' }));
+		fireEvent.click(screen.getByRole('button', { name: 'Mapa' }));
 		expect(map.lastStyle).not.toBe(before);
 
 		const after = map.lastStyle;
-		fireEvent.click(screen.getByRole('button', { name: 'Cartográfico (OpenStreetMap)' }));
+		fireEvent.click(screen.getByRole('button', { name: 'Mapa' }));
 		expect(map.lastStyle).toBe(after);
 	});
 
 	it('importar arquivo abre a janela de importação', async () => {
 		const { props } = await renderMap();
-		fireEvent.click(screen.getByRole('button', { name: /Importar arquivo/ }));
+		fireEvent.click(screen.getByRole('button', { name: /Importar/ }));
 
 		expect(props.onOpenGeoJsonModal).toHaveBeenCalledTimes(1);
 	});
 
 	it('centralizar enquadra a AOI; sem mapa ou sem AOI não faz nada', async () => {
 		const { map } = await renderMap({ aoi: SQUARE });
-		fireEvent.click(screen.getByRole('button', { name: 'Centralizar AOI' }));
+		fireEvent.click(screen.getByRole('button', { name: 'Centralizar' }));
 
 		expect(map.lastBounds).toEqual([[-60.2, -12.7], [-60.1, -12.6]]);
 	});
 
 	it('centralizar com anel vazio não enquadra', async () => {
 		const { map } = await renderMap({ aoi: { type: 'Polygon', coordinates: [] } });
-		fireEvent.click(screen.getByRole('button', { name: 'Centralizar AOI' }));
+		fireEvent.click(screen.getByRole('button', { name: 'Centralizar' }));
 
 		expect(map.lastBounds).toBeNull();
 	});

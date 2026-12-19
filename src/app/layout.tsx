@@ -5,9 +5,8 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import './globals.css';
 
 export const metadata: Metadata = {
-	title: 'SICAM - Sistema de Carta-Imagem e Análise Multitemporal',
-	description:
-		'Plataforma institucional Zero Trust (SIRGAS 2000 EPSG:4674) para análise multitemporal Sentinel-2, curadoria auditável e emissão de cartas-imagem em 300 DPI.',
+	title: 'SICAM',
+	description: 'Análise de imagens de satélite ao longo do tempo e emissão de cartas-imagem.',
 	icons: {
 		icon: '/favicon.svg',
 	},

@@ -9,7 +9,6 @@ import { GeoImportPanel } from '@/components/cases/GeoImportPanel';
 import { VertexEditor } from '@/components/geo/VertexEditor';
 import { AlertBanner } from '@/components/ui/AlertBanner';
 import { Button } from '@/components/ui/Button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
 import { type ApiProblemError, isApiProblemError } from '@/lib/api/problemDetails';
 import { updateCaseAnnotations } from '@/lib/cases/caseService';
 import { buildClosedPolygonFromVertices, computePolygonBbox, roundCoord } from '@/lib/geo/aoiGeometry';
@@ -207,48 +206,39 @@ export function CaseAnnotationsCard({ caseId, aoi, annotations, canEdit, onSaved
 	}
 
 	return (
-		<Card id="dano" className="anchor-target overflow-hidden">
-			<CardHeader className="space-y-3">
-				<div className="flex flex-wrap items-center justify-between gap-2">
-					<CardTitle className="flex items-center gap-2">
-						<Pentagon className="h-4 w-4 text-brand-600" aria-hidden="true" />
-						Dano ambiental e ponto de referência
-					</CardTitle>
+		<div className="flex h-full min-h-0 flex-col gap-3">
+			{canEdit ? (
+				<div className="flex shrink-0 flex-wrap items-center gap-1.5">
+					<Button size="sm" variant={tool === 'damage' ? 'primary' : 'outline'} onClick={() => startTool('damage')}>
+						<Pentagon className="h-3.5 w-3.5" aria-hidden="true" />
+						Desenhar dano
+					</Button>
+					<Button size="sm" variant={tool === 'reference' ? 'primary' : 'outline'} onClick={() => startTool('reference')}>
+						<MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+						Ponto de referência
+					</Button>
+					<Button size="sm" variant="outline" onClick={() => setImportOpen((open) => !open)}>
+						<FileCode2 className="h-3.5 w-3.5" aria-hidden="true" />
+						Importar
+					</Button>
+					<span className="hidden text-xs text-slate-500 lg:inline">
+						O tracejado azul é o limite do lote. As marcações saem na carta; cartas já emitidas não mudam.
+					</span>
+				</div>
+			) : null}
+
+			{importOpen ? (
+				<GeoImportPanel mode="multiple" confirmLabel="Adicionar ao dano" onConfirm={addImportedRings} />
+			) : null}
+
+			{errorMsg ? <AlertBanner variant="error" title="Marcação não aplicada" message={errorMsg} /> : null}
+			{problem ? <AlertBanner problem={problem} /> : null}
+
+			<div className="relative min-h-[16rem] flex-1 overflow-hidden rounded-xl border border-surface-border bg-slate-900">
+				<div ref={containerRef} className="absolute inset-0" />
+				<div className="absolute bottom-8 right-3 z-10">
 					<BasemapSwitcher basemap={basemap} onChange={changeBasemap} />
 				</div>
-				<CardDescription>
-					O tracejado azul é o limite do lote. As marcações saem na carta, com área e vértices do dano;
-					cartas já emitidas não mudam.
-				</CardDescription>
-
-				{canEdit ? (
-					<div className="flex flex-wrap items-center gap-1.5">
-						<Button size="sm" variant={tool === 'damage' ? 'primary' : 'outline'} onClick={() => startTool('damage')}>
-							<Pentagon className="h-3.5 w-3.5" aria-hidden="true" />
-							Desenhar polígono de dano
-						</Button>
-						<Button size="sm" variant={tool === 'reference' ? 'primary' : 'outline'} onClick={() => startTool('reference')}>
-							<MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-							Marcar ponto de referência
-						</Button>
-						<Button size="sm" variant="outline" onClick={() => setImportOpen((open) => !open)}>
-							<FileCode2 className="h-3.5 w-3.5" aria-hidden="true" />
-							Importar arquivo
-						</Button>
-					</div>
-				) : null}
-
-				{importOpen ? (
-					<GeoImportPanel mode="multiple" confirmLabel="Adicionar ao dano" onConfirm={addImportedRings} />
-				) : null}
-
-				{errorMsg ? <AlertBanner variant="error" title="Marcação não aplicada" message={errorMsg} /> : null}
-				{problem ? <AlertBanner problem={problem} /> : null}
-			</CardHeader>
-
-			<CardContent className="space-y-3">
-				<div className="relative h-[420px] w-full overflow-hidden rounded-lg bg-slate-900">
-					<div ref={containerRef} className="h-full w-full" />
 					{
 						// Sobre o mapa: se ficassem na barra, quebrariam a linha e o mapa desceria durante o desenho
 					}
@@ -277,7 +267,7 @@ export function CaseAnnotationsCard({ caseId, aoi, annotations, canEdit, onSaved
 							</span>
 						</div>
 					) : null}
-				</div>
+			</div>
 
 				{editingIndex !== null && draft.rings[editingIndex] ? (
 					<VertexEditor
@@ -301,7 +291,6 @@ export function CaseAnnotationsCard({ caseId, aoi, annotations, canEdit, onSaved
 					onDiscard={() => setDraft(saved)}
 					onSave={() => void handleSave()}
 				/>
-			</CardContent>
-		</Card>
+		</div>
 	);
 }

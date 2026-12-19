@@ -67,7 +67,7 @@ export function AuditLogsTable({
 				) : (
 					<>
 					<p className="border-b border-surface-border bg-surface-subtle px-4 py-1.5 text-[11px] text-slate-500 md:hidden">Deslize a tabela lateralmente para ver todas as colunas.</p>
-					<div className="scroll-x">
+					<div className="overflow-x-auto">
 						<table className="min-w-full divide-y divide-slate-200 text-left text-sm">
 							<thead className="bg-surface-subtle text-[11px] font-bold uppercase tracking-wider text-slate-600">
 								<tr>

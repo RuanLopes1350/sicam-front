@@ -1,13 +1,17 @@
 'use client';
 
 import type { FeatureCollection } from 'geojson';
-import { Eye } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BasemapSwitcher } from '@/components/geo/BasemapSwitcher';
 import { OverZoomWarning, resolutionBadgeText, SwipeCurtainFooter, SwipeMapStage } from '@/components/runs/SwipeMapStage';
-import { SwipeMapToolbar, WaybackGapWarning, WaybackVintagePicker } from '@/components/runs/SwipeMapControls';
+import {
+	SwipeMapToolbar,
+	WaybackGapWarning,
+	WaybackMissingYearNotice,
+	WaybackVintagePicker,
+} from '@/components/runs/SwipeMapControls';
 import { AlertBanner } from '@/components/ui/AlertBanner';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
+import { Card, CardContent, CardHeader } from '@/components/ui/Card';
 import { Spinner } from '@/components/ui/Spinner';
 import type { LoadedRasterMap } from '@/hooks/useRunRasters';
 import { SENTINEL_FIT_ZOOM, useSwipeMapCamera } from '@/hooks/useSwipeMapCamera';
@@ -77,6 +81,8 @@ export function MultitemporalSwipeMap({
 
 	const [basemap, setBasemap] = useState<BasemapVariant>('satellite');
 	const [visualMode, setVisualMode] = useState<SwipeVisualMode>('hires_wayback');
+	// Vira verdadeiro quando quem revisa escolhe o modo; a partir daí o sistema não troca o modo sozinho
+	const userChoseModeRef = useRef(false);
 	const [showMask, setShowMask] = useState(false);
 	const [maskOpacity, setMaskOpacity] = useState(0.55);
 	const [showAoiOverlay, setShowAoiOverlay] = useState(true);
@@ -105,6 +111,10 @@ export function MultitemporalSwipeMap({
 	);
 
 	const isHiResMode = visualMode === 'hires_wayback';
+	function handleVisualModeChange(mode: SwipeVisualMode) {
+		userChoseModeRef.current = true;
+		setVisualMode(mode);
+	}
 	const activeSpectralMode: SpectralCompositionMode =
 		visualMode === 'false_color' ? 'false_color' : 'rgb';
 	const modeAssets = SPECTRAL_MODE_ASSETS[activeSpectralMode];
@@ -112,18 +122,20 @@ export function MultitemporalSwipeMap({
 	const rasterT1 = rasters[modeAssets.t1Asset];
 	const maskRaster = rasters.delta_ndvi_mask;
 
+	// Sem safra escolhida (nem pelo servidor, nem por quem revisa) o lado fica vazio: nunca se usa a mais antiga
+	// ou a mais nova da lista no lugar, porque seria um ano diferente do que está sendo revisado
 	const waybackT0 = useMemo(
-		() =>
-			waybackVintages.find((v) => v.releaseNum === selectedT0ReleaseNum) ??
-			waybackVintages.at(-1),
+		() => waybackVintages.find((v) => v.releaseNum === selectedT0ReleaseNum),
 		[waybackVintages, selectedT0ReleaseNum],
 	);
 	const waybackT1 = useMemo(
-		() =>
-			waybackVintages.find((v) => v.releaseNum === selectedT1ReleaseNum) ??
-			waybackVintages[0],
+		() => waybackVintages.find((v) => v.releaseNum === selectedT1ReleaseNum),
 		[waybackVintages, selectedT1ReleaseNum],
 	);
+	const t0Year = t0AcquiredAt.slice(0, 4);
+	const t1Year = t1AcquiredAt.slice(0, 4);
+	// Há safras na lista, mas nenhuma é do ano de um dos lados
+	const isHiResMissingYear = !isLoadingWayback && waybackVintages.length > 0 && (!waybackT0 || !waybackT1);
 
 	const waybackT0GapDays = useMemo(
 		() => computeWaybackSentinelGapDays(waybackT0?.effectiveDate, t0AcquiredAt),
@@ -137,6 +149,14 @@ export function MultitemporalSwipeMap({
 		isHiResMode &&
 		((waybackT0GapDays !== null && waybackT0GapDays > WAYBACK_TEMPORAL_GAP_WARN_DAYS) ||
 			(waybackT1GapDays !== null && waybackT1GapDays > WAYBACK_TEMPORAL_GAP_WARN_DAYS));
+
+	// Sem foto de alta resolução do ano de um dos lados, a revisão abre na cena Sentinel-2 da data analisada
+	// (uma cortina com um lado vazio não serve para comparar). Quem revisa ainda pode voltar ao modo de alta resolução.
+	useEffect(() => {
+		if (isHiResMissingYear && !userChoseModeRef.current) {
+			setVisualMode('rgb');
+		}
+	}, [isHiResMissingYear]);
 
 	const defaultBounds = useMemo<[number, number, number, number] | null>(() => {
 		const aoiBbox = computePolygonBbox(aoiGeoJson);
@@ -214,37 +234,33 @@ export function MultitemporalSwipeMap({
 	const { swipePct, setSwipePct, startDragging } = useSwipeCurtain(stageRef);
 
 	return (
-		<Card className="overflow-hidden">
-			<CardHeader className="space-y-3 bg-slate-50/80 pb-3">
-				<div className="flex flex-wrap items-center justify-between gap-2">
-					<CardTitle className="flex items-center gap-2">
-						<Eye className="h-4 w-4 text-brand-600" aria-hidden="true" />
-						Mesa de Inspeção Multitemporal (Cortina Before / After T0 × T1)
-					</CardTitle>
-
+		<Card className="flex h-full min-h-0 flex-col overflow-hidden">
+			<CardHeader className="shrink-0 space-y-2 pb-2">
+				<div className="flex flex-wrap items-start justify-between gap-2">
+					<div className="min-w-0 flex-1">
+					<SwipeMapToolbar
+						visualMode={visualMode}
+						onVisualModeChange={handleVisualModeChange}
+						isHiResMode={isHiResMode}
+						showMask={showMask}
+						onShowMaskChange={setShowMask}
+						maskOpacity={maskOpacity}
+						onMaskOpacityChange={setMaskOpacity}
+						showAoiOverlay={showAoiOverlay}
+						onShowAoiOverlayChange={setShowAoiOverlay}
+						showVectors={showVectors}
+						onShowVectorsChange={setShowVectors}
+						rasterResampling={rasterResampling}
+						onRasterResamplingChange={setRasterResampling}
+						onFitAoi={
+							defaultBounds
+								? () => fitMapsToBounds(defaultBounds, 450, isHiResMode ? MAX_VIEW_ZOOM : SENTINEL_FIT_ZOOM)
+								: undefined
+						}
+					/>
+					</div>
 					<BasemapSwitcher basemap={basemap} onChange={setBasemap} />
 				</div>
-
-				<SwipeMapToolbar
-					visualMode={visualMode}
-					onVisualModeChange={setVisualMode}
-					isHiResMode={isHiResMode}
-					showMask={showMask}
-					onShowMaskChange={setShowMask}
-					maskOpacity={maskOpacity}
-					onMaskOpacityChange={setMaskOpacity}
-					showAoiOverlay={showAoiOverlay}
-					onShowAoiOverlayChange={setShowAoiOverlay}
-					showVectors={showVectors}
-					onShowVectorsChange={setShowVectors}
-					rasterResampling={rasterResampling}
-					onRasterResamplingChange={setRasterResampling}
-					onFitAoi={
-						defaultBounds
-							? () => fitMapsToBounds(defaultBounds, 450, isHiResMode ? MAX_VIEW_ZOOM : SENTINEL_FIT_ZOOM)
-							: undefined
-					}
-				/>
 
 				<WaybackVintagePicker
 					isHiResMode={isHiResMode}
@@ -252,9 +268,19 @@ export function MultitemporalSwipeMap({
 					vintages={waybackVintages}
 					t0Release={waybackT0?.releaseNum}
 					t1Release={waybackT1?.releaseNum}
+					t0Year={t0Year}
+					t1Year={t1Year}
 					onSelectT0Release={onSelectT0Release}
 					onSelectT1Release={onSelectT1Release}
 				/>
+
+				{isHiResMissingYear ? (
+					<WaybackMissingYearNotice
+						isHiResMode={isHiResMode}
+						missingT0Year={waybackT0 ? null : t0Year}
+						missingT1Year={waybackT1 ? null : t1Year}
+					/>
+				) : null}
 
 				{hasWaybackTemporalGap ? (
 					<WaybackGapWarning
@@ -266,7 +292,7 @@ export function MultitemporalSwipeMap({
 				) : null}
 			</CardHeader>
 
-			<CardContent className="space-y-3 p-0">
+			<CardContent className="flex min-h-0 flex-1 flex-col p-0">
 				{isLoadingRasters ? (
 					<div className="flex items-center justify-center gap-2 border-b border-slate-200 bg-slate-50 px-4 py-2 text-xs text-slate-600">
 						<Spinner size="sm" />

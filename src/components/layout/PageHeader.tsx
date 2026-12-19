@@ -1,24 +1,38 @@
+import { ChevronRight } from 'lucide-react';
+import Link from 'next/link';
 import type { ReactNode } from 'react';
+
+export interface PageParent {
+	label: string;
+	href: string;
+}
 
 export interface PageHeaderProps {
 	title: string;
-	description?: ReactNode;
-	eyebrow?: ReactNode;
+	// Páginas acima desta, em ordem (ex.: Casos). Aparecem na mesma linha do título, em cinza.
+	parents?: readonly PageParent[];
+	// Selos ao lado do título (protocolo, status...)
 	meta?: ReactNode;
 	actions?: ReactNode;
 }
 
-// Cabeçalho padrão de página: título em destaque, descrição e ações alinhadas; empilha no celular.
-export function PageHeader({ title, description, eyebrow, meta, actions }: PageHeaderProps) {
+// Cabeçalho de página em UMA linha: caminho, título, selos e ações. Fino de propósito, para sobrar tela ao conteúdo.
+export function PageHeader({ title, parents = [], meta, actions }: PageHeaderProps) {
 	return (
-		<div className="mb-5 flex flex-col gap-3 border-b border-surface-border pb-4 sm:flex-row sm:items-start sm:justify-between">
-			<div className="min-w-0 space-y-1.5">
-				{eyebrow ? <div className="flex flex-wrap items-center gap-2">{eyebrow}</div> : null}
-				<h1 className="text-xl font-extrabold leading-tight tracking-tight text-brand-900 sm:text-2xl">{title}</h1>
-				{description ? <p className="max-w-3xl text-sm leading-relaxed text-slate-600">{description}</p> : null}
-				{meta ? <div className="flex flex-wrap items-center gap-2 pt-0.5">{meta}</div> : null}
+		<header className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2">
+			<div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+				{parents.map((parent) => (
+					<span key={parent.href} className="inline-flex items-center gap-2">
+						<Link href={parent.href} className="text-sm font-medium text-slate-500 hover:text-brand-700">
+							{parent.label}
+						</Link>
+						<ChevronRight className="h-3.5 w-3.5 text-slate-300" aria-hidden="true" />
+					</span>
+				))}
+				<h1 className="min-w-0 truncate text-lg font-bold tracking-tight text-slate-900">{title}</h1>
+				{meta}
 			</div>
-			{actions ? <div className="flex flex-wrap items-center gap-2 sm:justify-end">{actions}</div> : null}
-		</div>
+			{actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
+		</header>
 	);
 }

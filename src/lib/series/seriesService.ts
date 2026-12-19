@@ -7,6 +7,7 @@ import type {
 	SeriesDetailResponse,
 	SeriesListResponse,
 } from '@/types/api';
+import { generateUuidV4 } from '@/lib/utils/uuid';
 
 export const SERIES_STATUS_META: Record<
 	SeriesDetailResponse['status'],
@@ -56,7 +57,7 @@ export function isSeriesInProgress(status: SeriesDetailResponse['status']): bool
 }
 
 function newKey(): string {
-	return globalThis.crypto?.randomUUID?.() ?? '00000000-0000-4000-8000-000000000000';
+	return generateUuidV4();
 }
 
 export async function createSeries(

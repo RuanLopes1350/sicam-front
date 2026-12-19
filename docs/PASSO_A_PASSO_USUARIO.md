@@ -34,9 +34,9 @@ Cada pessoa entra no sistema com um perfil definido pelo Administrador:
 1. Abra o endereço do SICAM no seu navegador.
 2. Na tela inicial de acesso, informe seu **E-mail** institucional e sua **Senha**.
 3. Clique no botão de entrar.
-4. Após o login, você verá no topo seu nome, sua **matrícula funcional**, seu perfil e a barra de menus autorizados para a sua conta.
+4. Após o login, você verá no menu lateral seu nome, seu perfil e as opções liberadas para a sua conta.
 
-> **Dica de segurança:** ao terminar seu trabalho em computador compartilhado, clique sempre no botão **Sair** no canto superior direito.
+> **Dica de segurança:** ao terminar seu trabalho em computador compartilhado, clique sempre no botão de sair, ao lado do seu nome, no pé do menu lateral.
 
 ---
 
@@ -44,7 +44,7 @@ Cada pessoa entra no sistema com um perfil definido pelo Administrador:
 
 Se você entrou com o perfil **Administrador**:
 
-1. No menu superior, clique em **Operadores & Perfis**.
+1. No menu lateral, clique em **Usuários**.
 2. Para adicionar uma nova pessoa à equipe:
    - Preencha **Nome completo**, **Matrícula** (código funcional), **E-mail**, escolha o **Perfil** (*Analista*, *Auditor* ou *Administrador*) e defina uma **Senha** com pelo menos **12 caracteres**.
    - Salve o cadastro. A pessoa já poderá acessar o sistema imediatamente.
@@ -54,29 +54,30 @@ Se você entrou com o perfil **Administrador**:
 
 ---
 
+## Como as telas funcionam
+
+- O **menu fica na lateral** (no celular, abre pelo botão de três linhas no topo). Cada tela cabe na janela: **a página não rola**. Quando há muito conteúdo, ele fica em **abas** no alto da tela (por exemplo, no caso: *Resumo*, *Dano e referência*, *Séries*, *Execuções*) e só a lista ou a tabela da aba aberta rola.
+- O título da tela mostra o caminho (por exemplo, *Casos > Nome do caso*). Clique no nome da página anterior para voltar.
+
+---
+
 ## 5. Passo 3 (Analista) - Criar um novo Caso e desenhar a Área de Interesse
 
-1. No menu superior, clique em **Casos & Cartas-Imagem**.
-2. Clique no botão **Novo Caso & Desenhar AOI**.
-3. **Preencha as informações do Caso:**
-   - **Título:** um nome claro que identifique o estudo ou localidade.
-   - **Referência Externa (opcional):** número do processo administrativo, auto ou ofício vinculado.
-   - **Descrição (opcional):** observações gerais sobre o pedido.
-4. **Encontre o local no mapa:**
-   - Use a caixa de busca de município (escolha o Estado/UF e digite o nome da cidade) para centralizar o mapa rapidamente sobre a região desejada.
-5. **Defina o contorno da Área de Interesse (AOI):**
-   - **Opção A - Desenhar no mapa:** clique nos cantos da área diretamente sobre o mapa para formar o polígono e clique no primeiro ponto (ou finalize o desenho) para fechá-lo. Você pode ajustar vértices ou limpar e redesenhar se errar.
-   - **Opção B - Enviar arquivo pronto:** clique para importar um arquivo `.geojson` caso você já possua o polígono salvo de outro programa de mapas.
-6. Confira no painel lateral os valores calculados em tempo real (área em hectares, perímetro e se o polígono está dentro do tamanho permitido e sem linhas cruzadas).
-7. Clique para salvar o Caso.
-   - O sistema cria automaticamente um **Código de Protocolo** oficial e calcula quais municípios ficam dentro da área desenhada.
-   - **Atenção:** depois de salvo, o **desenho da área e o protocolo nunca mais podem ser alterados**. Se precisar mudar apenas o título ou a referência externa, você poderá editar esses textos na página do Caso.
+1. No menu lateral, clique em **Casos** e depois em **Novo caso**.
+2. A tela tem o **mapa ocupando quase tudo** e um **painel à direita** (embaixo, no celular) com três etapas em abas:
+   - **Local:** escolha o **Estado** e digite o **Município** para centralizar o mapa.
+   - **Área:** acompanhe a área desenhada (hectares, vértices e projeção) e o que falta para ela ser aceita.
+   - **Caso:** preencha o **Título** e, se quiser, a **Referência externa**, as **Observações** e o **Responsável**.
+3. **Desenhe a área no mapa**, pelos botões sobre o mapa: **Navegar**, **Quadrante** (dois cliques), **Polígono** (clique nos vértices e feche no primeiro ponto) ou **Importar** um arquivo pronto (`.geojson`, KML, KMZ ou shapefile zipado). Para ir direto a um ponto, digite a coordenada no campo **Ir para coordenada**. Os botões **Satélite**, **Mapa** e **Grade** trocam o fundo.
+4. Clique em **Criar caso** (o botão fica sempre visível no rodapé do painel; só liga quando a área é válida). Se faltar o título, o painel abre na aba **Caso** e mostra o aviso.
+   - O sistema cria automaticamente o **código de protocolo** e calcula os municípios atravessados.
+   - **Atenção:** depois de criado, o **desenho da área e o protocolo nunca mais podem ser alterados**. Título e referência externa podem ser editados na página do caso (botão **Editar**).
 
 ---
 
 ## 6. Passo 4 (Analista) - Buscar imagens de satélite (Antes e Depois)
 
-Dentro da página do Caso criado, clique para iniciar uma nova análise:
+Na página do caso, clique em **Nova análise**. A tela tem quatro etapas, em abas numeradas: **1. Período**, **2. Cenas**, **3. Parâmetros** e **4. Iniciar**. Ao buscar as cenas, a tela já passa para a etapa 2.
 
 1. **Escolha os períodos de pesquisa:**
    - Em **Janela T0 (Antes)**, informe a data inicial e final do período mais antigo que você quer usar como base (limite de até 180 dias por busca).
@@ -129,6 +130,10 @@ Quando o status mudar para **Pronto para Revisão**, a tela libera o mapa compar
    - Se perceber que um polígono detectado foi causado por sombra de nuvem, névoa ou ruído da imagem, clique para **Descartar como falso positivo**.
    - Digite uma **justificativa técnica clara** (mínimo de 15 caracteres) explicando o motivo e confirme.
    - O sistema recalcula os totais de hectares da análise na hora, desconsiderando o polígono descartado (mas mantendo o registro completo da sua justificativa para auditoria). Caso mude de ideia antes de congelar o documento, é possível restaurar o polígono.
+4. **Confirmar o que o sistema marcou:**
+   - Tudo que o sistema marca nasce como "detectado automaticamente". Confirme polígono a polígono, ou use o botão **Confirmar todas** na janela de emissão quando concordar com o conjunto.
+   - A carta só é emitida com todas as marcações revisadas. Se você escolher **Emitir sem revisar**, a carta sai com o aviso "Detecção automática não revisada" e a sua escolha fica registrada na auditoria.
+   - **Nunca troca o ano:** a cortina mostra as datas da comparação que você abriu. Se não existir foto de alta resolução do ano de um dos lados (por exemplo, nenhuma foto de 2021 para a área), o sistema NÃO coloca uma foto de outro ano no lugar: avisa qual ano falta e abre na cena Sentinel-2 da data analisada. Você ainda pode voltar ao modo de alta resolução e escolher uma safra na lista; a data de cada lado sempre aparece no mapa.
 
 ---
 
@@ -140,6 +145,8 @@ Quando a revisão estiver concluída:
 2. Na janela que abrir:
    - Escolha o tamanho do papel: **A3** (folha grande, ideal para mapas detalhados) ou **A4**.
    - Se desejar, escreva **Observações técnicas** para aparecerem na legenda do documento oficial e no manifesto.
+   - Se houver marcações sem revisão, a janela mostra quantas são. Use **Confirmar todas** ou marque **Emitir sem revisar** (o botão de emitir só libera depois de uma das duas).
+   - Na tela da série (pacote com todos os anos), quando o sistema avisar que há marcações sem revisão, cada botão já gera o pacote: **Confirmar todas e gerar o pacote** ou **Gerar sem revisão humana**. Não é preciso clicar em Gerar pacote outra vez.
    - Clique para confirmar a emissão.
 3. Acompanhe o progresso na tela enquanto o sistema gera a prancha cartográfica em alta resolução (300 DPI) e empacota todos os arquivos.
 4. **O Selo `FROZEN` (Congelado):**

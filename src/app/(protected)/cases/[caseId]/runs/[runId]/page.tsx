@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { RequireAuth } from '@/components/auth/RequireAuth';
-import { AnchorNav } from '@/components/layout/AnchorNav';
 import { RunFactsStrip, RunPageHeader } from '@/components/runs/RunPageHeader';
 import { RunInspectionWorkbench } from '@/components/runs/RunInspectionWorkbench';
 import { RunProgressTracker } from '@/components/runs/RunProgressTracker';
@@ -102,7 +101,7 @@ function RunWorkspaceContent() {
 		runData.status === 'ready_for_review' || runData.status === 'frozen';
 
 	return (
-		<div className="space-y-5">
+		<div className="flex min-h-0 flex-1 flex-col gap-3">
 			<RunPageHeader
 				caseData={caseData}
 				runData={runData}
@@ -111,32 +110,8 @@ function RunWorkspaceContent() {
 				onRefresh={() => void refresh()}
 			/>
 
-			{showSummary ? (
-				<AnchorNav
-					items={[
-						{ id: 'resumo', label: 'Resumo e proveniência' },
-						{ id: 'comparador', label: 'Comparador T0 × T1' },
-						{ id: 'curadoria', label: 'Curadoria' },
-						{ id: 'emissao', label: 'Emissão oficial' },
-					]}
-				/>
-			) : null}
-
-			<RunFactsStrip caseData={caseData} runId={runData.id} />
-
-			<RunVersionSelectorBar
-				caseId={caseId}
-				runs={caseData.runs}
-				currentRunId={runData.id}
-				isAnalyst={operator.role === 'analyst'}
-			/>
-
 			{autoTransitionMessage ? (
-				<AlertBanner
-					variant="success"
-					title="Conclusão em tempo real"
-					message={autoTransitionMessage}
-				/>
+				<AlertBanner variant="success" title="Análise concluída" message={autoTransitionMessage} />
 			) : null}
 
 			{exportFailureBanner ? (
@@ -160,9 +135,18 @@ function RunWorkspaceContent() {
 					userRole={operator.role}
 					defaultPaperFormat={capabilities?.export.defaultPaperFormat ?? 'A3'}
 					supportedPaperFormats={capabilities?.export.supportedPaperFormats ?? ['A3', 'A4']}
-					onRunSummaryUpdated={(updatedSummary) =>
-						setRunData({ ...runData, summary: updatedSummary })
+					summaryExtras={
+						<>
+							<RunFactsStrip caseData={caseData} runId={runData.id} />
+							<RunVersionSelectorBar
+								caseId={caseId}
+								runs={caseData.runs}
+								currentRunId={runData.id}
+								isAnalyst={operator.role === 'analyst'}
+							/>
+						</>
 					}
+					onRunSummaryUpdated={(updatedSummary) => setRunData({ ...runData, summary: updatedSummary })}
 					onExportStarted={() => {
 						setAutoTransitionMessage(null);
 						setExportFailureBanner(null);
@@ -170,20 +154,22 @@ function RunWorkspaceContent() {
 					}}
 				/>
 			) : (
-				<RunProgressTracker
-					caseId={caseId}
-					runVersion={runData.version}
-					seasonalityWarning={runData.seasonalityWarning}
-					connectionState={stream.connectionState}
-					status={effectiveStatus}
-					progressPct={stream.progressPct}
-					stepText={stream.stepText}
-					timeline={stream.timeline}
-					failureInfo={effectiveFailure}
-					lastHeartbeatAt={stream.lastHeartbeatAt}
-					streamProblem={stream.streamProblem}
-					canRetryNewRun={operator.role === 'analyst'}
-				/>
+				<div className="min-h-0 flex-1 overflow-y-auto">
+					<RunProgressTracker
+						caseId={caseId}
+						runVersion={runData.version}
+						seasonalityWarning={runData.seasonalityWarning}
+						connectionState={stream.connectionState}
+						status={effectiveStatus}
+						progressPct={stream.progressPct}
+						stepText={stream.stepText}
+						timeline={stream.timeline}
+						failureInfo={effectiveFailure}
+						lastHeartbeatAt={stream.lastHeartbeatAt}
+						streamProblem={stream.streamProblem}
+						canRetryNewRun={operator.role === 'analyst'}
+					/>
+				</div>
 			)}
 		</div>
 	);

@@ -8,7 +8,7 @@ import type { SeriesDetailResponse } from '@/types/api';
 // Tabela com uma linha por ano da série (do mais recente para o mais antigo)
 export function SeriesEpochsCard({ epochs }: { epochs: SeriesDetailResponse['epochs'] }) {
 	return (
-		<Card id="epocas" className="anchor-target">
+		<Card>
 			<CardHeader>
 				<CardTitle>Épocas (uma cena por ano)</CardTitle>
 				<CardDescription>
@@ -16,7 +16,7 @@ export function SeriesEpochsCard({ epochs }: { epochs: SeriesDetailResponse['epo
 				</CardDescription>
 			</CardHeader>
 			<CardContent>
-				<div className="scroll-x">
+				<div className="overflow-x-auto">
 					<table className="w-full min-w-[680px] whitespace-nowrap divide-y divide-slate-200 text-left text-xs">
 						<thead className="bg-surface-subtle text-[11px] font-bold uppercase tracking-wider text-slate-600">
 							<tr>

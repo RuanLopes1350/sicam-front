@@ -5,12 +5,13 @@ import { RunInspectionWorkbench } from '@/components/runs/RunInspectionWorkbench
 import { useRunRasters } from '@/hooks/useRunRasters';
 import { useRunWayback } from '@/hooks/useRunWayback';
 import { ApiProblemError } from '@/lib/api/problemDetails';
-import { adjustRunFeatureGeometry, listRunFeaturesGeoJson, reviewRunFeature } from '@/lib/runs/curationService';
+import { adjustRunFeatureGeometry, confirmAllRunFeatures, listRunFeaturesGeoJson, reviewRunFeature } from '@/lib/runs/curationService';
 
 vi.mock('@/hooks/useRunRasters', () => ({ useRunRasters: vi.fn() }));
 vi.mock('@/hooks/useRunWayback', () => ({ useRunWayback: vi.fn() }));
 vi.mock('@/lib/runs/curationService', () => ({
 	adjustRunFeatureGeometry: vi.fn(),
+	confirmAllRunFeatures: vi.fn(),
 	listRunFeaturesGeoJson: vi.fn(),
 	reviewRunFeature: vi.fn(),
 }));
@@ -64,10 +65,12 @@ vi.mock('@/components/geo/VertexEditor', () => ({
 	),
 }));
 vi.mock('@/components/runs/RequestExportModal', () => ({
-	RequestExportModal: (props: { open: boolean; t0WaybackReleaseNum: number | null; t1WaybackReleaseNum: number | null; onClose: () => void; onExportRequested: () => void }) =>
+	RequestExportModal: (props: { open: boolean; t0WaybackReleaseNum: number | null; t1WaybackReleaseNum: number | null; unreviewedFeatureCount: number; onConfirmAllFeatures: () => Promise<void>; onClose: () => void; onExportRequested: () => void }) =>
 		props.open ? (
 			<div>
 				<span>modal emissao t0={props.t0WaybackReleaseNum ?? 'nenhuma'} t1={props.t1WaybackReleaseNum ?? 'nenhuma'}</span>
+				<span>sem revisao={props.unreviewedFeatureCount}</span>
+				<button type="button" onClick={() => void props.onConfirmAllFeatures()}>confirmar-todas</button>
 				<button type="button" onClick={props.onExportRequested}>pedir-emissao</button>
 				<button type="button" onClick={props.onClose}>fechar-emissao</button>
 			</div>
@@ -85,6 +88,13 @@ const SUMMARY = { activeFeatureCount: 2, dismissedFeatureCount: 1 };
 const RUN = { id: 'r1', version: 1, status: 'ready_for_review', rasterAssets: [], t0: { acquiredAt: '2020-01-01' }, t1: { acquiredAt: '2022-01-01' }, summary: SUMMARY };
 
 const onRunSummaryUpdated = vi.fn();
+
+// As etapas da bancada são abas: só a aberta fica na tela
+const openTab = (name: RegExp) => fireEvent.click(screen.getByRole('tab', { name }));
+const emissionButton = async () => {
+	fireEvent.click(await screen.findByRole('tab', { name: /Emissão/ }));
+	return screen.findByRole('button', { name: /Emitir carta-imagem/ });
+};
 const onExportStarted = vi.fn();
 const setT0 = vi.fn();
 const setT1 = vi.fn();
@@ -125,16 +135,18 @@ describe('bancada de inspeção da execução', () => {
 		renderWorkbench();
 
 		expect(await screen.findByText(/mapa feicoes=2/)).toBeTruthy();
+		openTab(/Resumo/);
 		expect(screen.getByText('resumo-falso')).toBeTruthy();
+		openTab(/Revisar/);
 		expect(screen.getByText(/tabela curar=true motivo=nenhum/)).toBeTruthy();
+		expect(await emissionButton()).toBeTruthy();
 		expect(screen.getByText(/2 feição\(ões\) ativa\(s\)/)).toBeTruthy();
-		expect(screen.getByRole('button', { name: /Emitir carta-imagem/ })).toBeTruthy();
 	});
 
 	it('mostra o carregamento, depois erro da API ou genérico ao listar feições', async () => {
 		vi.mocked(listRunFeaturesGeoJson).mockReturnValueOnce(new Promise(() => {}));
 		renderWorkbench();
-		expect(screen.getByText(/Carregando feições vetorizadas/)).toBeTruthy();
+		expect(screen.getByText(/Carregando polígonos/)).toBeTruthy();
 		cleanup();
 
 		vi.mocked(listRunFeaturesGeoJson).mockRejectedValueOnce(new ApiProblemError({ type: 'x', title: 'Erro', status: 500, code: 'ERR_X', detail: 'Feições fora do ar.' } as never));
@@ -304,14 +316,14 @@ describe('bancada de inspeção da execução', () => {
 			isLoadingWayback: false,
 		} as never);
 		renderWorkbench();
-		fireEvent.click(await screen.findByRole('button', { name: /Emitir carta-imagem/ }));
+		fireEvent.click(await emissionButton());
 
 		expect(screen.getByText(/modal emissao t0=10 t1=20/)).toBeTruthy();
 	});
 
 	it('o botão de emissão abre o modal com as versões de imagem e avisa a página ao pedir', async () => {
 		renderWorkbench();
-		fireEvent.click(await screen.findByRole('button', { name: /Emitir carta-imagem/ }));
+		fireEvent.click(await emissionButton());
 		expect(screen.getByText(/modal emissao t0=nenhuma t1=nenhuma/)).toBeTruthy();
 
 		fireEvent.click(screen.getByText('pedir-emissao'));
@@ -320,9 +332,35 @@ describe('bancada de inspeção da execução', () => {
 		expect(screen.queryByText(/modal emissao/)).toBeNull();
 	});
 
+	it('conta só as marcações automáticas sem revisão e as passa para a janela de emissão', async () => {
+		vi.mocked(listRunFeaturesGeoJson).mockResolvedValue({
+			features: [feature('f1', 'P-1'), feature('f2', 'P-2', { reviewStatus: 'confirmed' }), feature('f3', 'P-3', { reviewStatus: 'dismissed_noise' }), feature('f4', 'P-4')],
+		} as never);
+		renderWorkbench();
+
+		fireEvent.click(await emissionButton());
+
+		expect(screen.getByText('sem revisao=2')).toBeTruthy();
+	});
+
+	it('confirmar todas chama a API, recarrega as feições e avisa quantas foram confirmadas', async () => {
+		vi.mocked(confirmAllRunFeatures).mockResolvedValue(2);
+		renderWorkbench();
+		fireEvent.click(await emissionButton());
+		vi.mocked(listRunFeaturesGeoJson).mockResolvedValue({ features: [feature('f1', 'P-1', { reviewStatus: 'confirmed' })] } as never);
+
+		fireEvent.click(screen.getByText('confirmar-todas'));
+
+		await waitFor(() => expect(confirmAllRunFeatures).toHaveBeenCalledWith('r1'));
+		expect(await screen.findByText('sem revisao=0')).toBeTruthy();
+		expect(listRunFeaturesGeoJson).toHaveBeenCalledTimes(2);
+		openTab(/Revisar/);
+		expect(await screen.findByText(/2 marcação\(ões\) confirmada\(s\) de uma vez/)).toBeTruthy();
+	});
+
 	it('pedir a emissão sem função de aviso não quebra', async () => {
 		renderWorkbench({ withExportCallback: false });
-		fireEvent.click(await screen.findByRole('button', { name: /Emitir carta-imagem/ }));
+		fireEvent.click(await emissionButton());
 		fireEvent.click(screen.getByText('pedir-emissao'));
 
 		expect(screen.getByText(/modal emissao/)).toBeTruthy();
@@ -331,21 +369,26 @@ describe('bancada de inspeção da execução', () => {
 	it('execução congelada mostra a custódia e bloqueia a curadoria', async () => {
 		renderWorkbench({ run: { ...RUN, status: 'frozen' } });
 
+		openTab(/Emissão/);
 		expect(await screen.findByText('custodia r1')).toBeTruthy();
+		openTab(/Revisar/);
 		expect(screen.getByText(/tabela curar=false motivo=Esta versão está congelada/)).toBeTruthy();
 	});
 
 	it('auditor vê a revisão sem botão de emissão e com motivo de somente leitura', async () => {
 		renderWorkbench({ userRole: 'auditor' });
 
+		openTab(/Emissão/);
 		expect(await screen.findByText('Aguardando emissão cartográfica')).toBeTruthy();
-		expect(screen.getByText(/tabela curar=false motivo=Somente operadores com perfil Analista/)).toBeTruthy();
 		expect(screen.queryByRole('button', { name: /Emitir carta-imagem/ })).toBeNull();
+		openTab(/Revisar/);
+		expect(screen.getByText(/tabela curar=false motivo=Somente operadores com perfil Analista/)).toBeTruthy();
 	});
 
 	it('analista com execução em emissão não pode curar nem emitir, e sem papel conhecido vale como leitura', async () => {
 		renderWorkbench({ run: { ...RUN, status: 'exporting' } });
 		expect(await screen.findByText(/tabela curar=false motivo=nenhum/)).toBeTruthy();
+		openTab(/Emissão/);
 		expect(screen.getByText('Aguardando emissão cartográfica')).toBeTruthy();
 		cleanup();
 
