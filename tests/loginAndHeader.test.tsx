@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import LoginPage from '@/app/login/page';
 import { LoginForm } from '@/components/auth/LoginForm';
 import { BrandMark } from '@/components/layout/BrandMark';
+import { parseDevLogins } from '@/config/devLogins';
 import { useSystemCapabilities } from '@/hooks/useSystemCapabilities';
 import { apiClient } from '@/lib/api/client';
 import { ApiProblemError } from '@/lib/api/problemDetails';
@@ -147,5 +148,57 @@ describe('capacidades do sistema', () => {
 		const off = renderHook(() => useSystemCapabilities(false));
 		expect(off.result.current.isLoading).toBe(false);
 		expect(authValue().status).toBe('authenticated');
+	});
+});
+
+describe('contas de teste na tela de login', () => {
+	const LOGINS = [
+		{ label: 'Analista', email: 'analista@exemplo.org', password: 'senha-do-analista' },
+		{ label: 'Administrador', email: 'admin@exemplo.org', password: 'senha-do-admin' },
+	];
+	afterEach(() => vi.unstubAllEnvs());
+
+	it('no modo de desenvolvimento, um clique preenche e-mail e senha sem entrar sozinho', () => {
+		vi.stubEnv('NODE_ENV', 'development');
+		vi.stubEnv('NEXT_PUBLIC_DEV_LOGINS', JSON.stringify(LOGINS));
+		const { value } = renderAs({ status: 'unauthenticated', user: null }, <LoginForm />);
+
+		fillForm('sem-arroba', '12345678');
+		submit();
+		fireEvent.click(screen.getByRole('button', { name: /Administrador/ }));
+
+		expect((screen.getByLabelText(/^E-mail/) as HTMLInputElement).value).toBe('admin@exemplo.org');
+		expect((screen.getByLabelText(/^Senha/) as HTMLInputElement).value).toBe('senha-do-admin');
+		// O erro da tentativa anterior some ao escolher uma conta
+		expect(screen.queryByText('Informe um e-mail válido.')).toBeNull();
+		expect(value.login).not.toHaveBeenCalled();
+	});
+
+	it('escolher uma conta também fecha o aviso de sessão expirada', () => {
+		vi.stubEnv('NODE_ENV', 'development');
+		vi.stubEnv('NEXT_PUBLIC_DEV_LOGINS', JSON.stringify(LOGINS));
+		const { value } = renderAs({ status: 'unauthenticated', user: null, sessionExpiredNotice: 'Sua sessão expirou.' }, <LoginForm />);
+
+		fireEvent.click(screen.getByRole('button', { name: /Analista/ }));
+
+		expect(value.dismissExpiredNotice).toHaveBeenCalledTimes(1);
+	});
+
+	it('fora do modo de desenvolvimento o card não aparece, mesmo com a variável preenchida', () => {
+		vi.stubEnv('NODE_ENV', 'production');
+		vi.stubEnv('NEXT_PUBLIC_DEV_LOGINS', JSON.stringify(LOGINS));
+		renderAs({ status: 'unauthenticated', user: null }, <LoginForm />);
+
+		expect(screen.queryByText('Contas de teste')).toBeNull();
+	});
+
+	it('variável vazia, mal escrita ou com itens incompletos não quebra a tela', () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+		expect(parseDevLogins(undefined)).toEqual([]);
+		expect(parseDevLogins('{"label":"x"}')).toEqual([]);
+		expect(parseDevLogins('isto não é json')).toEqual([]);
+		expect(parseDevLogins(JSON.stringify([null, { label: 'x' }, { label: 'x', email: 'a@b.c' }, LOGINS[0]]))).toEqual([LOGINS[0]]);
+		expect(warn).toHaveBeenCalledTimes(1);
 	});
 });
