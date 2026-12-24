@@ -37,7 +37,7 @@ describe('barra de filtros de usuários', () => {
 		render(<UsersFilterBar searchTerm="" roleFilter="" activeFilter="" isLoading={false} {...handlers} />);
 
 		typeInto(/Buscar operador/, 'ana');
-		typeInto(/Perfil RBAC/, 'admin');
+		typeInto(/^Perfil/, 'admin');
 		typeInto(/Status da conta/, 'false');
 		fireEvent.click(screen.getByRole('button', { name: /Atualizar/ }));
 		fireEvent.click(screen.getByRole('button', { name: /Novo Operador/ }));
@@ -91,7 +91,7 @@ describe('cadastro de operador', () => {
 		vi.mocked(createUser).mockResolvedValue(ANA);
 		const { onCreated, onClose } = renderModal();
 		fillAll();
-		fireEvent.change(screen.getByLabelText(/Perfil RBAC/), { target: { value: 'auditor' } });
+		fireEvent.change(screen.getByLabelText(/^Perfil/), { target: { value: 'auditor' } });
 
 		fireEvent.click(screen.getByRole('button', { name: 'Mostrar senha' }));
 		expect((screen.getByLabelText(/Senha inicial/) as HTMLInputElement).type).toBe('text');
@@ -144,7 +144,7 @@ describe('edição de operador', () => {
 		expect(updateUser).not.toHaveBeenCalled();
 		expect(onClose).toHaveBeenCalledTimes(1);
 
-		fireEvent.change(screen.getByLabelText(/Perfil RBAC/), { target: { value: 'auditor' } });
+		fireEvent.change(screen.getByLabelText(/^Perfil/), { target: { value: 'auditor' } });
 		typeInto(/Nome completo/, ' Ana Nova ');
 		save();
 
@@ -156,7 +156,7 @@ describe('edição de operador', () => {
 		vi.mocked(updateUser).mockResolvedValue(ANA);
 		renderModal('u1');
 
-		expect((screen.getByLabelText(/Perfil RBAC/) as HTMLSelectElement).disabled).toBe(true);
+		expect((screen.getByLabelText(/^Perfil/) as HTMLSelectElement).disabled).toBe(true);
 		typeInto(/Nome completo/, 'Ana Renomeada');
 		save();
 

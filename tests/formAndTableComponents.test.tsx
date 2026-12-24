@@ -83,7 +83,7 @@ describe('tabela de auditoria', () => {
 		const onResetToLatest = vi.fn();
 		render(<AuditLogsTable {...props([log(9)], { nextCursorSeqId: 5, hasCursorActive: true, onLoadOlder, onResetToLatest })} />);
 
-		expect(screen.getByText(/seqId < 5/)).toBeTruthy();
+		expect(screen.getByText(/eventos mais antigos/).textContent).toContain('#5');
 		fireEvent.click(screen.getByRole('button', { name: /Carregar anteriores/ }));
 		expect(onLoadOlder).toHaveBeenCalledWith(5);
 		fireEvent.click(screen.getByRole('button', { name: /Voltar aos mais recentes/ }));

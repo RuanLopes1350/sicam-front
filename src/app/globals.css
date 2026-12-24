@@ -60,11 +60,17 @@
 			font-size: 16px !important;
 		}
 	}
-	table,
 	dd,
 	dt,
 	p {
 		overflow-wrap: anywhere;
+	}
+	/* Em tabela, "anywhere" deixava a coluna encolher até uma letra por linha: aqui só quebra o que não couber */
+	table,
+	table dd,
+	table dt,
+	table p {
+		overflow-wrap: break-word;
 	}
 }
 

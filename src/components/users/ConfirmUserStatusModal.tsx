@@ -93,7 +93,7 @@ export function ConfirmUserStatusModal({
 				{willDeactivate ? (
 					<AlertBanner
 						variant="warning"
-						title="Revogação imediata de sessões ativas (RF-03)"
+						title="As sessões abertas são encerradas na hora"
 						message={`Ao desativar "${user.fullName}", todos os Refresh Tokens e sessões abertas serão revogados imediatamente e novos logins serão bloqueados.`}
 					/>
 				) : (

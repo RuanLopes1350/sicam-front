@@ -94,9 +94,9 @@ export function IntegrityVerifierForm({
 	return (
 		<Card>
 			<CardHeader>
-				<CardTitle>Submissão para Verificação Criptográfica (RF-32)</CardTitle>
+				<CardTitle>Conferir se um arquivo é autêntico</CardTitle>
 				<CardDescription>
-					Envie o arquivo binário original para cálculo de SHA-256 em streaming ou consulte o código hexadecimal de 64 caracteres.
+					Envie o arquivo original ou informe o código SHA-256 de 64 caracteres.
 				</CardDescription>
 			</CardHeader>
 

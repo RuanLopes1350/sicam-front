@@ -150,7 +150,7 @@ export function CreateUserModal({ open, onClose, onCreated }: CreateUserModalPro
 					/>
 
 					<Select
-						label="Perfil RBAC"
+						label="Perfil"
 						value={role}
 						onChange={(event) => setRole(event.target.value as OperatorRole)}
 						disabled={isSubmitting}

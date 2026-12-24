@@ -46,7 +46,7 @@ export function UsersTable({
 				<div className="space-y-1">
 					<CardTitle>Contas de Operadores Cadastradas</CardTitle>
 					<CardDescription>
-						Controle RBAC estrito e revogação imediata de sessões ao desativar um acesso (RF-03).
+						Desativar uma conta encerra as sessões dela na hora.
 					</CardDescription>
 				</div>
 
@@ -73,7 +73,7 @@ export function UsersTable({
 					</div>
 				) : (
 					<>
-					<div className="hidden overflow-x-auto md:block">
+					<div className="hidden overflow-x-auto lg:block">
 						<table className="min-w-full divide-y divide-slate-200 text-left text-sm">
 							<thead className="bg-surface-subtle text-[11px] font-bold uppercase tracking-wider text-slate-600">
 								<tr>
@@ -84,7 +84,7 @@ export function UsersTable({
 										Matrícula
 									</th>
 									<th scope="col" className="px-4 py-3">
-										Perfil RBAC
+										Perfil
 									</th>
 									<th scope="col" className="px-4 py-3">
 										Status
@@ -178,7 +178,7 @@ export function UsersTable({
 							</tbody>
 						</table>
 					</div>
-					<ul className="divide-y divide-surface-border md:hidden">
+					<ul className="divide-y divide-surface-border lg:hidden">
 						{pageUsers.map((user) => {
 							const isSelf = currentUserId !== null && user.id === currentUserId;
 							const disableDeactivateSelf = isSelf && user.active;

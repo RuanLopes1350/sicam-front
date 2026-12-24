@@ -39,13 +39,13 @@ export function CasesTableRow({ item, isSelected, onFocusCase }: CasesTableRowPr
 				</p>
 			</td>
 
-			<td className="max-w-[16rem] px-3 py-2.5">
+			<td className="max-w-[12rem] px-3 py-2.5 2xl:max-w-[16rem]">
 				<p className="truncate font-medium text-slate-900" title={item.title}>
 					{item.title}
 				</p>
 			</td>
 
-			<td className="whitespace-nowrap px-3 py-2.5 text-xs">
+			<td className="px-3 py-2.5 text-xs">
 				{item.primaryMunicipality ? (
 					<div className="flex flex-wrap items-center gap-1.5">
 						<span className="font-medium text-slate-800">
@@ -70,7 +70,7 @@ export function CasesTableRow({ item, isSelected, onFocusCase }: CasesTableRowPr
 				</div>
 			</td>
 
-			<td className="whitespace-nowrap px-3 py-2.5 text-xs">
+			<td className="px-3 py-2.5 text-xs">
 				<p className="font-medium text-slate-800">{item.createdBy.fullName}</p>
 				<p className="text-[11px] text-slate-500">{formatDateTimePtBr(item.createdAt)}</p>
 			</td>
@@ -85,7 +85,7 @@ export function CasesTableRow({ item, isSelected, onFocusCase }: CasesTableRowPr
 							onClick={() => onFocusCase(item)}
 						>
 							<Crosshair className="h-3.5 w-3.5" aria-hidden="true" />
-							Mapa
+							<span className="sr-only 2xl:not-sr-only">Mapa</span>
 						</Button>
 					) : null}
 

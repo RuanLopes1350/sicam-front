@@ -85,10 +85,10 @@ export function SceneSearchForm({
 			<CardHeader>
 				<CardTitle className="flex items-center gap-2">
 					<CalendarRange className="h-4 w-4 text-brand-600" aria-hidden="true" />
-					Parâmetros de Busca STAC (Janelas T0 e T1)
+					Períodos da busca (antes e depois)
 				</CardTitle>
 				<CardDescription>
-					Pesquisa simultânea em catálogos Sentinel-2 L2A com cálculo real de obstrução de nuvens via banda SCL na AOI.
+					Procura imagens do satélite Sentinel-2 e mede a nuvem sobre a sua área.
 				</CardDescription>
 			</CardHeader>
 
@@ -97,7 +97,7 @@ export function SceneSearchForm({
 					{errors.length > 0 ? (
 						<AlertBanner
 							variant="error"
-							title="Corrija os parâmetros da busca STAC"
+							title="Corrija os campos da busca"
 							message={errors.join(' ')}
 						/>
 					) : null}
@@ -183,9 +183,9 @@ export function SceneSearchForm({
 					</div>
 
 					<div className="grid grid-cols-1 gap-4 md:grid-cols-12 md:items-end">
-						<div className="space-y-1.5 md:col-span-6">
+						<div className="space-y-1.5 md:col-span-12 lg:col-span-6">
 							<p className="text-xs font-semibold tracking-wide text-slate-700">
-								Provedores STAC Whitelisted
+								Catálogos de imagens
 							</p>
 							<div className="flex flex-wrap gap-3 pt-1">
 								{ALL_PROVIDERS.map((provider) => {
@@ -209,7 +209,7 @@ export function SceneSearchForm({
 							</div>
 						</div>
 
-						<div className="md:col-span-2">
+						<div className="md:col-span-4 lg:col-span-2">
 							<Input
 								label="Nuvem global máx. (%)"
 								type="number"
@@ -227,7 +227,7 @@ export function SceneSearchForm({
 							/>
 						</div>
 
-						<div className="md:col-span-2">
+						<div className="md:col-span-4 lg:col-span-2">
 							<Input
 								label="Limite por janela"
 								type="number"
@@ -245,10 +245,10 @@ export function SceneSearchForm({
 							/>
 						</div>
 
-						<div className="md:col-span-2 md:flex md:justify-end">
-							<Button type="submit" variant="primary" className="w-full" isLoading={isSearching}>
+						<div className="md:col-span-4 md:flex md:justify-end lg:col-span-2">
+							<Button type="submit" variant="primary" className="w-full whitespace-nowrap" isLoading={isSearching}>
 								<Search className="h-4 w-4" aria-hidden="true" />
-								Buscar Cenas STAC
+								Buscar cenas
 							</Button>
 						</div>
 					</div>

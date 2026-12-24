@@ -46,7 +46,7 @@ export function UsersFilterBar({
 
 					<div className="md:col-span-2">
 						<Select
-							label="Perfil RBAC"
+							label="Perfil"
 							value={roleFilter}
 							onChange={(event) =>
 								onRoleFilterChange(event.target.value as OperatorRole | '')

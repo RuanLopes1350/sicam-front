@@ -14,7 +14,7 @@ const renderForm = (initialValue: SceneSearchBody = INITIAL, isSearching = false
 	render(<SceneSearchForm initialValue={initialValue} isSearching={isSearching} onSearch={onSearch} />);
 	return onSearch;
 };
-const search = () => fireEvent.click(screen.getByRole('button', { name: /Buscar Cenas STAC/ }));
+const search = () => fireEvent.click(screen.getByRole('button', { name: /Buscar cenas/ }));
 const typeInto = (label: RegExp, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
 
 afterEach(cleanup);
@@ -63,10 +63,10 @@ describe('formulário de busca de cenas', () => {
 		search();
 
 		expect(onSearch).not.toHaveBeenCalled();
-		expect(screen.getByText('Corrija os parâmetros da busca STAC')).toBeTruthy();
+		expect(screen.getByText('Corrija os campos da busca')).toBeTruthy();
 
 		fireEvent.click(boxes[0]!);
-		expect(screen.queryByText('Corrija os parâmetros da busca STAC')).toBeNull();
+		expect(screen.queryByText('Corrija os campos da busca')).toBeNull();
 	});
 
 	it('campos de número vazios viram erro de validação e somem ao corrigir', () => {
@@ -77,9 +77,9 @@ describe('formulário de busca de cenas', () => {
 		search();
 
 		expect(onSearch).not.toHaveBeenCalled();
-		expect(screen.getByText('Corrija os parâmetros da busca STAC')).toBeTruthy();
+		expect(screen.getByText('Corrija os campos da busca')).toBeTruthy();
 		typeInto(/Nuvem global/, '30');
-		expect(screen.queryByText('Corrija os parâmetros da busca STAC')).toBeNull();
+		expect(screen.queryByText('Corrija os campos da busca')).toBeNull();
 	});
 
 	it('mostra a duração das janelas e avisa em vermelho quando passa do máximo', () => {

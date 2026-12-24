@@ -43,7 +43,7 @@ export function RunEmissionSection({ run, userRole, onRequestExport }: RunEmissi
 					</Button>
 				</CardHeader>
 				<CardContent className="pt-0 text-xs text-slate-600">
-					Revise todos os polígonos no comparador acima antes de emitir o pacote final com selo criptográfico SHA-256.
+					Revise todos os polígonos na aba Revisar antes de emitir o pacote final com selo criptográfico SHA-256.
 				</CardContent>
 			</Card>
 		);

@@ -56,7 +56,7 @@ describe('página de operadores', () => {
 		expect(screen.getAllByText('Bruno Lima')).not.toHaveLength(0);
 		fireEvent.change(screen.getByLabelText(/Buscar operador/), { target: { value: '' } });
 
-		fireEvent.change(screen.getByLabelText(/Perfil RBAC/), { target: { value: 'auditor' } });
+		fireEvent.change(screen.getByLabelText(/^Perfil/), { target: { value: 'auditor' } });
 		fireEvent.change(screen.getByLabelText(/Status da conta/), { target: { value: 'true' } });
 
 		await waitFor(() => expect(listUsers).toHaveBeenLastCalledWith({ role: 'auditor', active: 'true' }));

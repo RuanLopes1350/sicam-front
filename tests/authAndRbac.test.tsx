@@ -197,7 +197,7 @@ describe('WEB-02 - Autenticação em Memória, RBAC, Anti-Open-Redirect e Render
 				userName="Analista Teste"
 			/>,
 		);
-		expect(forbiddenHtml).toContain('Acesso Restrito por Perfil RBAC (403)');
+		expect(forbiddenHtml).toContain('Seu perfil não tem acesso a esta tela (403)');
 		expect(forbiddenHtml).toContain('Analista Teste');
 		expect(forbiddenHtml).toContain('Administrador');
 		expect(forbiddenHtml).toContain('href="/cases"');

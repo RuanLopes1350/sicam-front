@@ -3,6 +3,8 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
 import { EPOCH_ROLE_LABELS, EPOCH_STATUS_LABELS } from '@/lib/series/seriesService';
 import { formatPct } from '@/lib/series/seriesFormat';
+import { STAC_PROVIDER_LABELS } from '@/lib/scenes/sceneSelection';
+import { formatDateTimePtBr } from '@/lib/utils/formatters';
 import type { SeriesDetailResponse } from '@/types/api';
 
 // Tabela com uma linha por ano da série (do mais recente para o mais antigo)
@@ -34,7 +36,9 @@ export function SeriesEpochsCard({ epochs }: { epochs: SeriesDetailResponse['epo
 									<td className="px-3 py-2 font-semibold">{e.year}</td>
 									<td className="px-3 py-2">{e.role ? EPOCH_ROLE_LABELS[e.role] : '-'}</td>
 									<td className="px-3 py-2">
-										{e.acquiredAt ? `${e.acquiredAt.slice(0, 10)} · ${e.provider}` : 'sem cena utilizável'}
+										{e.acquiredAt
+											? `${formatDateTimePtBr(e.acquiredAt).slice(0, 10)} · ${STAC_PROVIDER_LABELS[e.provider!]}`
+											: 'sem cena utilizável'}
 									</td>
 									<td className="px-3 py-2">{formatPct(e.forestCoverPct)}</td>
 									<td className="px-3 py-2">{formatPct(e.forestInClearedPct)}</td>

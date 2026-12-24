@@ -237,10 +237,10 @@ export function RunInspectionWorkbench({
 	);
 
 	const reviewTab = (
-		<div className="flex h-full min-h-0 flex-col gap-3">
+		<div className="flex h-full min-h-0 flex-col gap-3 overflow-y-auto">
 			{alerts}
 
-			<div className="min-h-[18rem] flex-[3]">
+			<div className="min-h-[36rem] shrink-0 sm:min-h-[32rem] lg:flex-[3]">
 				<MultitemporalSwipeMap
 					aoiGeoJson={aoiGeoJson}
 					t0AcquiredAt={run.t0.acquiredAt}
@@ -276,7 +276,7 @@ export function RunInspectionWorkbench({
 				/>
 			) : null}
 
-			<div className="min-h-[12rem] flex-[2] overflow-y-auto">
+			<div className="min-h-[12rem] shrink-0 overflow-y-auto lg:flex-[2]">
 				{isLoadingFeatures ? (
 					<div className="flex items-center justify-center gap-2 py-8 text-xs text-slate-600">
 						<Spinner size="sm" />

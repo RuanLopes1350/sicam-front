@@ -237,7 +237,7 @@ export function MultitemporalSwipeMap({
 		<Card className="flex h-full min-h-0 flex-col overflow-hidden">
 			<CardHeader className="shrink-0 space-y-2 pb-2">
 				<div className="flex flex-wrap items-start justify-between gap-2">
-					<div className="min-w-0 flex-1">
+					<div className="min-w-0 basis-full sm:flex-1 sm:basis-0">
 					<SwipeMapToolbar
 						visualMode={visualMode}
 						onVisualModeChange={handleVisualModeChange}

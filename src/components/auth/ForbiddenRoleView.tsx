@@ -29,12 +29,12 @@ export function ForbiddenRoleView({
 					<div className="flex items-center justify-between gap-3">
 						<CardTitle className="flex items-center gap-2 text-red-900">
 							<ShieldAlert className="h-5 w-5 text-red-600" aria-hidden="true" />
-							Acesso Restrito por Perfil RBAC (403)
+							Seu perfil não tem acesso a esta tela (403)
 						</CardTitle>
 						<Badge variant="danger">ERR_FORBIDDEN_ROLE</Badge>
 					</div>
 					<CardDescription className="text-red-800/80">
-						Segregação de funções ativa (RF-02)
+						Cada perfil vê apenas as telas do seu trabalho.
 					</CardDescription>
 				</CardHeader>
 

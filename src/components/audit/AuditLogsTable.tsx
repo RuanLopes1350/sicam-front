@@ -37,9 +37,9 @@ export function AuditLogsTable({
 		<Card>
 			<CardHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0">
 				<div className="space-y-1">
-					<CardTitle>Registro Cronológico Imutável (seqId decrescente)</CardTitle>
+					<CardTitle>Registro de atividades</CardTitle>
 					<CardDescription>
-						Eventos append-only auditáveis via paginação keyset sem desvios por inserções concorrentes.
+						Do mais recente para o mais antigo. Nada aqui pode ser editado ou apagado.
 					</CardDescription>
 				</div>
 
@@ -66,30 +66,30 @@ export function AuditLogsTable({
 					</div>
 				) : (
 					<>
-					<p className="border-b border-surface-border bg-surface-subtle px-4 py-1.5 text-[11px] text-slate-500 md:hidden">Deslize a tabela lateralmente para ver todas as colunas.</p>
+					<p className="border-b border-surface-border bg-surface-subtle px-4 py-1.5 text-[11px] text-slate-500 lg:hidden">Deslize a tabela lateralmente para ver todas as colunas.</p>
 					<div className="overflow-x-auto">
 						<table className="min-w-full divide-y divide-slate-200 text-left text-sm">
 							<thead className="bg-surface-subtle text-[11px] font-bold uppercase tracking-wider text-slate-600">
 								<tr>
-									<th scope="col" className="px-4 py-3">
-										SeqID
+									<th scope="col" className="px-3 py-2.5">
+										Nº
 									</th>
-									<th scope="col" className="px-4 py-3">
+									<th scope="col" className="px-3 py-2.5">
 										Ocorrido em (UTC)
 									</th>
-									<th scope="col" className="px-4 py-3">
+									<th scope="col" className="px-3 py-2.5">
 										Ação
 									</th>
-									<th scope="col" className="px-4 py-3">
+									<th scope="col" className="px-3 py-2.5">
 										Operador
 									</th>
-									<th scope="col" className="px-4 py-3">
+									<th scope="col" className="px-3 py-2.5">
 										Entidade
 									</th>
-									<th scope="col" className="px-4 py-3">
+									<th scope="col" className="px-3 py-2.5">
 										IP / Correlação
 									</th>
-									<th scope="col" className="px-4 py-3 text-right">
+									<th scope="col" className="px-3 py-2.5 text-right">
 										Metadados
 									</th>
 								</tr>
@@ -105,19 +105,19 @@ export function AuditLogsTable({
 									return (
 										<Fragment key={item.seqId}>
 											<tr className="hover:bg-slate-50/70">
-												<td className="whitespace-nowrap px-4 py-3 font-mono text-xs font-semibold text-slate-800">
+												<td className="whitespace-nowrap px-3 py-2.5 font-mono text-xs font-semibold text-slate-800">
 													#{item.seqId}
 												</td>
 
-												<td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-slate-600">
+												<td className="whitespace-nowrap px-3 py-2.5 font-mono text-xs text-slate-600">
 													{formatDateTimePtBr(item.occurredAt)}
 												</td>
 
-												<td className="whitespace-nowrap px-4 py-3">
+												<td className="whitespace-nowrap px-3 py-2.5">
 													<Badge variant={actionMeta.badgeVariant}>{actionMeta.label}</Badge>
 												</td>
 
-												<td className="px-4 py-3 text-xs">
+												<td className="min-w-[11rem] px-3 py-2.5 text-xs">
 													{item.actor ? (
 														<div>
 															<p className="font-medium text-slate-900">
@@ -132,7 +132,7 @@ export function AuditLogsTable({
 													)}
 												</td>
 
-												<td className="whitespace-nowrap px-4 py-3 text-xs">
+												<td className="whitespace-nowrap px-3 py-2.5 text-xs">
 													<p className="font-mono font-medium text-slate-800">
 														{item.entityType}
 													</p>
@@ -141,14 +141,14 @@ export function AuditLogsTable({
 													</p>
 												</td>
 
-												<td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-slate-600">
+												<td className="whitespace-nowrap px-3 py-2.5 font-mono text-xs text-slate-600">
 													<p>{item.ipAddress ?? '-'}</p>
 													<p className="text-slate-400" title={item.correlationId}>
 														{truncateSha256(item.correlationId, 8, 4)}
 													</p>
 												</td>
 
-												<td className="whitespace-nowrap px-4 py-3 text-right">
+												<td className="whitespace-nowrap px-3 py-2.5 text-right">
 													<Button
 														size="sm"
 														variant="outline"
@@ -160,7 +160,7 @@ export function AuditLogsTable({
 														) : (
 															<ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
 														)}
-														Detalhes
+														<span className="sr-only 2xl:not-sr-only">Detalhes</span>
 													</Button>
 												</td>
 											</tr>
@@ -226,7 +226,7 @@ export function AuditLogsTable({
 					<div>
 						{nextCursorSeqId !== null ? (
 							<span>
-								Próximo cursor keyset: <strong className="font-mono">seqId &lt; {nextCursorSeqId}</strong>
+								Há eventos mais antigos que o <strong className="font-mono">#{nextCursorSeqId}</strong>
 							</span>
 						) : items.length > 0 ? (
 							<span>Todos os eventos disponíveis para este filtro já foram exibidos.</span>
