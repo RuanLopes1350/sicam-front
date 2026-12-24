@@ -2,6 +2,7 @@
 
 import { Download, Package } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
+import { ImageReviewList } from '@/components/series/ImageReviewList';
 import { MainImagePicker } from '@/components/series/MainImagePicker';
 import { AlertBanner } from '@/components/ui/AlertBanner';
 import { Badge } from '@/components/ui/Badge';
@@ -117,6 +118,9 @@ export function SeriesExportPanel({
 		await requestPackage(false);
 	}
 
+	// Muda a cada pacote encerrado, para buscar as imagens que ficaram em dúvida
+	const finished = items.filter((i) => i.status === 'ready' || i.status === 'failed').map((i) => i.id).join();
+
 	async function handleDownload(id: string, artifact: 'pdf' | 'zip') {
 		try {
 			const { blob, fileName } = await downloadSeriesExportArtifact(id, artifact);
@@ -203,6 +207,12 @@ export function SeriesExportPanel({
 				{canRequest && !canExport ? (
 					<p className="text-slate-500">O pacote só pode ser gerado quando TODAS as comparações da série estiverem concluídas. Aguarde a análise terminar.</p>
 				) : null}
+				<ImageReviewList
+					seriesId={seriesId}
+					canDecide={canRequest}
+					refreshKey={finished}
+					onAllAnswered={() => void requestPackage(false)}
+				/>
 				{items.length === 0 ? (
 					<p className="text-slate-500">Nenhuma exportação gerada ainda.</p>
 				) : (
@@ -224,6 +234,7 @@ export function SeriesExportPanel({
 											{i.status === 'ready' ? ` · PDF ${mb(i.pdfSizeBytes)} · ZIP ${mb(i.zipSizeBytes)}` : ''}
 											{i.status === 'failed' && i.errorDetail ? ` · ${i.errorDetail}` : ''}
 										</div>
+										{i.progress ? <ExportProgress pct={i.progress.pct} step={i.progress.step} /> : null}
 										{i.status === 'ready' && i.zipSha256 ? (
 											<div className="font-mono text-[10px] text-slate-400">SHA-256 ZIP {i.zipSha256.slice(0, 16)}…</div>
 										) : null}
@@ -247,6 +258,18 @@ export function SeriesExportPanel({
 				)}
 			</CardContent>
 		</Card>
+	);
+}
+
+// Barra e texto do passo em que o pacote está (o ano sendo baixado, por exemplo)
+function ExportProgress({ pct, step }: { pct: number; step: string }) {
+	return (
+		<div className="space-y-1">
+			<div className="h-1.5 w-56 overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-label={step} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+				<div className="h-full bg-brand-600 transition-all" style={{ width: `${pct}%` }} />
+			</div>
+			<p className="text-slate-600">{step}</p>
+		</div>
 	);
 }
 

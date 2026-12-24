@@ -70,7 +70,7 @@ export function Tabs({
 			<div
 				role="tablist"
 				aria-label={label}
-				className="flex shrink-0 gap-1 overflow-x-auto border-b border-surface-border px-1"
+				className="flex shrink-0 gap-1 overflow-x-auto overflow-y-hidden px-1 shadow-[inset_0_-1px_0_theme(colors.surface.border)]"
 			>
 				{tabs.map((tab, index) => {
 					const isActive = tab.id === activeTab?.id;
@@ -89,7 +89,7 @@ export function Tabs({
 							onClick={() => select(tab.id)}
 							onKeyDown={(event) => handleKeyDown(event, index)}
 							className={cn(
-								'-mb-px inline-flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2.5 text-sm font-medium transition-colors',
+								'inline-flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2.5 text-sm font-medium transition-colors',
 								isActive
 									? 'border-brand-600 text-brand-700'
 									: 'border-transparent text-slate-500 hover:text-slate-800',

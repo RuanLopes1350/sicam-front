@@ -2,7 +2,7 @@ import createClient, { type Client } from 'openapi-fetch';
 import { clientEnv } from '@/config/env';
 import type { AuthenticatedOperator } from '@/types/api';
 import type { paths } from '@/types/generated/openapi';
-import { parseProblemResponse } from './problemDetails';
+import { parseProblemResponse, reachApi } from './problemDetails';
 import {
 	clearAccessToken,
 	getAccessToken,
@@ -54,7 +54,8 @@ export async function refreshSessionSingleFlight(
 
 			const response = await fetchImpl(refreshReq);
 			if (!response.ok) {
-				if (options?.notifyOnFailure !== false) notifySessionExpired();
+				// API fora do ar (5xx) não é sessão vencida: não desloga
+				if (response.status < 500 && options?.notifyOnFailure !== false) notifySessionExpired();
 				return null;
 			}
 
@@ -128,7 +129,7 @@ export function createSicamApiClient(
 			credentials: 'include',
 		});
 
-		const firstResponse = await fetchImpl(firstAttempt);
+		const firstResponse = await reachApi(fetchImpl, firstAttempt);
 		if (firstResponse.status !== 401 || !retryTemplate) {
 			return firstResponse;
 		}
@@ -150,7 +151,7 @@ export function createSicamApiClient(
 			credentials: 'include',
 		});
 
-		return fetchImpl(retriedAttempt);
+		return reachApi(fetchImpl, retriedAttempt);
 	};
 
 	return createClient<paths>({

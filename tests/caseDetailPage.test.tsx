@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import CaseDetailPage from '@/app/(protected)/cases/[caseId]/page';
 import { ApiProblemError } from '@/lib/api/problemDetails';
 import { getCaseById, updateCaseMetadata } from '@/lib/cases/caseService';
-import { navigationState, renderAs, resetNavigation } from './helpers/pageTestKit';
+import { navigationState, renderAs, resetNavigation, routerMock } from './helpers/pageTestKit';
 
 vi.mock('next/navigation', async () => (await import('./helpers/pageTestKit')).navigationModule);
 vi.mock('@/lib/cases/caseService', async () => ({
@@ -15,6 +15,15 @@ vi.mock('@/lib/cases/caseService', async () => ({
 // Mapa, anotações e séries têm testes próprios: aqui só mostram que foram desenhados
 vi.mock('@/components/cases/CasesOverviewMap', () => ({ CasesOverviewMap: () => <div>mapa-falso</div> }));
 vi.mock('@/components/series/SeriesSection', () => ({ SeriesSection: ({ canCreate }: { canCreate: boolean }) => <div>series-falsas criar={String(canCreate)}</div> }));
+vi.mock('@/components/series/SeriesCreateModal', () => ({
+	SeriesCreateModal: ({ open, onClose, onCreated }: { open: boolean; onClose: () => void; onCreated: (id: string) => void }) =>
+		open ? (
+			<div>
+				<button type="button" onClick={onClose}>fechar-falso</button>
+				<button type="button" onClick={() => onCreated('s-novo')}>criar-falso</button>
+			</div>
+		) : null,
+}));
 vi.mock('@/components/cases/CaseAnnotationsCard', () => ({
 	CaseAnnotationsCard: ({ canEdit, onSaved }: { canEdit: boolean; onSaved: (value: unknown) => void }) => (
 		<button type="button" onClick={() => onSaved({ damageGeoJson: null, damageAreaHa: null, referencePoint: null })}>anotacoes-falsas editar={String(canEdit)}</button>
@@ -72,11 +81,24 @@ describe('página do caso', () => {
 		expect(await screen.findByText('Lote Sul')).toBeTruthy();
 		expect(screen.getByText('Ref.: SEI-1')).toBeTruthy();
 		expect(screen.getAllByText(/Vilhena - RO/).length).toBeGreaterThan(0);
-		expect(screen.getByText('Nova análise').closest('a')!.getAttribute('href')).toBe('/cases/c1/analysis/new');
+		expect(screen.getByRole('link', { name: 'Comparar duas datas' }).getAttribute('href')).toBe('/cases/c1/analysis/new');
 		openTab(/Séries/);
 		expect(screen.getByText(/series-falsas criar=true/)).toBeTruthy();
 		openTab(/Execuções/);
 		expect(screen.getAllByRole('link', { name: /Abrir/ })[0]!.getAttribute('href')).toBe('/cases/c1/runs/r1');
+	});
+
+	it('o botão principal cria uma linha do tempo e leva à página dela', async () => {
+		renderAs('analyst', <CaseDetailPage />);
+
+		fireEvent.click(await screen.findByRole('button', { name: 'Nova linha do tempo' }));
+		fireEvent.click(screen.getByRole('button', { name: 'fechar-falso' }));
+		expect(routerMock.push).not.toHaveBeenCalled();
+
+		fireEvent.click(screen.getByRole('button', { name: 'Nova linha do tempo' }));
+		fireEvent.click(screen.getByRole('button', { name: 'criar-falso' }));
+		expect(routerMock.push).toHaveBeenCalledWith('/cases/c1/series/s-novo');
+		expect(screen.queryByRole('button', { name: 'criar-falso' })).toBeNull();
 	});
 
 	it('auditor só consulta: sem botões de edição', async () => {

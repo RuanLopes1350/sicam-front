@@ -137,6 +137,27 @@ export async function listMainImageOptions(seriesId: string, client: SicamApiCli
 	return unwrapApiResult(result).items;
 }
 
+// Imagens em dúvida de nuvem sobre o lote e a resposta de cada uma
+export async function listImageReviews(seriesId: string, client: SicamApiClient = apiClient) {
+	const result = await client.GET('/api/v1/series/{seriesId}/image-reviews', {
+		params: { path: { seriesId } },
+	});
+	return unwrapApiResult(result).items;
+}
+
+export async function decideImageReview(
+	seriesId: string,
+	reviewId: string,
+	decision: 'approved' | 'rejected',
+	client: SicamApiClient = apiClient,
+) {
+	const result = await client.PUT('/api/v1/series/{seriesId}/image-reviews/{reviewId}', {
+		params: { path: { seriesId, reviewId } },
+		body: { decision },
+	});
+	return unwrapApiResult(result);
+}
+
 async function downloadAuthenticated(
 	path: string,
 	fallbackName: string,

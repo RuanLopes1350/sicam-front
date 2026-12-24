@@ -29,6 +29,7 @@ export const AUDIT_ACTION_META: Record<AuditAction, AuditActionMeta> = {
 	series_created: { label: 'Série multitemporal criada', badgeVariant: 'info' },
 	series_planned: { label: 'Série planejada (cenas e comparações)', badgeVariant: 'info' },
 	series_export_generated: { label: 'Pacote da série gerado (PDF + PNGs)', badgeVariant: 'info' },
+	series_image_reviewed: { label: 'Imagem em dúvida de nuvem conferida', badgeVariant: 'info' },
 	series_export_downloaded: { label: 'Pacote da série baixado', badgeVariant: 'neutral' },
 	branding_updated: { label: 'Identidade visual alterada', badgeVariant: 'warning' },
 };

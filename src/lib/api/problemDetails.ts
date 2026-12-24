@@ -46,6 +46,42 @@ export function messageFromError(error: unknown, fallback: string): string {
 	return isApiProblemError(error) ? error.message : fallback;
 }
 
+// A tela não conseguiu falar com a API (servidor desligado, rede trocada ou repasse sem destino)
+export function connectionProblem(status = 0): ApiProblemError {
+	return new ApiProblemError({
+		type: 'about:blank',
+		title: 'Sem conexão com o servidor',
+		status,
+		code: 'ERR_CONNECTION',
+		detail: 'Não foi possível falar com a API. Confira se o servidor está ligado e se o computador continua na mesma rede.',
+		instance: '',
+		correlationId: '',
+	});
+}
+
+// Respostas de quem fica no meio do caminho quando a API não responde: não trazem o corpo de erro da API
+function isUnreachableApi(status: number, body: unknown): boolean {
+	const fromGateway = status === 502 || status === 503 || status === 504;
+	const fromDevProxy = status === 500 && body === 'Internal Server Error';
+	return (fromGateway || fromDevProxy) && (body === null || typeof body !== 'object');
+}
+
+// Faz o pedido e troca a falha de rede do navegador por um erro que a tela sabe mostrar.
+// Pedido cancelado pela própria tela continua como cancelamento.
+export async function reachApi(
+	fetchImpl: (input: Request) => Promise<Response>,
+	request: Request,
+): Promise<Response> {
+	try {
+		return await fetchImpl(request);
+	} catch (error) {
+		if (error instanceof TypeError) {
+			throw connectionProblem();
+		}
+		throw error;
+	}
+}
+
 export function parseProblemResponse(
 	status: number,
 	body: unknown,
@@ -87,6 +123,10 @@ export function parseProblemResponse(
 			correlationId,
 			...(invalidParams && invalidParams.length > 0 ? { invalidParams } : {}),
 		});
+	}
+
+	if (isUnreachableApi(status, body)) {
+		return connectionProblem(status);
 	}
 
 	return new ApiProblemError({

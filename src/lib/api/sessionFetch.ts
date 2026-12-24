@@ -1,6 +1,6 @@
 import { clientEnv } from '@/config/env';
 import { type CreateSicamApiClientOptions, refreshSessionSingleFlight } from '@/lib/api/client';
-import { parseProblemResponse } from '@/lib/api/problemDetails';
+import { parseProblemResponse, reachApi } from '@/lib/api/problemDetails';
 import { getAccessToken } from '@/lib/api/tokenStore';
 import { generateUuidV4 } from '@/lib/utils/uuid';
 
@@ -41,7 +41,7 @@ export async function fetchWithSession(
 		if (token) {
 			headers.set('authorization', `Bearer ${token}`);
 		}
-		return fetchImpl(new Request(`${baseUrl}${path}`, { method: 'GET', credentials: 'include', headers, signal: options?.signal }));
+		return reachApi(fetchImpl, new Request(`${baseUrl}${path}`, { method: 'GET', credentials: 'include', headers, signal: options?.signal }));
 	};
 
 	let response = await send(getAccessToken());

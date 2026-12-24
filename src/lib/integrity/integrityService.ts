@@ -6,7 +6,7 @@ import {
 	type SicamApiClient,
 	unwrapApiResult,
 } from '@/lib/api/client';
-import { ApiProblemError, parseProblemResponse } from '@/lib/api/problemDetails';
+import { ApiProblemError, parseProblemResponse, reachApi } from '@/lib/api/problemDetails';
 import { generateRequestId, readBodySafely } from '@/lib/api/sessionFetch';
 import { getAccessToken } from '@/lib/api/tokenStore';
 import type { IntegrityMatchedArtifact, IntegrityVerifyResponse } from '@/types/api';
@@ -132,7 +132,7 @@ export async function verifyIntegrityByFile(
 			body: formData,
 		});
 
-		return fetchImpl(request);
+		return reachApi(fetchImpl, request);
 	};
 
 	let response = await sendMultipart(getAccessToken());

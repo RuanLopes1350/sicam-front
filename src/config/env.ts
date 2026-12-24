@@ -1,4 +1,8 @@
 function resolveApiBaseUrl(raw: string | undefined): string {
+	// No desenvolvimento a chamada é sempre relativa: o Next repassa /api para o endereço configurado (next.config.mjs)
+	if (process.env.NODE_ENV === 'development') {
+		return '';
+	}
 	if (raw === undefined) {
 		return 'http://localhost:3333';
 	}

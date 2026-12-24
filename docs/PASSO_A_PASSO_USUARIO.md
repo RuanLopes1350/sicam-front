@@ -77,7 +77,7 @@ Se você entrou com o perfil **Administrador**:
 
 ## 6. Passo 4 (Analista) - Buscar imagens de satélite (Antes e Depois)
 
-Na página do caso, clique em **Nova análise**. A tela tem quatro etapas, em abas numeradas: **1. Período**, **2. Cenas**, **3. Parâmetros** e **4. Iniciar**. Ao buscar as cenas, a tela já passa para a etapa 2.
+Na página do caso, clique em **Comparar duas datas** (para a carta com vários anos, use o botão **Nova linha do tempo**). A tela tem quatro etapas, em abas numeradas: **1. Período**, **2. Cenas**, **3. Parâmetros** e **4. Iniciar**. Ao buscar as cenas, a tela já passa para a etapa 2.
 
 1. **Escolha os períodos de pesquisa:**
    - Em **Janela T0 (Antes)**, informe a data inicial e final do período mais antigo que você quer usar como base (limite de até 180 dias por busca).
@@ -147,6 +147,8 @@ Quando a revisão estiver concluída:
    - Se desejar, escreva **Observações técnicas** para aparecerem na legenda do documento oficial e no manifesto.
    - Se houver marcações sem revisão, a janela mostra quantas são. Use **Confirmar todas** ou marque **Emitir sem revisar** (o botão de emitir só libera depois de uma das duas).
    - Na tela da série (pacote com todos os anos), quando o sistema avisar que há marcações sem revisão, cada botão já gera o pacote: **Confirmar todas e gerar o pacote** ou **Gerar sem revisão humana**. Não é preciso clicar em Gerar pacote outra vez.
+   - Quando o sistema ficar em dúvida se há nuvem sobre o lote, o pacote não sai e aparece o quadro **Há nuvem sobre o lote?** com a miniatura de cada ano em dúvida. Clique em **Aprovar** (o lote aparece bem) ou **Recusar** (o sistema procura outra foto do ano). Respondida a última, o pacote é gerado de novo; a resposta fica na auditoria e não é perguntada outra vez.
+   - Ano sem nenhuma foto nítida entra na carta com a imagem de 10 m, marcada como **Baixa resolução**. As imagens Landsat de 1998 e 2008 também aparecem, marcadas com **30 m**.
    - Clique para confirmar a emissão.
 3. Acompanhe o progresso na tela enquanto o sistema gera a prancha cartográfica em alta resolução (300 DPI) e empacota todos os arquivos.
 4. **O Selo `FROZEN` (Congelado):**

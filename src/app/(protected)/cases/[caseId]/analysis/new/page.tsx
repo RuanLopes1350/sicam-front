@@ -117,7 +117,7 @@ function NewCaseAnalysisContent() {
 					{ label: 'Casos', href: '/cases' },
 					{ label: caseData.title, href: `/cases/${caseData.id}` },
 				]}
-				title="Nova análise"
+				title="Comparar duas datas"
 				meta={
 					<span className="rounded-md bg-slate-900 px-2 py-0.5 font-mono text-xs font-bold text-white">
 						{caseData.protocolCode}

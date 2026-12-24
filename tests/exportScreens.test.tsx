@@ -6,12 +6,14 @@ import { SeriesExportPanel } from '@/components/series/SeriesExportPanel';
 import { ApiProblemError } from '@/lib/api/problemDetails';
 import { EMISSION_REQUIREMENT_TEXT, requestRunExport, triggerBrowserBlobDownload } from '@/lib/exports/exportService';
 import { confirmAllFeaturesOfRuns } from '@/lib/runs/curationService';
-import { downloadSeriesExportArtifact, listMainImageOptions, listSeriesExports, requestSeriesExport } from '@/lib/series/seriesService';
+import { decideImageReview, downloadSeriesExportArtifact, listImageReviews, listMainImageOptions, listSeriesExports, requestSeriesExport } from '@/lib/series/seriesService';
 import type { SeriesExportItem } from '@/types/api';
 
 vi.mock('@/lib/series/seriesService', () => ({
 	downloadSeriesExportArtifact: vi.fn(),
 	listMainImageOptions: vi.fn(),
+	listImageReviews: vi.fn().mockResolvedValue([]),
+	decideImageReview: vi.fn(),
 	listSeriesExports: vi.fn(),
 	requestSeriesExport: vi.fn(),
 }));
@@ -57,6 +59,7 @@ function exportItem(changes: Partial<SeriesExportItem>): SeriesExportItem {
 		zipSha256: 'b'.repeat(64),
 		errorCode: null,
 		errorDetail: null,
+		progress: null,
 		queuedAt: '2026-12-17T12:00:00.000Z',
 		finishedAt: '2026-12-17T12:05:00.000Z',
 		...changes,
@@ -71,6 +74,7 @@ function renderPanel(canExport = true, canRequest = true, reviewableRunIds: stri
 
 beforeEach(() => {
 	vi.mocked(listSeriesExports).mockResolvedValue({ items: [] });
+	vi.mocked(listImageReviews).mockResolvedValue([]);
 });
 
 afterEach(() => {
@@ -79,7 +83,87 @@ afterEach(() => {
 	vi.resetAllMocks();
 });
 
+describe('conferência de nuvem', () => {
+	const review = (changes: Record<string, unknown> = {}) => ({
+		id: 'rev-1',
+		year: 2022,
+		acquiredAt: '2022-08-05',
+		cloudPct: 12.6,
+		thumbnailDataUri: 'data:image/png;base64,AA==',
+		decision: null as 'approved' | 'rejected' | null,
+		...changes,
+	});
+	const second = review({ id: 'rev-2', year: 2021, acquiredAt: '2021-07-29' });
+
+	beforeEach(() => {
+		vi.mocked(listMainImageOptions).mockResolvedValue([]);
+		vi.mocked(requestSeriesExport).mockResolvedValue({} as never);
+		vi.mocked(decideImageReview).mockImplementation(async (_series, id, decision) =>
+			review({ ...(id === 'rev-2' ? second : {}), decision }),
+		);
+	});
+
+	it('mostra cada imagem em dúvida e só gera de novo quando todas têm resposta', async () => {
+		vi.mocked(listImageReviews).mockResolvedValue([review(), second]);
+		renderPanel();
+		expect(await screen.findByText('Há nuvem sobre o lote? 2 imagem(ns) para conferir')).toBeTruthy();
+		expect(screen.getByAltText('Lote em 05/08/2022')).toBeTruthy();
+
+		fireEvent.click(screen.getAllByRole('button', { name: 'Recusar' })[0]!);
+		expect(await screen.findByText('Recusada')).toBeTruthy();
+		expect(requestSeriesExport).not.toHaveBeenCalled();
+		await waitFor(() => expect(screen.getAllByRole('button', { name: 'Aprovar' })[1]).toHaveProperty('disabled', false));
+
+		fireEvent.click(screen.getAllByRole('button', { name: 'Aprovar' })[1]!);
+		await waitFor(() => expect(requestSeriesExport).toHaveBeenCalledTimes(1));
+		expect(screen.getByText('Imagens conferidas')).toBeTruthy();
+		expect(decideImageReview).toHaveBeenLastCalledWith('series-1', 'rev-2', 'approved');
+	});
+
+	it('trocar uma resposta já dada não gera outro pacote', async () => {
+		vi.mocked(listImageReviews).mockResolvedValue([review({ decision: 'rejected' })]);
+		renderPanel();
+
+		fireEvent.click(await screen.findByRole('button', { name: 'Aprovar' }));
+
+		expect(await screen.findByText('Aprovada')).toBeTruthy();
+		expect(screen.getByRole('button', { name: 'Recusar' })).toBeTruthy();
+		expect(requestSeriesExport).not.toHaveBeenCalled();
+	});
+
+	it('quem só consulta vê as respostas sem poder mudar', async () => {
+		vi.mocked(listImageReviews).mockResolvedValue([review()]);
+		renderPanel(true, false);
+
+		expect(await screen.findByAltText('Lote em 05/08/2022')).toBeTruthy();
+		expect(screen.queryByRole('button', { name: 'Aprovar' })).toBeNull();
+	});
+
+	it('avisa quando não dá para carregar a lista nem registrar a resposta', async () => {
+		vi.mocked(listImageReviews).mockRejectedValue(new Error('rede'));
+		renderPanel();
+		expect(await screen.findByText('Não foi possível carregar as imagens para conferir.')).toBeTruthy();
+		cleanup();
+
+		vi.mocked(listImageReviews).mockResolvedValue([review()]);
+		vi.mocked(decideImageReview).mockRejectedValue(new Error('rede'));
+		renderPanel();
+		fireEvent.click(await screen.findByRole('button', { name: 'Aprovar' }));
+		expect(await screen.findByText('Não foi possível registrar a resposta.')).toBeTruthy();
+		expect(requestSeriesExport).not.toHaveBeenCalled();
+	});
+});
+
 describe('painel de exportação da série', () => {
+	it('enquanto gera, mostra o passo em que o pacote está', async () => {
+		vi.mocked(listMainImageOptions).mockResolvedValue([]);
+		vi.mocked(listSeriesExports).mockResolvedValue({ items: [exportItem({ status: 'processing', progress: { pct: 45, step: 'Baixando a imagem de 2021 (2 de 6)' } })] });
+		render(<SeriesExportPanel seriesId="series-1" canExport canRequest />);
+
+		expect(await screen.findByText('Baixando a imagem de 2021 (2 de 6)')).toBeTruthy();
+		expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('45');
+	});
+
 	it('avisa a regra do dano e pede o pacote com as opções escolhidas', async () => {
 		renderPanel();
 		expect(screen.getByText(EMISSION_REQUIREMENT_TEXT)).toBeTruthy();

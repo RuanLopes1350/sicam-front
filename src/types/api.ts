@@ -201,6 +201,8 @@ export type SeriesExportsResponse =
 export type SeriesExportItem = SeriesExportsResponse['items'][number];
 export type MainImageOption =
 	paths['/api/v1/series/{seriesId}/main-image-options']['get']['responses'][200]['content']['application/json']['items'][number];
+export type ImageReviewItem =
+	paths['/api/v1/series/{seriesId}/image-reviews']['get']['responses'][200]['content']['application/json']['items'][number];
 export type RequestSeriesExportBody =
 	paths['/api/v1/series/{seriesId}/exports']['post']['requestBody']['content']['application/json'];
 export type SeriesEpoch = SeriesDetailResponse['epochs'][number];

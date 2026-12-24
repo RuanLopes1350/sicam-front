@@ -47,7 +47,7 @@ describe('séries do caso', () => {
 		expect(screen.getByText(/2016, 2022/)).toBeTruthy();
 		expect(screen.getByText(/anos em definição/)).toBeTruthy();
 		expect(screen.getAllByRole('link', { name: 'Abrir' })[0]!.getAttribute('href')).toBe('/cases/c1/series/s1');
-		expect(screen.queryByRole('button', { name: 'Nova série' })).toBeNull();
+		expect(screen.queryByRole('button', { name: 'Nova linha do tempo' })).toBeNull();
 	});
 
 	it('mostra mensagem de vazio quando não há séries ou a consulta falha', async () => {
@@ -61,7 +61,7 @@ describe('séries do caso', () => {
 		vi.mocked(listSeries).mockResolvedValue({ items: [] } as never);
 		render(<SeriesSection caseId="c1" canCreate />);
 
-		fireEvent.click(await screen.findByRole('button', { name: 'Nova série' }));
+		fireEvent.click(await screen.findByRole('button', { name: 'Nova linha do tempo' }));
 		fireEvent.click(screen.getByRole('button', { name: 'fechar-falso' }));
 
 		expect(screen.queryByRole('button', { name: 'criar-falso' })).toBeNull();
@@ -72,7 +72,7 @@ describe('séries do caso', () => {
 		vi.mocked(listSeries).mockResolvedValue({ items: [] } as never);
 		render(<SeriesSection caseId="c1" canCreate />);
 
-		fireEvent.click(await screen.findByRole('button', { name: 'Nova série' }));
+		fireEvent.click(await screen.findByRole('button', { name: 'Nova linha do tempo' }));
 		fireEvent.click(screen.getByRole('button', { name: 'criar-falso' }));
 
 		expect(routerMock.push).toHaveBeenCalledWith('/cases/c1/series/s-novo');

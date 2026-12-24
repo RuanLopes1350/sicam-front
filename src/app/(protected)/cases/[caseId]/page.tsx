@@ -1,10 +1,11 @@
 'use client';
 
-import { ArrowLeft, Edit3, Satellite } from 'lucide-react';
+import { ArrowLeft, Edit3, GitCompareArrows } from 'lucide-react';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { RequireAuth } from '@/components/auth/RequireAuth';
+import { SeriesCreateModal } from '@/components/series/SeriesCreateModal';
 import { SeriesSection } from '@/components/series/SeriesSection';
 import { CaseAnnotationsCard } from '@/components/cases/CaseAnnotationsCard';
 import { CaseAttributesCard } from '@/components/cases/CaseAttributesCard';
@@ -26,6 +27,8 @@ function CaseDetailContent() {
 	const params = useParams<{ caseId: string }>();
 	const caseId = typeof params?.caseId === 'string' ? params.caseId : '';
 	const { user } = useAuth();
+	const router = useRouter();
+	const [timelineModalOpen, setTimelineModalOpen] = useState(false);
 
 	const [caseData, setCaseData] = useState<CaseDetailResponse | null>(null);
 	const [isLoading, setIsLoading] = useState(true);
@@ -124,11 +127,14 @@ function CaseDetailContent() {
 							</Button>
 							<Link
 								href={`/cases/${caseData.id}/analysis/new`}
-								className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-brand-600 px-3 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-brand-700 sm:min-h-8"
+								className="inline-flex min-h-9 items-center px-2 text-xs font-medium text-slate-500 hover:text-brand-700 hover:underline sm:min-h-8"
 							>
-								<Satellite className="h-3.5 w-3.5" aria-hidden="true" />
-								Nova análise
+								Comparar duas datas
 							</Link>
+							<Button size="sm" onClick={() => setTimelineModalOpen(true)}>
+								<GitCompareArrows className="h-3.5 w-3.5" aria-hidden="true" />
+								Nova linha do tempo
+							</Button>
 						</>
 					) : null
 				}
@@ -196,6 +202,16 @@ function CaseDetailContent() {
 						),
 					},
 				]}
+			/>
+
+			<SeriesCreateModal
+				open={timelineModalOpen}
+				caseId={caseData.id}
+				onClose={() => setTimelineModalOpen(false)}
+				onCreated={(id) => {
+					setTimelineModalOpen(false);
+					router.push(`/cases/${caseData.id}/series/${id}`);
+				}}
 			/>
 
 			<EditCaseMetadataModal

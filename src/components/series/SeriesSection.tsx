@@ -38,7 +38,7 @@ export function SeriesSection({ caseId, canCreate }: { caseId: string; canCreate
 				</CardTitle>
 				{canCreate ? (
 					<Button size="sm" onClick={() => setOpen(true)}>
-						Nova série
+						Nova linha do tempo
 					</Button>
 				) : null}
 			</CardHeader>

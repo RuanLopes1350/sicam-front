@@ -5949,6 +5949,10 @@ export interface paths {
                                 queuedAt: string;
                                 // Format: date-time
                                 finishedAt: string | null;
+                                progress: {
+                                    pct: number;
+                                    step: string;
+                                } | null;
                             }[];
                         };
                     };
@@ -6237,6 +6241,266 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/series/{seriesId}/image-reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        // Imagens em dúvida de nuvem sobre o lote, com a resposta de cada uma
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    seriesId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                // @description Default Response
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                // Format: uuid
+                                id: string;
+                                year: number;
+                                acquiredAt: string;
+                                cloudPct: number;
+                                thumbnailDataUri: string;
+                                // @enum {string|null}
+                                decision: "approved" | "rejected" | null;
+                            }[];
+                        };
+                    };
+                };
+                // @description Default Response
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            // Format: uri
+                            type: string;
+                            title: string;
+                            status: number;
+                            code: string;
+                            detail: string;
+                            instance: string;
+                            // Format: uuid
+                            correlationId: string;
+                            invalidParams?: {
+                                field: string;
+                                reason: string;
+                                meta?: {
+                                    [key: string]: unknown;
+                                };
+                            }[];
+                        };
+                    };
+                };
+                // @description Default Response
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            // Format: uri
+                            type: string;
+                            title: string;
+                            status: number;
+                            code: string;
+                            detail: string;
+                            instance: string;
+                            // Format: uuid
+                            correlationId: string;
+                            invalidParams?: {
+                                field: string;
+                                reason: string;
+                                meta?: {
+                                    [key: string]: unknown;
+                                };
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/series/{seriesId}/image-reviews/{reviewId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        // Aprova ou recusa uma imagem em dúvida de nuvem
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    seriesId: string;
+                    reviewId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        // @enum {string}
+                        decision: "approved" | "rejected";
+                    };
+                };
+            };
+            responses: {
+                // @description Default Response
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            // Format: uuid
+                            id: string;
+                            year: number;
+                            acquiredAt: string;
+                            cloudPct: number;
+                            thumbnailDataUri: string;
+                            // @enum {string|null}
+                            decision: "approved" | "rejected" | null;
+                        };
+                    };
+                };
+                // @description Default Response
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            // Format: uri
+                            type: string;
+                            title: string;
+                            status: number;
+                            code: string;
+                            detail: string;
+                            instance: string;
+                            // Format: uuid
+                            correlationId: string;
+                            invalidParams?: {
+                                field: string;
+                                reason: string;
+                                meta?: {
+                                    [key: string]: unknown;
+                                };
+                            }[];
+                        };
+                    };
+                };
+                // @description Default Response
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            // Format: uri
+                            type: string;
+                            title: string;
+                            status: number;
+                            code: string;
+                            detail: string;
+                            instance: string;
+                            // Format: uuid
+                            correlationId: string;
+                            invalidParams?: {
+                                field: string;
+                                reason: string;
+                                meta?: {
+                                    [key: string]: unknown;
+                                };
+                            }[];
+                        };
+                    };
+                };
+                // @description Default Response
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            // Format: uri
+                            type: string;
+                            title: string;
+                            status: number;
+                            code: string;
+                            detail: string;
+                            instance: string;
+                            // Format: uuid
+                            correlationId: string;
+                            invalidParams?: {
+                                field: string;
+                                reason: string;
+                                meta?: {
+                                    [key: string]: unknown;
+                                };
+                            }[];
+                        };
+                    };
+                };
+                // @description Default Response
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            // Format: uri
+                            type: string;
+                            title: string;
+                            status: number;
+                            code: string;
+                            detail: string;
+                            instance: string;
+                            // Format: uuid
+                            correlationId: string;
+                            invalidParams?: {
+                                field: string;
+                                reason: string;
+                                meta?: {
+                                    [key: string]: unknown;
+                                };
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -7267,7 +7531,7 @@ export interface paths {
                     cursorSeqId?: number;
                     limit?: number;
                     actorUserId?: string;
-                    action?: "auth_login_success" | "auth_login_failed" | "auth_token_revoked" | "auth_token_reuse_detected" | "user_created" | "user_updated" | "user_deactivated" | "ibge_state_imported" | "case_created" | "case_updated" | "run_created" | "run_completed" | "run_failed" | "feature_reviewed" | "feature_geometry_adjusted" | "export_requested" | "export_generated" | "export_downloaded" | "integrity_verified" | "series_created" | "series_planned" | "series_export_generated" | "series_export_downloaded" | "branding_updated";
+                    action?: "auth_login_success" | "auth_login_failed" | "auth_token_revoked" | "auth_token_reuse_detected" | "user_created" | "user_updated" | "user_deactivated" | "ibge_state_imported" | "case_created" | "case_updated" | "run_created" | "run_completed" | "run_failed" | "feature_reviewed" | "feature_geometry_adjusted" | "export_requested" | "export_generated" | "export_downloaded" | "integrity_verified" | "series_created" | "series_planned" | "series_export_generated" | "series_export_downloaded" | "series_image_reviewed" | "branding_updated";
                     entityType?: string;
                     entityId?: string;
                     correlationId?: string;
@@ -7296,7 +7560,7 @@ export interface paths {
                                     registrationCode: string;
                                 } | null;
                                 // @enum {string}
-                                action: "auth_login_success" | "auth_login_failed" | "auth_token_revoked" | "auth_token_reuse_detected" | "user_created" | "user_updated" | "user_deactivated" | "ibge_state_imported" | "case_created" | "case_updated" | "run_created" | "run_completed" | "run_failed" | "feature_reviewed" | "feature_geometry_adjusted" | "export_requested" | "export_generated" | "export_downloaded" | "integrity_verified" | "series_created" | "series_planned" | "series_export_generated" | "series_export_downloaded" | "branding_updated";
+                                action: "auth_login_success" | "auth_login_failed" | "auth_token_revoked" | "auth_token_reuse_detected" | "user_created" | "user_updated" | "user_deactivated" | "ibge_state_imported" | "case_created" | "case_updated" | "run_created" | "run_completed" | "run_failed" | "feature_reviewed" | "feature_geometry_adjusted" | "export_requested" | "export_generated" | "export_downloaded" | "integrity_verified" | "series_created" | "series_planned" | "series_export_generated" | "series_export_downloaded" | "series_image_reviewed" | "branding_updated";
                                 entityType: string;
                                 // Format: uuid
                                 entityId: string | null;

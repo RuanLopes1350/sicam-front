@@ -88,11 +88,11 @@ afterEach(() => {
 describe('página de nova análise', () => {
 	it('só analista entra; mostra os dados do caso', async () => {
 		renderAs('auditor', <NewCaseAnalysisPage />);
-		expect(screen.queryByText('Nova análise')).toBeNull();
+		expect(screen.queryByText('Comparar duas datas')).toBeNull();
 		cleanup();
 
 		renderAs('analyst', <NewCaseAnalysisPage />);
-		expect(await screen.findByText('Nova análise')).toBeTruthy();
+		expect(await screen.findByText('Comparar duas datas')).toBeTruthy();
 		expect(screen.getByText('Vilhena - RO')).toBeTruthy();
 		expect(screen.getByText('EPSG:31980')).toBeTruthy();
 	});

@@ -8,6 +8,17 @@ import { formatHa } from '@/lib/series/seriesFormat';
 import { formatDateTimePtBr } from '@/lib/utils/formatters';
 import type { SeriesDetailResponse } from '@/types/api';
 
+// Frase do topo do quadro. Série de anos escolhidos à mão não tem resumo de plano, mesmo depois de pronta.
+function planHeadline(series: SeriesDetailResponse, inProgress: boolean): string {
+	if (series.planSummary) {
+		return PLAN_OUTCOME_LABELS[series.planSummary.outcome]!;
+	}
+	if (inProgress) {
+		return 'Escolhendo a cena de cada ano...';
+	}
+	return series.status === 'failed' ? 'O plano não foi concluído.' : 'Comparações entre os anos escolhidos.';
+}
+
 // Quadro "Plano e andamento": o que o sistema decidiu, progresso das comparações e a âncora legal
 export function SeriesPlanCard({ series, inProgress }: { series: SeriesDetailResponse; inProgress: boolean }) {
 	const { progress } = series;
@@ -16,7 +27,7 @@ export function SeriesPlanCard({ series, inProgress }: { series: SeriesDetailRes
 			<CardHeader>
 				<CardTitle>Plano e andamento</CardTitle>
 				<CardDescription>
-					{series.planSummary ? PLAN_OUTCOME_LABELS[series.planSummary.outcome] : 'Escolhendo a cena de cada ano...'}
+					{planHeadline(series, inProgress)}
 				</CardDescription>
 			</CardHeader>
 			<CardContent className="space-y-3 text-xs text-slate-700">

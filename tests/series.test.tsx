@@ -3,6 +3,8 @@ import {
 	createSeries,
 	getSeries,
 	isSeriesInProgress,
+	decideImageReview,
+	listImageReviews,
 	listMainImageOptions,
 	listSeries,
 	SERIES_STATUS_META,
@@ -44,5 +46,19 @@ describe('imagens para o mapa principal', () => {
 		const client = fakeClient({ '/api/v1/series/{seriesId}/main-image-options': { items: [{ sceneId: 'a' }] } });
 
 		expect(await listMainImageOptions('s1', client)).toEqual([{ sceneId: 'a' }]);
+	});
+});
+
+describe('imagens em dúvida de nuvem', () => {
+	it('lista as imagens da série e envia a resposta', async () => {
+		const client = fakeClient({ '/api/v1/series/{seriesId}/image-reviews': { items: [{ id: 'r1' }] } });
+		expect(await listImageReviews('s1', client)).toEqual([{ id: 'r1' }]);
+
+		const PUT = vi.fn().mockResolvedValue({ data: { id: 'r1', decision: 'approved' }, response: new Response() });
+		expect(await decideImageReview('s1', 'r1', 'approved', { PUT } as never)).toMatchObject({ decision: 'approved' });
+		expect(PUT).toHaveBeenCalledWith('/api/v1/series/{seriesId}/image-reviews/{reviewId}', {
+			params: { path: { seriesId: 's1', reviewId: 'r1' } },
+			body: { decision: 'approved' },
+		});
 	});
 });

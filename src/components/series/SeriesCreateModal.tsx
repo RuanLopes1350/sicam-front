@@ -86,7 +86,7 @@ export function SeriesCreateModal({ open, caseId, onClose, onCreated }: SeriesCr
 			open={open}
 			onClose={onClose}
 			disableClose={busy}
-			title="Nova série multitemporal"
+			title="Nova linha do tempo"
 			description="Uma cena por ano na estação seca, comparadas em sequência sobre a mesma AOI."
 			footer={
 				<>
@@ -94,7 +94,7 @@ export function SeriesCreateModal({ open, caseId, onClose, onCreated }: SeriesCr
 						Cancelar
 					</Button>
 					<Button onClick={() => void submit()} isLoading={busy}>
-						Iniciar série
+						Iniciar linha do tempo
 					</Button>
 				</>
 			}
