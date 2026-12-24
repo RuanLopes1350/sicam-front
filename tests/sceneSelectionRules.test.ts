@@ -42,6 +42,7 @@ function scene(overrides: Partial<SceneCandidate> = {}): SceneCandidate {
 		acquiredAt: '2024-06-01T12:00:00.000Z',
 		aoiCloudPct: 10,
 		aoiCoveragePct: 90,
+		hazy: false,
 		...overrides,
 	} as SceneCandidate;
 }
@@ -122,6 +123,12 @@ describe('ordenação das cenas', () => {
 
 	it('por menos nuvem, desempata por cobertura e depois por data', () => {
 		expect(keys(sortSceneCandidates([full, recent, clear], 'aoi_cloud_asc'))).toEqual(['clear', 'recent', 'full']);
+	});
+
+	it('cena com fumaça vai para o fim, mesmo com menos nuvem que as outras', () => {
+		const smoky = scene({ candidateKey: 'smoky', hazy: true, aoiCloudPct: 0, aoiCoveragePct: 100 });
+
+		expect(keys(sortSceneCandidates([smoky, full, clear], 'aoi_cloud_asc'))).toEqual(['clear', 'full', 'smoky']);
 	});
 
 	it('por data mais recente', () => {

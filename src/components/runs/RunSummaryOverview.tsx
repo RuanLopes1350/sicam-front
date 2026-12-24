@@ -48,8 +48,8 @@ export function RunSummaryOverview({
 			{run.dataQuality?.degraded ? (
 				<AlertBanner
 					variant="warning"
-					title="Dados raster incompletos dentro da AOI"
-					message={`Cobertura de dados na AOI: T0 ${run.dataQuality.t0.coveragePct.toFixed(1)}% · T1 ${run.dataQuality.t1.coveragePct.toFixed(1)}%. ${run.dataQuality.warnings.join(' ')} Áreas sem dado são contadas como obstruídas; revise antes da emissão.`}
+					title="Problemas nos dados das imagens"
+					message={`${run.dataQuality.warnings.join(' ')} Cobertura de dados na AOI: T0 ${run.dataQuality.t0.coveragePct.toFixed(1)}% · T1 ${run.dataQuality.t1.coveragePct.toFixed(1)}% (área sem dado conta como obstruída). Revise antes da emissão.`}
 				/>
 			) : null}
 

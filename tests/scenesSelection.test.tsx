@@ -78,6 +78,7 @@ const CANDIDATE_T0_CLEAN: SceneCandidate = {
 	aoiCoveragePct: 100,
 	processingBaseline: '05.11',
 	boaOffsetApplied: true,
+	hazy: false,
 	previewUrl: `/api/v1/cases/${CASE_ID}/scenes/preview?token=${'a'.repeat(40)}`,
 };
 
@@ -93,6 +94,7 @@ const CANDIDATE_T0_CLOUDY_MULTITILE: SceneCandidate = {
 	aoiCoveragePct: 98.2,
 	processingBaseline: null,
 	boaOffsetApplied: false,
+	hazy: false,
 	previewUrl: `/api/v1/cases/${CASE_ID}/scenes/preview?token=${'b'.repeat(40)}`,
 };
 
@@ -108,6 +110,7 @@ const CANDIDATE_T1_SEASONAL_OK: SceneCandidate = {
 	aoiCoveragePct: 100,
 	processingBaseline: '05.11',
 	boaOffsetApplied: true,
+	hazy: false,
 	previewUrl: `/api/v1/cases/${CASE_ID}/scenes/preview?token=${'c'.repeat(40)}`,
 };
 

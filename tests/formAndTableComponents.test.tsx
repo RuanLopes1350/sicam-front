@@ -256,6 +256,20 @@ describe('resumo da seleção de cenas', () => {
 		expect(screen.getAllByText(/WEB-06/).length).toBeGreaterThan(0);
 	});
 
+	it('avisa quando uma das cenas escolhidas tem fumaça', () => {
+		const title = 'Cena com fumaça ou névoa selecionada';
+		renderCard();
+		expect(screen.queryByText(title)).toBeNull();
+		cleanup();
+
+		renderCard({ t0: scene({ hazy: true }) });
+		expect(screen.getByText(title)).toBeTruthy();
+		cleanup();
+
+		renderCard({ t1: scene({ hazy: true }) });
+		expect(screen.getByText(title)).toBeTruthy();
+	});
+
 	it('cena base em mosaico também mostra a quantidade de tiles', () => {
 		renderCard({ t0: scene({ itemIds: ['a', 'b', 'c'], isMultiTile: true }) });
 

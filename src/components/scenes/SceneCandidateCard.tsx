@@ -93,6 +93,8 @@ export function SceneCandidateCard({
 			</div>
 
 			<div className="flex flex-wrap items-center gap-1.5">
+				{candidate.hazy ? <Badge variant="danger">Fumaça ou névoa</Badge> : null}
+
 				{candidate.aoiCoveragePct < 99.5 ? (
 					<Badge variant="warning">Cobertura parcial</Badge>
 				) : null}

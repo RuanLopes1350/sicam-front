@@ -144,6 +144,14 @@ export function SelectionSummaryCard({
 					</div>
 				</div>
 
+				{t0?.hazy || t1?.hazy ? (
+					<AlertBanner
+						variant="warning"
+						title="Cena com fumaça ou névoa selecionada"
+						message="A fumaça faz a mata em pé parecer desmatada no cálculo. Prefira uma cena de outra data."
+					/>
+				) : null}
+
 				{t0 && t1 && t0.provider !== t1.provider ? (
 					<AlertBanner
 						variant="warning"

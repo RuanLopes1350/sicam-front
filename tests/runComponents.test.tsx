@@ -167,6 +167,7 @@ describe('cartão de cena candidata', () => {
 		isMultiTile: false,
 		processingBaseline: null,
 		boaOffsetApplied: false,
+		hazy: false,
 		previewUrl: '/preview',
 		...overrides,
 	}) as never;
@@ -200,6 +201,16 @@ describe('cartão de cena candidata', () => {
 
 		renderCard({ aoiCloudPct: 60 });
 		expect(screen.getByText('60.0% nuvem AOI').parentElement!.className).toContain('red');
+	});
+
+	it('cena com fumaça ganha selo próprio', () => {
+		vi.mocked(useScenePreview).mockReturnValue({ objectUrl: null, isLoading: false, error: null });
+		renderCard();
+		expect(screen.queryByText('Fumaça ou névoa')).toBeNull();
+		cleanup();
+
+		renderCard({ hazy: true });
+		expect(screen.getByText('Fumaça ou névoa')).toBeTruthy();
 	});
 
 	it('abre e fecha a miniatura: carregando, imagem, erro de texto e erro da API', () => {
@@ -300,7 +311,7 @@ describe('resumo da execução', () => {
 
 		expect(screen.getByText(/Visibilidade parcialmente comprometida/)).toBeTruthy();
 		expect(screen.getByText(/Obstrução estimada em -%/)).toBeTruthy();
-		expect(screen.getByText('Dados raster incompletos dentro da AOI')).toBeTruthy();
+		expect(screen.getByText('Problemas nos dados das imagens')).toBeTruthy();
 		expect(screen.getByText(/defasagem sazonal superior a 60 dias/)).toBeTruthy();
 		expect(screen.getByText('Mosaico (2 tiles)')).toBeTruthy();
 		expect(screen.getByText('Mosaico (3 tiles)')).toBeTruthy();

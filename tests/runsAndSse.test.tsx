@@ -68,6 +68,7 @@ const SAMPLE_T0: SceneCandidate = {
 	aoiCoveragePct: 100,
 	processingBaseline: '05.11',
 	boaOffsetApplied: true,
+	hazy: false,
 	previewUrl: `/api/v1/cases/${CASE_ID}/scenes/preview?token=${'a'.repeat(40)}`,
 };
 
@@ -101,6 +102,7 @@ const SAMPLE_RUN_DETAIL: RunDetailResponse = {
 		globalCloudPct: 5,
 		processingBaseline: '05.11',
 		boaOffsetApplied: true,
+		hazy: false,
 	},
 	t1: {
 		provider: 'aws_earth_search',
@@ -113,6 +115,7 @@ const SAMPLE_RUN_DETAIL: RunDetailResponse = {
 		globalCloudPct: 8,
 		processingBaseline: '05.11',
 		boaOffsetApplied: true,
+		hazy: false,
 	},
 	seasonalityWarning: false,
 	presetName: 'TECHNICAL_STANDARD',

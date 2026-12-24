@@ -2861,6 +2861,7 @@ export interface paths {
                                 globalCloudPct: number;
                                 aoiCloudPct: number;
                                 aoiCoveragePct: number;
+                                hazy: boolean;
                                 processingBaseline: string | null;
                                 boaOffsetApplied: boolean;
                                 previewUrl: string;
@@ -2877,6 +2878,7 @@ export interface paths {
                                 globalCloudPct: number;
                                 aoiCloudPct: number;
                                 aoiCoveragePct: number;
+                                hazy: boolean;
                                 processingBaseline: string | null;
                                 boaOffsetApplied: boolean;
                                 previewUrl: string;

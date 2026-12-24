@@ -197,7 +197,9 @@ export function sortSceneCandidates(
 		if (mode === 'coverage_desc') {
 			return b.aoiCoveragePct - a.aoiCoveragePct || a.aoiCloudPct - b.aoiCloudPct;
 		}
+		// Cena com fumaça fica no fim, mesmo sem nuvem nenhuma
 		return (
+			Number(a.hazy) - Number(b.hazy) ||
 			a.aoiCloudPct - b.aoiCloudPct ||
 			b.aoiCoveragePct - a.aoiCoveragePct ||
 			byDateDesc(a, b)
