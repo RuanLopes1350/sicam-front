@@ -75,7 +75,7 @@ export function CasesTableRow({ item, isSelected, onFocusCase }: CasesTableRowPr
 				<p className="text-[11px] text-slate-500">{formatDateTimePtBr(item.createdAt)}</p>
 			</td>
 
-			<td className="whitespace-nowrap px-3 py-2.5 text-right">
+			<td className="relative whitespace-nowrap px-3 py-2.5 text-right">
 				<div className="inline-flex items-center gap-1.5">
 					{onFocusCase ? (
 						<Button
