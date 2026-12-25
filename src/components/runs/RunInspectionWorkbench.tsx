@@ -12,6 +12,7 @@ import { AlertBanner } from '@/components/ui/AlertBanner';
 import { Spinner } from '@/components/ui/Spinner';
 import { Tabs } from '@/components/ui/Tabs';
 import { useRunRasters } from '@/hooks/useRunRasters';
+import { useRunSharpImage } from '@/hooks/useRunSharpImage';
 import { useRunWayback } from '@/hooks/useRunWayback';
 import { type ApiProblemError, isApiProblemError } from '@/lib/api/problemDetails';
 import { computeFeaturePolygonBbox } from '@/lib/runs/curationLogic';
@@ -71,6 +72,7 @@ export function RunInspectionWorkbench({
 	const [exportModalOpen, setExportModalOpen] = useState(false);
 	// Polígono com o editor de vértices aberto
 	const [adjustTarget, setAdjustTarget] = useState<DetectedFeatureGeoJson | null>(null);
+	const sharpBackground = useRunSharpImage(run.id, adjustTarget !== null);
 
 	const { rasters, isLoadingRasters, rasterError } = useRunRasters(
 		run.id,
@@ -267,6 +269,7 @@ export function RunInspectionWorkbench({
 					title={`Ajustar vértices do polígono ${adjustTarget.properties.label}`}
 					polygon={adjustTarget.geometry}
 					originalPolygon={adjustTarget.properties.originalGeometry}
+					background={sharpBackground}
 					isSaving={busyFeatureId === adjustTarget.id}
 					onSave={(polygon) => void handleSaveVertices(adjustTarget, polygon)}
 					onRestoreOriginal={

@@ -129,6 +129,11 @@ export type RunWaybackResponse =
 	paths['/api/v1/runs/{runId}/wayback']['get']['responses'][200]['content']['application/json'];
 export type WaybackVintageItem = RunWaybackResponse['vintages'][number];
 
+// Imagem de 2 m da data da análise, usada como fundo no ajuste de vértices
+export type RunSharpImage = NonNullable<
+	paths['/api/v1/runs/{runId}/sharp-image']['get']['responses'][200]['content']['application/json']['image']
+>;
+
 export type ExportMetadataResponse =
 	paths['/api/v1/runs/{runId}/export']['get']['responses'][200]['content']['application/json'];
 

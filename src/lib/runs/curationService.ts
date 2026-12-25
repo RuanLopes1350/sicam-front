@@ -9,6 +9,7 @@ import type {
 	RunFeaturesGeoJsonResponse,
 	RunFeaturesQuery,
 	RunRasterAssetType,
+	RunSharpImage,
 	RunWaybackResponse,
 } from '@/types/api';
 
@@ -199,4 +200,17 @@ export async function fetchRunWaybackTimeline(
 	});
 
 	return unwrapApiResult(result);
+}
+
+// Imagem de 2 m da data mais recente da análise. null quando não há imagem limpa daquela data.
+export async function fetchRunSharpImage(
+	runId: string,
+	options: { signal?: AbortSignal; client?: SicamApiClient } = {},
+): Promise<RunSharpImage | null> {
+	const result = await (options.client ?? apiClient).GET('/api/v1/runs/{runId}/sharp-image', {
+		params: { path: { runId } },
+		signal: options.signal,
+	});
+
+	return unwrapApiResult(result).image;
 }

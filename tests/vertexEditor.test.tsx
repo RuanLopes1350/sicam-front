@@ -133,3 +133,56 @@ describe('editor de vértices', () => {
 		expect(screen.queryByRole('alert')).toBeNull();
 	});
 });
+
+describe('imagem de 2 m por baixo do desenho', () => {
+	const image = {
+		acquiredAt: '2023-07-12',
+		sensor: 'CBERS-4A/WPM 2 m (INPE)',
+		coordinates: [[-63.91, -8.75], [-63.89, -8.75], [-63.89, -8.77], [-63.91, -8.77]] as [number, number][],
+		imageDataUri: 'data:image/jpeg;base64,AAAA',
+	};
+	const ready = { status: 'ready' as const, image };
+
+	it('entra por baixo das linhas, diz de que data é e permite voltar ao mapa atual', async () => {
+		await renderEditor({ background: ready });
+		const map = FakeMap.last();
+
+		expect(map.getSource('sicam-vertex-sharp')!.spec).toMatchObject({ type: 'image', url: image.imageDataUri, coordinates: image.coordinates });
+		const order = map.layers.map((layer) => layer.id);
+		expect(order.indexOf('sicam-vertex-sharp')).toBeLessThan(order.indexOf('vertex-original'));
+		expect(screen.getByText('Fundo: CBERS-4A/WPM 2 m (INPE), de 12/07/2023.')).toBeTruthy();
+
+		fireEvent.click(button('Ver mapa atual'));
+		expect(map.getLayer('sicam-vertex-sharp')!.layout).toMatchObject({ visibility: 'none' });
+		expect(screen.getByText(/mosaico atual da Esri, de data desconhecida/)).toBeTruthy();
+
+		fireEvent.click(button('Ver imagem de 2 m'));
+		expect(map.getLayer('sicam-vertex-sharp')!.layout).toMatchObject({ visibility: 'visible' });
+	});
+
+	it('avisa que está buscando e põe a imagem quando ela chega', async () => {
+		const { view } = await renderEditor({ background: { status: 'loading', image: null } });
+		expect(screen.getByText(/Buscando a imagem de 2 m/)).toBeTruthy();
+		expect(FakeMap.last().getSource('sicam-vertex-sharp')).toBeUndefined();
+
+		view.rerender(<VertexEditor title="Ajuste" polygon={SQUARE} onSave={vi.fn()} onCancel={vi.fn()} background={ready} />);
+
+		expect(FakeMap.last().getSource('sicam-vertex-sharp')).toBeTruthy();
+	});
+
+	it.each([
+		['none', /Não há imagem de 2 m limpa desta data/],
+		['error', /A imagem de 2 m não carregou/],
+	] as const)('sem imagem (%s) explica que o fundo é o mosaico atual', async (status, message) => {
+		await renderEditor({ background: { status, image: null } });
+
+		expect(screen.getByText(message).textContent).toContain('mosaico atual da Esri');
+		expect(screen.queryByRole('button', { name: /Ver (mapa|imagem)/ })).toBeNull();
+	});
+
+	it('sem fundo informado (polígono sem data) não mostra aviso', async () => {
+		await renderEditor();
+
+		expect(screen.queryByText(/imagem de 2 m|mosaico atual/)).toBeNull();
+	});
+});

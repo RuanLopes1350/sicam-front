@@ -12,6 +12,7 @@ vi.mock('@/hooks/useRunWayback', () => ({ useRunWayback: vi.fn() }));
 vi.mock('@/lib/runs/curationService', () => ({
 	adjustRunFeatureGeometry: vi.fn(),
 	confirmAllRunFeatures: vi.fn(),
+	fetchRunSharpImage: vi.fn(async () => null),
 	listRunFeaturesGeoJson: vi.fn(),
 	reviewRunFeature: vi.fn(),
 }));
@@ -55,9 +56,10 @@ vi.mock('@/components/runs/DismissFeatureModal', () => ({
 		) : null,
 }));
 vi.mock('@/components/geo/VertexEditor', () => ({
-	VertexEditor: (props: { title: string; onSave: (polygon: unknown) => void; onRestoreOriginal?: () => void; onCancel: () => void }) => (
+	VertexEditor: (props: { background?: { status: string }; title: string; onSave: (polygon: unknown) => void; onRestoreOriginal?: () => void; onCancel: () => void }) => (
 		<div>
 			<span>{props.title}</span>
+			<span>fundo {props.background?.status}</span>
 			<button type="button" onClick={() => props.onSave({ type: 'Polygon', coordinates: [[[0, 0], [1, 0], [1, 1], [0, 0]]] })}>salvar-vertices</button>
 			{props.onRestoreOriginal ? <button type="button" onClick={props.onRestoreOriginal}>voltar-original</button> : null}
 			<button type="button" onClick={props.onCancel}>cancelar-vertices</button>
@@ -261,6 +263,8 @@ describe('bancada de inspeção da execução', () => {
 		fireEvent.click(await screen.findByText('ajustar-f1'));
 		expect(screen.getByText('Ajustar vértices do polígono P-1')).toBeTruthy();
 		expect(screen.queryByText('voltar-original')).toBeNull();
+		// A imagem de 2 m é buscada quando o editor abre
+		expect(await screen.findByText('fundo none')).toBeTruthy();
 		fireEvent.click(screen.getByText('salvar-vertices'));
 
 		expect(await screen.findByText(/Vértices do polígono P-1 salvos/)).toBeTruthy();

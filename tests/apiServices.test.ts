@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { apiClient } from '@/lib/api/client';
 import { ApiProblemError } from '@/lib/api/problemDetails';
 import { getStoredOperator, resetTokenStoreForTesting, setAccessToken } from '@/lib/api/tokenStore';
 import { listAuditLogs, toIsoUtcDateTime } from '@/lib/audit/auditService';
@@ -7,7 +8,7 @@ import { fetchCurrentProfile, loginWithCredentials, logoutSession, restoreSessio
 import { createCase, getCaseById, listCases, updateCaseAnnotations, updateCaseMetadata } from '@/lib/cases/caseService';
 import { requestRunExport, getRunExportMetadata, triggerBrowserBlobDownload } from '@/lib/exports/exportService';
 import { verifyIntegrityByFile, verifyIntegrityByHash } from '@/lib/integrity/integrityService';
-import { adjustRunFeatureGeometry, confirmAllFeaturesOfRuns, confirmAllRunFeatures, fetchRunRasterBlob, fetchRunWaybackTimeline, listRunFeaturesGeoJson, reviewRunFeature } from '@/lib/runs/curationService';
+import { adjustRunFeatureGeometry, confirmAllFeaturesOfRuns, confirmAllRunFeatures, fetchRunRasterBlob, fetchRunSharpImage, fetchRunWaybackTimeline, listRunFeaturesGeoJson, reviewRunFeature } from '@/lib/runs/curationService';
 import { createRun, generateIdempotencyKey, getRunById, streamRunEvents } from '@/lib/runs/runService';
 import { getCountryOutline, getMunicipalityGeometry, getStateOutline, listTerritoryStates, searchMunicipalities } from '@/lib/territories/territoryService';
 import { createUser, listUsers, updateUser } from '@/lib/users/userService';
@@ -329,6 +330,19 @@ describe('execuções e curadoria', () => {
 
 		const failing = fetchSequence([problemResponse(404)]);
 		await expect(fetchRunRasterBlob(UUID, 't0_rgb', { baseUrl: BASE, fetchImpl: failing.fn })).rejects.toBeInstanceOf(ApiProblemError);
+	});
+
+	it('pede a imagem de 2 m da execução e devolve só a imagem', async () => {
+		const image = { acquiredAt: '2023-07-12', sensor: 'CBERS', coordinates: [], imageDataUri: 'data:,' };
+		const { client, lastOptions } = fakeApiClient({ image });
+
+		await expect(fetchRunSharpImage(UUID, { client })).resolves.toEqual(image);
+		expect(lastOptions().params?.path).toEqual({ runId: UUID });
+
+		// Sem cliente informado, usa o da aplicação
+		const appClient = vi.spyOn(apiClient, 'GET').mockResolvedValue({ data: { image: null }, response: new Response() } as never);
+		await expect(fetchRunSharpImage(UUID)).resolves.toBeNull();
+		appClient.mockRestore();
 	});
 
 	it('consulta o histórico em alta resolução só com identificador válido', async () => {

@@ -4,6 +4,7 @@ import { RotateCcw, Save, Trash2, Undo2, Waves, X } from 'lucide-react';
 import type { GeoJSONSource, Map as MapLibreMapInstance, Marker as MapLibreMarker } from 'maplibre-gl';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
+import type { SharpBackground } from '@/hooks/useRunSharpImage';
 import { roundCoord } from '@/lib/geo/aoiGeometry';
 import { loadMapLibreGl } from '@/lib/geo/loadMapLibre';
 import { buildBasemapStyle } from '@/lib/geo/mapStyles';
@@ -31,12 +32,35 @@ const MAX_VERTICES_WITH_MIDPOINTS = 150;
 const SIMPLIFY_TOLERANCE_M = 7;
 
 const SOURCE_ID = 'sicam-vertex-editor';
+const SHARP_ID = 'sicam-vertex-sharp';
+const CURRENT_MOSAIC_NOTE = 'O fundo é o mosaico atual da Esri, de data desconhecida: confira antes de mover os vértices.';
+
+// Diz, em uma frase, o que está por baixo do desenho
+function backgroundNote(background: SharpBackground, showSharp: boolean): string {
+	if (background.status === 'loading') {
+		return 'Buscando a imagem de 2 m desta data. Na primeira vez pode levar alguns minutos.';
+	}
+	if (background.status === 'none') {
+		return `Não há imagem de 2 m limpa desta data. ${CURRENT_MOSAIC_NOTE}`;
+	}
+	// Sobrando sem imagem, é porque a busca falhou
+	if (!background.image) {
+		return `A imagem de 2 m não carregou. Feche e abra o ajuste para tentar de novo. ${CURRENT_MOSAIC_NOTE}`;
+	}
+	if (!showSharp) {
+		return CURRENT_MOSAIC_NOTE;
+	}
+	const [year, month, day] = background.image.acquiredAt.slice(0, 10).split('-');
+	return `Fundo: ${background.image.sensor}, de ${day}/${month}/${year}.`;
+}
 
 export interface VertexEditorProps {
 	title: string;
 	polygon: { type: 'Polygon'; coordinates: number[][][] };
 	// Contorno antes de qualquer ajuste, mostrado em tracejado para comparação
 	originalPolygon?: { type: 'Polygon'; coordinates: number[][][] } | null;
+	// Imagem de 2 m da data do polígono. Sem ela (polígono sem data), vale o mapa de satélite atual.
+	background?: SharpBackground;
 	isSaving?: boolean;
 	onSave: (polygon: EditablePolygon) => void;
 	// Só aparece quando existe um original para voltar
@@ -67,6 +91,7 @@ export function VertexEditor({
 	title,
 	polygon,
 	originalPolygon = null,
+	background,
 	isSaving = false,
 	onSave,
 	onRestoreOriginal,
@@ -77,6 +102,7 @@ export function VertexEditor({
 	const [selected, setSelected] = useState<VertexPosition | null>(null);
 	const [mapReady, setMapReady] = useState(false);
 	const [mapFailed, setMapFailed] = useState(false);
+	const [showSharp, setShowSharp] = useState(true);
 
 	const containerRef = useRef<HTMLDivElement | null>(null);
 	const mapRef = useRef<MapLibreMapInstance | null>(null);
@@ -222,6 +248,29 @@ export function VertexEditor({
 		};
 	}, [rings, selected, mapReady, originalPolygon]);
 
+	const sharpImage = background?.image ?? null;
+
+	// Põe a imagem de 2 m por baixo das linhas assim que ela chega
+	useEffect(() => {
+		const map = mapRef.current;
+		if (!mapReady || !map || !sharpImage) {
+			return;
+		}
+		map.addSource(SHARP_ID, {
+			type: 'image',
+			url: sharpImage.imageDataUri,
+			coordinates: sharpImage.coordinates as [LonLat, LonLat, LonLat, LonLat],
+		});
+		map.addLayer({ id: SHARP_ID, type: 'raster', source: SHARP_ID, paint: { 'raster-fade-duration': 0 } }, 'vertex-original');
+	}, [sharpImage, mapReady]);
+
+	useEffect(() => {
+		const map = mapRef.current;
+		if (mapReady && map?.getLayer(SHARP_ID)) {
+			map.setLayoutProperty(SHARP_ID, 'visibility', showSharp ? 'visible' : 'none');
+		}
+	}, [showSharp, sharpImage, mapReady]);
+
 	function deleteSelected() {
 		// O botão Apagar fica desabilitado sem vértice selecionado
 		applyChange(removeVertex(rings, selected as VertexPosition));
@@ -255,6 +304,19 @@ export function VertexEditor({
 				<p role="alert" className="text-xs font-semibold text-amber-700">
 					O limite é {MAX_EDITABLE_VERTICES} vértices. Use “Simplificar contorno” antes de salvar.
 				</p>
+			) : null}
+
+			{background ? (
+				<div className="flex flex-wrap items-center justify-between gap-2">
+					<p className="min-w-0 flex-1 text-xs font-semibold text-slate-700" aria-live="polite">
+						{backgroundNote(background, showSharp)}
+					</p>
+					{sharpImage ? (
+						<Button size="sm" variant="outline" onClick={() => setShowSharp(!showSharp)}>
+							{showSharp ? 'Ver mapa atual' : 'Ver imagem de 2 m'}
+						</Button>
+					) : null}
+				</div>
 			) : null}
 
 			<div className="h-[420px] w-full overflow-hidden rounded-lg bg-slate-900">
