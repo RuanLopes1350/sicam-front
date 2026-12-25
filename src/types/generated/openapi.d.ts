@@ -5260,6 +5260,1127 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/runs/{runId}/assessment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        // Áreas a conferir de uma análise e o que este operador já respondeu
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    runId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                // @description Default Response
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            partialChanges: {
+                                // Format: uuid
+                                featureId: string;
+                                areaHa: number;
+                                geometry: {
+                                    // @enum {string}
+                                    type: "Polygon";
+                                    coordinates: number[][][];
+                                };
+                            }[];
+                            references: {
+                                // Format: uuid
+                                id: string;
+                                // @enum {string}
+                                answer: "deforestation" | "selective_logging" | "fire";
+                                geometry: {
+                                    // @enum {string}
+                                    type: "Polygon";
+                                    coordinates: number[][][];
+                                };
+                            }[];
+                            answers: {
+                                // @enum {string|null}
+                                contour: "a" | "b" | "both" | "neither" | "unsure" | null;
+                                partialChanges: {
+                                    [key: string]: "selective_logging" | "fire" | "clearing_residue" | "no_change" | "unsure";
+                                };
+                            };
+                        };
+                    };
+                };
+                // @description Default Response
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            // Format: uri
+                            type: string;
+                            title: string;
+                            status: number;
+                            code: string;
+                            detail: string;
+                            instance: string;
+                            // Format: uuid
+                            correlationId: string;
+                            invalidParams?: {
+                                field: string;
+                                reason: string;
+                                meta?: {
+                                    [key: string]: unknown;
+                                };
+                            }[];
+                        };
+                    };
+                };
+                // @description Default Response
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            // Format: uri
+                            type: string;
+                            title: string;
+                            status: number;
+                            code: string;
+                            detail: string;
+                            instance: string;
+                            // Format: uuid
+                            correlationId: string;
+                            invalidParams?: {
+                                field: string;
+                                reason: string;
+                                meta?: {
+                                    [key: string]: unknown;
+                                };
+                            }[];
+                        };
+                    };
+                };
+                // @description Default Response
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            // Format: uri
+                            type: string;
+                            title: string;
+                            status: number;
+                            code: string;
+                            detail: string;
+                            instance: string;
+                            // Format: uuid
+                            correlationId: string;
+                            invalidParams?: {
+                                field: string;
+                                reason: string;
+                                meta?: {
+                                    [key: string]: unknown;
+                                };
+                            }[];
+                        };
+                    };
+                };
+                // @description Default Response
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            // Format: uri
+                            type: string;
+                            title: string;
+                            status: number;
+                            code: string;
+                            detail: string;
+                            instance: string;
+                            // Format: uuid
+                            correlationId: string;
+                            invalidParams?: {
+                                field: string;
+                                reason: string;
+                                meta?: {
+                                    [key: string]: unknown;
+                                };
+                            }[];
+                        };
+                    };
+                };
+                // @description Default Response
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            // Format: uri
+                            type: string;
+                            title: string;
+                            status: number;
+                            code: string;
+                            detail: string;
+                            instance: string;
+                            // Format: uuid
+                            correlationId: string;
+                            invalidParams?: {
+                                field: string;
+                                reason: string;
+                                meta?: {
+                                    [key: string]: unknown;
+                                };
+                            }[];
+                        };
+                    };
+                };
+                // @description Default Response
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            // Format: uri
+                            type: string;
+                            title: string;
+                            status: number;
+                            code: string;
+                            detail: string;
+                            instance: string;
+                            // Format: uuid
+                            correlationId: string;
+                            invalidParams?: {
+                                field: string;
+                                reason: string;
+                                meta?: {
+                                    [key: string]: unknown;
+                                };
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runs/{runId}/assessment/comparison": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        // Dois contornos da área desmatada (corte atual e candidato), sem dizer qual é qual
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    runId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                // @description Default Response
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            comparison: {
+                                identical: boolean;
+                                a: {
+                                    geometry: {
+                                        // @enum {string}
+                                        type: "MultiPolygon";
+                                        coordinates: number[][][][];
+                                    };
+                                    revealed: {
+                                        cutoff: number;
+                                        areaHa: number;
+                                    } | null;
+                                };
+                                b: {
+                                    geometry: {
+                                        // @enum {string}
+                                        type: "MultiPolygon";
+                                        coordinates: number[][][][];
+                                    };
+                                    revealed: {
+                                        cutoff: number;
+                                        areaHa: number;
+                                    } | null;
+                                };
+                            } | null;
+                            unavailableReason: string | null;
+                        };
+                    };
+                };
+                // @description Default Response
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            // Format: uri
+                            type: string;
+                            title: string;
+                            status: number;
+                            code: string;
+                            detail: string;
+                            instance: string;
+                            // Format: uuid
+                            correlationId: string;
+                            invalidParams?: {
+                                field: string;
+                                reason: string;
+                                meta?: {
+                                    [key: string]: unknown;
+                                };
+                            }[];
+                        };
+                    };
+                };
+                // @description Default Response
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            // Format: uri
+                            type: string;
+                            title: string;
+                            status: number;
+                            code: string;
+                            detail: string;
+                            instance: string;
+                            // Format: uuid
+                            correlationId: string;
+                            invalidParams?: {
+                                field: string;
+                                reason: string;
+                                meta?: {
+                                    [key: string]: unknown;
+                                };
+                            }[];
+                        };
+                    };
+                };
+                // @description Default Response
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            // Format: uri
+                            type: string;
+                            title: string;
+                            status: number;
+                            code: string;
+                            detail: string;
+                            instance: string;
+                            // Format: uuid
+                            correlationId: string;
+                            invalidParams?: {
+                                field: string;
+                                reason: string;
+                                meta?: {
+                                    [key: string]: unknown;
+                                };
+                            }[];
+                        };
+                    };
+                };
+                // @description Default Response
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            // Format: uri
+                            type: string;
+                            title: string;
+                            status: number;
+                            code: string;
+                            detail: string;
+                            instance: string;
+                            // Format: uuid
+                            correlationId: string;
+                            invalidParams?: {
+                                field: string;
+                                reason: string;
+                                meta?: {
+                                    [key: string]: unknown;
+                                };
+                            }[];
+                        };
+                    };
+                };
+                // @description Default Response
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            // Format: uri
+                            type: string;
+                            title: string;
+                            status: number;
+                            code: string;
+                            detail: string;
+                            instance: string;
+                            // Format: uuid
+                            correlationId: string;
+                            invalidParams?: {
+                                field: string;
+                                reason: string;
+                                meta?: {
+                                    [key: string]: unknown;
+                                };
+                            }[];
+                        };
+                    };
+                };
+                // @description Default Response
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            // Format: uri
+                            type: string;
+                            title: string;
+                            status: number;
+                            code: string;
+                            detail: string;
+                            instance: string;
+                            // Format: uuid
+                            correlationId: string;
+                            invalidParams?: {
+                                field: string;
+                                reason: string;
+                                meta?: {
+                                    [key: string]: unknown;
+                                };
+                            }[];
+                        };
+                    };
+                };
+                // @description Default Response
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            // Format: uri
+                            type: string;
+                            title: string;
+                            status: number;
+                            code: string;
+                            detail: string;
+                            instance: string;
+                            // Format: uuid
+                            correlationId: string;
+                            invalidParams?: {
+                                field: string;
+                                reason: string;
+                                meta?: {
+                                    [key: string]: unknown;
+                                };
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runs/{runId}/assessments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        // Grava a resposta do operador (contorno, alteração parcial ou desenho de referência)
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    runId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        // @enum {string}
+                        kind: "contour";
+                        // @enum {string}
+                        answer: "a" | "b" | "both" | "neither" | "unsure";
+                        note?: string;
+                    } | {
+                        // @enum {string}
+                        kind: "partial_change";
+                        // Format: uuid
+                        featureId: string;
+                        // @enum {string}
+                        answer: "selective_logging" | "fire" | "clearing_residue" | "no_change" | "unsure";
+                        note?: string;
+                    } | {
+                        // @enum {string}
+                        kind: "reference";
+                        // @enum {string}
+                        answer: "deforestation" | "selective_logging" | "fire";
+                        geometry: {
+                            // @enum {string}
+                            type: "Polygon";
+                            coordinates: [
+                                number,
+                                number
+                            ][][];
+                        };
+                        note?: string;
+                    };
+                };
+            };
+            responses: {
+                // @description Default Response
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            // Format: uuid
+                            id: string;
+                        };
+                    };
+                };
+                // @description Default Response
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            // Format: uri
+                            type: string;
+                            title: string;
+                            status: number;
+                            code: string;
+                            detail: string;
+                            instance: string;
+                            // Format: uuid
+                            correlationId: string;
+                            invalidParams?: {
+                                field: string;
+                                reason: string;
+                                meta?: {
+                                    [key: string]: unknown;
+                                };
+                            }[];
+                        };
+                    };
+                };
+                // @description Default Response
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            // Format: uri
+                            type: string;
+                            title: string;
+                            status: number;
+                            code: string;
+                            detail: string;
+                            instance: string;
+                            // Format: uuid
+                            correlationId: string;
+                            invalidParams?: {
+                                field: string;
+                                reason: string;
+                                meta?: {
+                                    [key: string]: unknown;
+                                };
+                            }[];
+                        };
+                    };
+                };
+                // @description Default Response
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            // Format: uri
+                            type: string;
+                            title: string;
+                            status: number;
+                            code: string;
+                            detail: string;
+                            instance: string;
+                            // Format: uuid
+                            correlationId: string;
+                            invalidParams?: {
+                                field: string;
+                                reason: string;
+                                meta?: {
+                                    [key: string]: unknown;
+                                };
+                            }[];
+                        };
+                    };
+                };
+                // @description Default Response
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            // Format: uri
+                            type: string;
+                            title: string;
+                            status: number;
+                            code: string;
+                            detail: string;
+                            instance: string;
+                            // Format: uuid
+                            correlationId: string;
+                            invalidParams?: {
+                                field: string;
+                                reason: string;
+                                meta?: {
+                                    [key: string]: unknown;
+                                };
+                            }[];
+                        };
+                    };
+                };
+                // @description Default Response
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            // Format: uri
+                            type: string;
+                            title: string;
+                            status: number;
+                            code: string;
+                            detail: string;
+                            instance: string;
+                            // Format: uuid
+                            correlationId: string;
+                            invalidParams?: {
+                                field: string;
+                                reason: string;
+                                meta?: {
+                                    [key: string]: unknown;
+                                };
+                            }[];
+                        };
+                    };
+                };
+                // @description Default Response
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            // Format: uri
+                            type: string;
+                            title: string;
+                            status: number;
+                            code: string;
+                            detail: string;
+                            instance: string;
+                            // Format: uuid
+                            correlationId: string;
+                            invalidParams?: {
+                                field: string;
+                                reason: string;
+                                meta?: {
+                                    [key: string]: unknown;
+                                };
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assessments/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        // Contagem das respostas dos operadores
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                // @description Default Response
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            runs: number;
+                            operators: number;
+                            contour: {
+                                current: number;
+                                candidate: number;
+                                both: number;
+                                neither: number;
+                                unsure: number;
+                            };
+                            partialChange: {
+                                near: {
+                                    selective_logging: number;
+                                    fire: number;
+                                    clearing_residue: number;
+                                    no_change: number;
+                                    unsure: number;
+                                };
+                                far: {
+                                    selective_logging: number;
+                                    fire: number;
+                                    clearing_residue: number;
+                                    no_change: number;
+                                    unsure: number;
+                                };
+                            };
+                            reference: {
+                                count: number;
+                                agreementCount: number;
+                                meanAgreementCurrent: number | null;
+                                meanAgreementCandidate: number | null;
+                            };
+                        };
+                    };
+                };
+                // @description Default Response
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            // Format: uri
+                            type: string;
+                            title: string;
+                            status: number;
+                            code: string;
+                            detail: string;
+                            instance: string;
+                            // Format: uuid
+                            correlationId: string;
+                            invalidParams?: {
+                                field: string;
+                                reason: string;
+                                meta?: {
+                                    [key: string]: unknown;
+                                };
+                            }[];
+                        };
+                    };
+                };
+                // @description Default Response
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            // Format: uri
+                            type: string;
+                            title: string;
+                            status: number;
+                            code: string;
+                            detail: string;
+                            instance: string;
+                            // Format: uuid
+                            correlationId: string;
+                            invalidParams?: {
+                                field: string;
+                                reason: string;
+                                meta?: {
+                                    [key: string]: unknown;
+                                };
+                            }[];
+                        };
+                    };
+                };
+                // @description Default Response
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            // Format: uri
+                            type: string;
+                            title: string;
+                            status: number;
+                            code: string;
+                            detail: string;
+                            instance: string;
+                            // Format: uuid
+                            correlationId: string;
+                            invalidParams?: {
+                                field: string;
+                                reason: string;
+                                meta?: {
+                                    [key: string]: unknown;
+                                };
+                            }[];
+                        };
+                    };
+                };
+                // @description Default Response
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            // Format: uri
+                            type: string;
+                            title: string;
+                            status: number;
+                            code: string;
+                            detail: string;
+                            instance: string;
+                            // Format: uuid
+                            correlationId: string;
+                            invalidParams?: {
+                                field: string;
+                                reason: string;
+                                meta?: {
+                                    [key: string]: unknown;
+                                };
+                            }[];
+                        };
+                    };
+                };
+                // @description Default Response
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            // Format: uri
+                            type: string;
+                            title: string;
+                            status: number;
+                            code: string;
+                            detail: string;
+                            instance: string;
+                            // Format: uuid
+                            correlationId: string;
+                            invalidParams?: {
+                                field: string;
+                                reason: string;
+                                meta?: {
+                                    [key: string]: unknown;
+                                };
+                            }[];
+                        };
+                    };
+                };
+                // @description Default Response
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            // Format: uri
+                            type: string;
+                            title: string;
+                            status: number;
+                            code: string;
+                            detail: string;
+                            instance: string;
+                            // Format: uuid
+                            correlationId: string;
+                            invalidParams?: {
+                                field: string;
+                                reason: string;
+                                meta?: {
+                                    [key: string]: unknown;
+                                };
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assessments/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        // Respostas em GeoJSON, para calibrar os limites e treinar um classificador (sem nomes)
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                // @description Default Response
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            // @enum {string}
+                            type: "FeatureCollection";
+                            features: {
+                                [key: string]: unknown;
+                            }[];
+                        };
+                    };
+                };
+                // @description Default Response
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            // Format: uri
+                            type: string;
+                            title: string;
+                            status: number;
+                            code: string;
+                            detail: string;
+                            instance: string;
+                            // Format: uuid
+                            correlationId: string;
+                            invalidParams?: {
+                                field: string;
+                                reason: string;
+                                meta?: {
+                                    [key: string]: unknown;
+                                };
+                            }[];
+                        };
+                    };
+                };
+                // @description Default Response
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            // Format: uri
+                            type: string;
+                            title: string;
+                            status: number;
+                            code: string;
+                            detail: string;
+                            instance: string;
+                            // Format: uuid
+                            correlationId: string;
+                            invalidParams?: {
+                                field: string;
+                                reason: string;
+                                meta?: {
+                                    [key: string]: unknown;
+                                };
+                            }[];
+                        };
+                    };
+                };
+                // @description Default Response
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            // Format: uri
+                            type: string;
+                            title: string;
+                            status: number;
+                            code: string;
+                            detail: string;
+                            instance: string;
+                            // Format: uuid
+                            correlationId: string;
+                            invalidParams?: {
+                                field: string;
+                                reason: string;
+                                meta?: {
+                                    [key: string]: unknown;
+                                };
+                            }[];
+                        };
+                    };
+                };
+                // @description Default Response
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            // Format: uri
+                            type: string;
+                            title: string;
+                            status: number;
+                            code: string;
+                            detail: string;
+                            instance: string;
+                            // Format: uuid
+                            correlationId: string;
+                            invalidParams?: {
+                                field: string;
+                                reason: string;
+                                meta?: {
+                                    [key: string]: unknown;
+                                };
+                            }[];
+                        };
+                    };
+                };
+                // @description Default Response
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            // Format: uri
+                            type: string;
+                            title: string;
+                            status: number;
+                            code: string;
+                            detail: string;
+                            instance: string;
+                            // Format: uuid
+                            correlationId: string;
+                            invalidParams?: {
+                                field: string;
+                                reason: string;
+                                meta?: {
+                                    [key: string]: unknown;
+                                };
+                            }[];
+                        };
+                    };
+                };
+                // @description Default Response
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            // Format: uri
+                            type: string;
+                            title: string;
+                            status: number;
+                            code: string;
+                            detail: string;
+                            instance: string;
+                            // Format: uuid
+                            correlationId: string;
+                            invalidParams?: {
+                                field: string;
+                                reason: string;
+                                meta?: {
+                                    [key: string]: unknown;
+                                };
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/cases/{caseId}/series": {
         parameters: {
             query?: never;
@@ -7685,7 +8806,7 @@ export interface paths {
                     cursorSeqId?: number;
                     limit?: number;
                     actorUserId?: string;
-                    action?: "auth_login_success" | "auth_login_failed" | "auth_token_revoked" | "auth_token_reuse_detected" | "user_created" | "user_updated" | "user_deactivated" | "ibge_state_imported" | "case_created" | "case_updated" | "run_created" | "run_completed" | "run_failed" | "feature_reviewed" | "feature_geometry_adjusted" | "export_requested" | "export_generated" | "export_downloaded" | "integrity_verified" | "series_created" | "series_planned" | "series_export_generated" | "series_export_downloaded" | "series_image_reviewed" | "branding_updated";
+                    action?: "auth_login_success" | "auth_login_failed" | "auth_token_revoked" | "auth_token_reuse_detected" | "user_created" | "user_updated" | "user_deactivated" | "ibge_state_imported" | "case_created" | "case_updated" | "run_created" | "run_completed" | "run_failed" | "feature_reviewed" | "feature_geometry_adjusted" | "export_requested" | "export_generated" | "export_downloaded" | "integrity_verified" | "series_created" | "series_planned" | "series_export_generated" | "series_export_downloaded" | "series_image_reviewed" | "branding_updated" | "assessment_recorded";
                     entityType?: string;
                     entityId?: string;
                     correlationId?: string;
@@ -7714,7 +8835,7 @@ export interface paths {
                                     registrationCode: string;
                                 } | null;
                                 // @enum {string}
-                                action: "auth_login_success" | "auth_login_failed" | "auth_token_revoked" | "auth_token_reuse_detected" | "user_created" | "user_updated" | "user_deactivated" | "ibge_state_imported" | "case_created" | "case_updated" | "run_created" | "run_completed" | "run_failed" | "feature_reviewed" | "feature_geometry_adjusted" | "export_requested" | "export_generated" | "export_downloaded" | "integrity_verified" | "series_created" | "series_planned" | "series_export_generated" | "series_export_downloaded" | "series_image_reviewed" | "branding_updated";
+                                action: "auth_login_success" | "auth_login_failed" | "auth_token_revoked" | "auth_token_reuse_detected" | "user_created" | "user_updated" | "user_deactivated" | "ibge_state_imported" | "case_created" | "case_updated" | "run_created" | "run_completed" | "run_failed" | "feature_reviewed" | "feature_geometry_adjusted" | "export_requested" | "export_generated" | "export_downloaded" | "integrity_verified" | "series_created" | "series_planned" | "series_export_generated" | "series_export_downloaded" | "series_image_reviewed" | "branding_updated" | "assessment_recorded";
                                 entityType: string;
                                 // Format: uuid
                                 entityId: string | null;

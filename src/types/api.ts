@@ -217,3 +217,16 @@ export type BrandingResponse =
 	paths['/api/v1/branding']['get']['responses'][200]['content']['application/json'];
 export type UpdateBrandingBody =
 	paths['/api/v1/admin/branding']['put']['requestBody']['content']['application/json'];
+
+// Conferência da marcação pelos operadores
+export type AssessmentOverview =
+	paths['/api/v1/runs/{runId}/assessment']['get']['responses']['200']['content']['application/json'];
+
+export type ContourComparisonResponse =
+	paths['/api/v1/runs/{runId}/assessment/comparison']['get']['responses']['200']['content']['application/json'];
+
+export type CreateAssessmentBody =
+	paths['/api/v1/runs/{runId}/assessments']['post']['requestBody']['content']['application/json'];
+
+export type AssessmentSummary =
+	paths['/api/v1/assessments/summary']['get']['responses']['200']['content']['application/json'];

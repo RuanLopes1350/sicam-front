@@ -56,15 +56,18 @@ describe('WEB-02 - Autenticação em Memória, RBAC, Anti-Open-Redirect e Render
 
 		expect(getVisibleNavigationItems('analyst').map((i) => i.id)).toEqual([
 			'cases',
+			'assessments',
 			'integrity',
 		]);
 		expect(getVisibleNavigationItems('auditor').map((i) => i.id)).toEqual([
 			'cases',
+			'assessments',
 			'integrity',
 			'audit-logs',
 		]);
 		expect(getVisibleNavigationItems('admin').map((i) => i.id)).toEqual([
 			'cases',
+			'assessments',
 			'integrity',
 			'audit-logs',
 			'admin-users',

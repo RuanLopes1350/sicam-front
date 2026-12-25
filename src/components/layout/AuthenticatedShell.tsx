@@ -1,6 +1,7 @@
 'use client';
 
 import {
+	ClipboardCheck,
 	FileSearch,
 	FolderOpen,
 	ImageIcon,
@@ -22,6 +23,7 @@ import type { OperatorRole } from '@/types/api';
 
 const NAV_ICONS: Record<NavigationItem['id'], LucideIcon> = {
 	cases: FolderOpen,
+	assessments: ClipboardCheck,
 	integrity: FileSearch,
 	'audit-logs': ScrollText,
 	'admin-users': Users,

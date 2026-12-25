@@ -1,7 +1,7 @@
 import type { OperatorRole } from '@/types/api';
 
 export interface NavigationItem {
-	id: 'cases' | 'integrity' | 'audit-logs' | 'admin-users' | 'admin-branding';
+	id: 'cases' | 'assessments' | 'integrity' | 'audit-logs' | 'admin-users' | 'admin-branding';
 	href: string;
 	label: string;
 	allowedRoles: readonly OperatorRole[];
@@ -24,6 +24,12 @@ export const NAVIGATION_ITEMS: readonly NavigationItem[] = [
 		id: 'cases',
 		href: '/cases',
 		label: 'Casos',
+		allowedRoles: ['analyst', 'auditor', 'admin'],
+	},
+	{
+		id: 'assessments',
+		href: '/assessments',
+		label: 'Conferências',
 		allowedRoles: ['analyst', 'auditor', 'admin'],
 	},
 	{

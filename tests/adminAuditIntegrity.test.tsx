@@ -232,8 +232,9 @@ describe('WEB-03 - Operadores (/admin/users), Auditoria (/audit-logs) e Integrid
 			'series_export_downloaded',
 			'series_image_reviewed',
 			'branding_updated',
+			'assessment_recorded',
 		];
-		expect(Object.keys(AUDIT_ACTION_META)).toHaveLength(25);
+		expect(Object.keys(AUDIT_ACTION_META)).toHaveLength(26);
 		for (const action of expectedActions) {
 			expect(AUDIT_ACTION_META[action].label.length).toBeGreaterThan(3);
 		}

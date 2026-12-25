@@ -1,4 +1,5 @@
-import { RefreshCw } from 'lucide-react';
+import { ClipboardCheck, RefreshCw } from 'lucide-react';
+import Link from 'next/link';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -17,6 +18,8 @@ export function RunPageHeader(props: {
 }) {
 	const { caseData, runData } = props;
 	const statusMeta = CASE_STATUS_META[props.effectiveStatus];
+	// Só há o que conferir depois que a análise terminou de calcular
+	const canAssess = ['ready_for_review', 'exporting', 'frozen'].includes(props.effectiveStatus);
 
 	return (
 		<PageHeader
@@ -34,10 +37,21 @@ export function RunPageHeader(props: {
 				</>
 			}
 			actions={
-				<Button size="sm" variant="outline" isLoading={props.isRefreshing} onClick={props.onRefresh}>
-					<RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-					Atualizar
-				</Button>
+				<>
+					{canAssess ? (
+						<Link
+							href={`/cases/${caseData.id}/runs/${runData.id}/assessment`}
+							className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-brand-600 px-3 text-xs font-semibold text-white shadow-sm hover:bg-brand-700 sm:min-h-8"
+						>
+							<ClipboardCheck className="h-3.5 w-3.5" aria-hidden="true" />
+							Conferir marcação
+						</Link>
+					) : null}
+					<Button size="sm" variant="outline" isLoading={props.isRefreshing} onClick={props.onRefresh}>
+						<RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+						Atualizar
+					</Button>
+				</>
 			}
 		/>
 	);

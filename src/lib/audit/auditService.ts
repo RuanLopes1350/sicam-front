@@ -32,6 +32,7 @@ export const AUDIT_ACTION_META: Record<AuditAction, AuditActionMeta> = {
 	series_image_reviewed: { label: 'Imagem em dúvida de nuvem conferida', badgeVariant: 'info' },
 	series_export_downloaded: { label: 'Pacote da série baixado', badgeVariant: 'neutral' },
 	branding_updated: { label: 'Identidade visual alterada', badgeVariant: 'warning' },
+	assessment_recorded: { label: 'Marcação conferida pelo operador', badgeVariant: 'info' },
 };
 
 export const AUDIT_ACTION_OPTIONS: ReadonlyArray<{ value: AuditAction; label: string }> = (
